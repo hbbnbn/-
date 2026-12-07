@@ -9,7 +9,10 @@
  *   npm run shots -- --w 1280 --h 720     размер кадра
  *   npm run shots -- --params "pos=..."   произвольный ракурс без записи в views.json (имя: adhoc)
  *   npm run shots -- --params "..." --name hatch   то же с именем файла hatch.png
- *   npm run shots -- --dist               снимать собранный сайт из dist/ (иначе сервер разработки)
+ *   npm run shots -- --dist               снимать собранный сайт из dist/ (иначе сервер разработки);
+ *                                         сайт отдаётся из подкаталога /-/ без заголовков изоляции
+ *                                         (COOP/COEP), как его отдаёт GitHub Pages
+ *   npm run shots -- --dist-dir каталог   то же из другого каталога сборки
  *   npm run shots -- --out каталог        куда складывать кадры (по умолчанию tools/shots/out)
  *
  * Страница сообщает о готовности кадра через window.__done, сведения о кадре кладёт в
@@ -44,6 +47,10 @@ function parseArgs(argv) {
     const a = argv[i]
     if (a === '--smoke') o.smoke = true
     else if (a === '--dist') o.dist = true
+    else if (a === '--dist-dir') {
+      o.dist = true
+      o.distDir = path.resolve(argv[++i])
+    }
     else if (a === '--view') o.views = argv[++i].split(',')
     else if (a === '--backend') o.backend = argv[++i]
     else if (a === '--w') o.w = Number(argv[++i])
@@ -90,12 +97,20 @@ const MIME = {
   '.map': 'application/json',
 }
 
-/** Простой статический сервер для собранного сайта. */
-function serveDist(dir) {
+/**
+ * Простой статический сервер для собранного сайта. Сайт отдаётся из подкаталога `prefix`, как на
+ * GitHub Pages (https://<владелец>.github.io/<репозиторий>/), и без заголовков COOP/COEP, которых
+ * Pages не ставит: так ловятся абсолютные пути к ресурсам и зависимость от SharedArrayBuffer.
+ */
+function serveDist(dir, prefix = '/-/') {
   return new Promise((resolve, reject) => {
     const server = http.createServer((req, res) => {
       const urlPath = decodeURIComponent(new URL(req.url, 'http://x').pathname)
-      let file = path.normalize(path.join(dir, urlPath))
+      if (!urlPath.startsWith(prefix)) {
+        res.writeHead(404).end('outside site prefix')
+        return
+      }
+      let file = path.normalize(path.join(dir, urlPath.slice(prefix.length)))
       if (!file.startsWith(dir)) {
         res.writeHead(403).end()
         return
@@ -112,7 +127,7 @@ function serveDist(dir) {
     })
     server.on('error', reject)
     server.listen(0, '127.0.0.1', () => {
-      resolve({ url: `http://127.0.0.1:${server.address().port}/`, close: () => new Promise((r) => server.close(r)) })
+      resolve({ url: `http://127.0.0.1:${server.address().port}${prefix}`, close: () => new Promise((r) => server.close(r)) })
     })
   })
 }
@@ -272,7 +287,7 @@ async function main() {
   }
   if (views.length === 0) throw new Error('Нет ракурсов для съёмки')
 
-  const server = o.dist ? await serveDist(path.join(ROOT, 'dist')) : await serveDev()
+  const server = o.dist ? await serveDist(o.distDir || path.join(ROOT, 'dist')) : await serveDev()
   const backends = o.backend === 'both' ? ['webgl2', 'webgpu'] : [o.backend]
   const report = { startedAt: new Date().toISOString(), width: o.w, height: o.h, source: o.dist ? 'dist' : 'dev', shots: [], diffs: [] }
   try {
