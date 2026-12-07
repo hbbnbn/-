@@ -100,8 +100,8 @@
 - **Telegram.** Вход и уведомления через бота реализуемы и бесплатны. Достаточно длинного опроса `getUpdates`
   (входящий адрес не нужен). Ссылка `https://t.me/<bot>?start=<nonce>`; бот просит контакт кнопкой `request_contact`
   и проверяет, что `contact.user_id === from.id`. Подтверждается только номер из контакта: если он не совпал с номером
-  сессии (сравнивать после нормализации), сессия не подтверждается (промт, раздел 11.1). Одно сообщение в секунду
-  в чат; на 403 канал отключается.
+  сессии (сравнивать после нормализации), введённый номер не подтверждается — что дальше, сказано в промте, раздел 11.1.
+  Одно сообщение в секунду в чат; на 403 канал отключается.
   **С 10.02.2026 Telegram в России официально замедляется; `api.telegram.org` с обычных российских площадок
   недоступен или нестабилен.** У Amvera (регион Москва) вызовы Telegram API площадка сама отправляет через зарубежный
   адрес (раздел 9); на обычном российском VPS запросы к API Telegram идут через маленький проект-посредник на Amvera
@@ -259,7 +259,7 @@
   `aapt2 dump badging` (minSdk 26, target 37, список разрешений).
 - **Разрешения** — точно по списку, сверяется через `aapt2 dump badging` (в каркасе — `tools/verify-apk.sh`
   и списки `packages/app/android/permissions-demo.txt`, `permissions-work.txt`). «Тобол демо» — `INTERNET`,
-  `ACCESS_NETWORK_STATE`, `VIBRATE`: разрешения, которые приносят плагины, в демо-сборке убираются
+  `ACCESS_NETWORK_STATE`, `VIBRATE`; остальные разрешения, которые приносят плагины, в демо-сборке убираются
   (`tools:node="remove"`). «Тобол» — то же плюс `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`,
   `ACCESS_COARSE_LOCATION`, `ACCESS_FINE_LOCATION`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_LOCATION`;
   без `ACCESS_BACKGROUND_LOCATION`, `SCHEDULE_EXACT_ALARM` и `USE_EXACT_ALARM`. В обеих сборках есть ещё служебное
