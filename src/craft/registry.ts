@@ -3,10 +3,12 @@
  */
 
 import type { CraftDef } from './part'
+import { kitdemo } from './demo'
 import { salyut7 } from './salyut7'
 
 export const CRAFTS: Readonly<Record<string, CraftDef>> = {
   salyut7,
+  kitdemo,
 }
 
 export function getCraft(id: string): CraftDef {

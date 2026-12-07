@@ -8,6 +8,7 @@
  *   npm run shots -- --backend webgl2     один бэкенд (webgpu | webgl2 | both)
  *   npm run shots -- --w 1280 --h 720     размер кадра
  *   npm run shots -- --params "pos=..."   произвольный ракурс без записи в views.json (имя: adhoc)
+ *   npm run shots -- --params "..." --name hatch   то же с именем файла hatch.png
  *   npm run shots -- --dist               снимать собранный сайт из dist/ (иначе сервер разработки)
  *   npm run shots -- --out каталог        куда складывать кадры (по умолчанию tools/shots/out)
  *
@@ -46,6 +47,7 @@ function parseArgs(argv) {
     else if (a === '--h') o.h = Number(argv[++i])
     else if (a === '--out') o.out = path.resolve(argv[++i])
     else if (a === '--params') o.params = argv[++i]
+    else if (a === '--name') o.name = argv[++i]
     else if (a === '--page') o.page = argv[++i]
     else if (a === '--timeout') o.timeout = Number(argv[++i])
     else if (a === '--quiet') o.quiet = true
@@ -244,7 +246,7 @@ async function main() {
   const o = parseArgs(process.argv.slice(2))
   let views
   if (o.params !== undefined) {
-    views = [{ name: 'adhoc', params: o.params }]
+    views = [{ name: o.name || 'adhoc', params: o.params }]
   } else {
     views = JSON.parse(fs.readFileSync(path.join(__dirname, 'views.json'), 'utf8'))
     if (o.views) {
