@@ -10,6 +10,7 @@ import {
   ATMOSPHERE,
   MOON_TO_SUN,
   SUN_ANGULAR_RADIUS,
+  atmosphereSunIlluminance,
   atmosphereTransmittance,
   cameraPositionEci,
   directionToEcef,
@@ -135,6 +136,16 @@ describe('пропускание атмосферы на процессоре', 
     expect([...ATMOSPHERE.ozoneExtinction]).toEqual(p.absorptionExtinction.toArray())
     expect(-1 / ATMOSPHERE.rayleighScaleHeight).toBeCloseTo(p.rayleighDensity.layers[1].expScale, 15)
     expect(-1 / ATMOSPHERE.mieScaleHeight).toBeCloseTo(p.mieDensity.layers[1].expScale, 15)
+  })
+
+  it('освещённость от Солнца в таблицах takram — 132 542 лк (досье 05, 6.1)', () => {
+    const p = new AtmosphereParameters()
+    expect(Math.abs(atmosphereSunIlluminance(p) - 132_542)).toBeLessThan(1)
+    // Цвет солнечного света модели относительно яркости: 1,093 / 0,977 / 0,959.
+    const e = atmosphereSunIlluminance(p)
+    expect((p.solarIrradiance.x * p.sunRadianceToLuminance.x) / e).toBeCloseTo(1.093, 3)
+    expect((p.solarIrradiance.y * p.sunRadianceToLuminance.y) / e).toBeCloseTo(0.977, 3)
+    expect((p.solarIrradiance.z * p.sunRadianceToLuminance.z) / e).toBeCloseTo(0.959, 3)
   })
 
   it('столб атмосферы от поверхности вверх — по известным оптическим толщинам', () => {

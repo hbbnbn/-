@@ -23,6 +23,7 @@ export interface Manifest {
   format: string
   version: number
   about: string
+  deferred?: { id: string; title: string; reason: string }[]
   sources: ManifestSource[]
 }
 export function loadManifest(): Manifest
@@ -32,4 +33,4 @@ export function sha256File(file: string): Promise<string>
 export function tileSetHash(tiles: [number, number, number, string][]): string
 export function sourcePath(src: ManifestSource, a?: string | number, b?: string | number): string
 export function selectSources(manifest: Manifest, options?: { only?: string[] | null; includePending?: boolean }): ManifestSource[]
-export function ensureSources(options?: { only?: string[] | null; includePending?: boolean; seeds?: string[]; refresh?: boolean; record?: boolean; useNode?: boolean; quiet?: boolean }): Promise<Manifest>
+export function ensureSources(options?: { only?: string[] | null; includePending?: boolean; seeds?: string[]; refresh?: boolean; record?: boolean; useNode?: boolean; offline?: boolean; quiet?: boolean }): Promise<Manifest>

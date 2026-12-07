@@ -18,8 +18,10 @@
  *  - готовность (`ready`): таблицы атмосферы считаются на видеокарте после первого кадра,
  *    до четвёртой части расчёта фон и дальние объекты скрыты.
  *
- * Яркости — в единицах после предэкспозиции, как у всего кадра: множитель яркости takram
- * (luminanceScale) равен экспозиции (src/render/exposure.ts).
+ * Яркости — в единицах после предэкспозиции, как у всего кадра. Множитель яркости takram
+ * (luminanceScale) — экспозиция (src/render/exposure.ts), умноженная на отношение освещённости от
+ * Солнца в приложении (SUN_ILLUMINANCE) к заложенной в таблицы takram (132 542 лк): небо, свет
+ * атмосферы и дымка освещены тем же Солнцем, что и станция.
  *
  * Подключение к движку: `attach(scene)`, раз в кадр `update(...)`, выход цепочки кадра —
  * `postNode(цвет, глубина)` прохода сцены; съёмка ждёт `whenAllReady()`.
@@ -28,7 +30,7 @@
 import { Group, Matrix3, Matrix4, Quaternion, Vector3 } from 'three'
 import type { Camera, Object3D, Scene } from 'three'
 import { Node } from 'three/webgpu'
-import type { LightsNode, NodeBuilder, NodeMaterial, UniformNode, WebGPURenderer } from 'three/webgpu'
+import type { LightsNode, NodeBuilder, NodeMaterial, WebGPURenderer } from 'three/webgpu'
 import { Fn, If, context, dot, float, lights, min, normalWorldGeometry, select, uniform, vec2, vec3, vec4 } from 'three/tsl'
 import {
   AtmosphereContext,
@@ -36,9 +38,11 @@ import {
   AtmosphereLightNode,
   aerialPerspective,
   getIndirectLuminance,
+  type AtmosphereParameters,
   type LuminanceTransfer,
 } from '../../vendor/takram/three-atmosphere/build/webgpu.js'
 import { DEG, R_EARTH_EQ, R_EARTH_POLAR } from '../core/constants'
+import { SUN_ILLUMINANCE } from '../render/exposure'
 import { LUMINANCE_LIMIT } from '../render/post'
 import { eciToEcef, eciToEcefMatrix, geodeticFromEcef } from '../sim/frames'
 
@@ -176,6 +180,17 @@ export function atmosphereTransmittance(origin: Vector3, direction: Vector3, out
 /** Угловой радиус Солнца, рад (как у takram). */
 export const SUN_ANGULAR_RADIUS = 0.004675
 
+/**
+ * Освещённость от Солнца в таблицах takram, лк: солнечная облучённость модели, переведённая в
+ * световые единицы по каналам и сведённая по Rec. 709. Для параметров по умолчанию — 132 542 лк
+ * (среднее расстояние до Солнца; досье 05, 6.1).
+ */
+export function atmosphereSunIlluminance(parameters: AtmosphereParameters): number {
+  const e = parameters.solarIrradiance
+  const k = parameters.sunRadianceToLuminance
+  return 0.2126 * e.x * k.x + 0.7152 * e.y * k.y + 0.0722 * e.z * k.z
+}
+
 const _s = new Vector3()
 const _q = new Vector3()
 const _d = new Vector3()
@@ -251,6 +266,8 @@ export interface FarFrame {
   moonDirection: Vector3
   /** Множитель экспозиции (`exposureFromEv100`). */
   exposure: number
+  /** Освещённость от Солнца вне атмосферы, лк; по умолчанию SUN_ILLUMINANCE (src/render/exposure.ts). */
+  sunIlluminance?: number
 }
 
 /** Производные величины кадра, общие для частей. Обновляются в `FarEnvironment.update`. */
@@ -368,8 +385,10 @@ export class FarEnvironment {
   readonly group = new Group()
   /** Узел фона: присваивается `scene.backgroundNode`. */
   readonly background: Node<'vec3'>
-  /** Экспозиция (= luminanceScale takram) для шейдеров частей. */
-  readonly exposure: UniformNode<'float'>
+  /** Экспозиция для шейдеров частей (вклады частей в фон окружение умножает на неё само). */
+  readonly exposure = uniform(1)
+  /** Освещённость от Солнца в таблицах takram, лк (`atmosphereSunIlluminance`). */
+  readonly tableSunIlluminance: number
   /** Таблицы атмосферы посчитаны; до этого фон и дальняя группа скрыты. */
   readonly ready: Promise<void>
   readonly state: FarState
@@ -405,7 +424,7 @@ export class FarEnvironment {
     ctx.camera = camera
     // Без шумовой текстуры STBN (её файла нет на сайте) и без зерна в одиночном кадре (досье 05, 4.4).
     ctx.raymarchScattering = false
-    this.exposure = ctx.luminanceScaleUniform
+    this.tableSunIlluminance = atmosphereSunIlluminance(ctx.parameters)
 
     // Яркость Луны задаётся через intensity (её takram учитывает и в свете неба), а цвет узла
     // света — постоянная единица: иначе intensity вошла бы в прямой свет дважды.
@@ -526,7 +545,10 @@ export class FarEnvironment {
     ctx.matrixECIToECEF.value.setFromMatrix3(s.eciToEcef)
     ctx.sunDirectionECEF.value.copy(s.sunDirectionEcef)
     ctx.moonDirectionECEF.value.copy(s.moonDirectionEcef)
-    ctx.luminanceScaleUniform.value = frame.exposure
+    // Солнце takram приводится к освещённости приложения: небо, свет атмосферы (и от Луны: её свет —
+    // доля солнечного) и дымка меняются одним множителем.
+    ctx.luminanceScaleUniform.value = frame.exposure * ((frame.sunIlluminance ?? SUN_ILLUMINANCE) / this.tableSunIlluminance)
+    this.exposure.value = frame.exposure
     this.moonLight.intensity = s.moonPhase
     this.moonSky.value = MOON_TO_SUN * s.moonPhase
     this.cameraEciKm.value.copy(s.cameraEci).multiplyScalar(1e-3)
@@ -588,7 +610,8 @@ export class FarEnvironment {
       const solar = getIndirectLuminance(origin, directionEcef, vec2(0), ctx.sunDirectionECEF).toConst()
       const inscattering = solar.get('luminance').toVar()
       if (moonScattering) {
-        // Ветвление по uniform-у: днём и в узкую фазу второй проход по таблицам пропускается.
+        // Второй проход по таблицам — только когда свечение от Луны может быть заметно (ветвь по
+        // uniform-у, одинаковая для всех пикселей).
         If(this.moonSky.mul(ctx.luminanceScaleUniform).greaterThan(MOON_SKY_MIN), () => {
           const lunar = getIndirectLuminance(origin, directionEcef, vec2(0), ctx.moonDirectionECEF)
           inscattering.addAssign(lunar.get('luminance').mul(this.moonSky))
@@ -596,7 +619,7 @@ export class FarEnvironment {
       }
       let luminance: Node<'vec3'> = vec3(0)
       for (const part of parts) luminance = luminance.add(part.background!(direction))
-      return luminance.mul(ctx.luminanceScaleUniform).mul(solar.get('transmittance')).add(inscattering).mul(this.shown)
+      return luminance.mul(this.exposure).mul(solar.get('transmittance')).add(inscattering).mul(this.shown)
     })()
   }
 

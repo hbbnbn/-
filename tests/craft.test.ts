@@ -220,7 +220,7 @@ describe('размеры станции по проверенному досье
     expect(S7_ARRAY_ROOT_RADIUS).toBeLessThan(1.8)
     expect(S7_ARRAY.tipRadius).toBe(8.275) // размах боковых батарей 2 × 8,275 = 16,55 [B]
     expect(S7_ARRAY.azimuthsDeg).toEqual([0, 90, 270])
-    // Площадь трёх панелей по габариту ≈58 м² (досье 01, таблица 12, строка 12); литературные 51 и 60 м² спорны.
+    // Площадь трёх панелей по габариту ≈58 м² (досье 01, раздел 2.1; раздел 17, № 12); литературные 51 и 60 м² спорны.
     const area = S7_ARRAY.azimuthsDeg.length * S7_ARRAY.chord * S7_ARRAY.length
     expect(area).toBeGreaterThan(57.5)
     expect(area).toBeLessThan(58.5)
@@ -306,6 +306,25 @@ describe('размеры станции по проверенному досье
 describe('макет станции построен по размерам dims.ts', () => {
   const addonFlags = (['dorsal', 'port', 'starboard'] as const).flatMap((key) => [1, 2].map((n) => `addon.${key}.${n}`))
   const full = buildCraft(salyut7, { jd: config.jd, flags: new Set(addonFlags) }, 1)
+  const arrayAzimuth = { dorsal: 0, port: 90, starboard: 270 } as const
+
+  /**
+   * Номер дополнительной панели боковой батареи, стоящей у носа станции, когда тыльная сторона батареи
+   * смотрит на верхнюю сторону (+Y), а рабочая — вниз: так батареи на снимке сверху 1985 г. Считается
+   * по матрице узла и построенной геометрии, а не по номерам кромок, чтобы не повторять устройство макета.
+   */
+  function forwardAddon(key: 'port' | 'starboard'): { n: number; x: number } {
+    const mount = salyut7.mounts.find((m) => m.id === `salyut7.array.${key}`)!
+    const pose = [0, Math.PI]
+      .map((theta) => mount.matrix.clone().multiply(new Matrix4().makeRotationY(theta)))
+      .find((m) => new Vector3(0, 0, 1).transformDirection(m).y < 0)!
+    const panels = [1, 2].map((n) => {
+      const b = partBounds(full, `salyut7.mock.addon.${key}.${n}`)
+      const centre = new Vector3((b.min[0] + b.max[0]) / 2, (b.min[1] + b.max[1]) / 2, 0).applyMatrix4(pose)
+      return { n, x: centre.x }
+    })
+    return panels[0]!.x < panels[1]!.x ? panels[0]! : panels[1]!
+  }
 
   it('узлы батарей: корень на радиусе внутренней кромки, законцовка на радиусе 8,275', () => {
     const azimuths = new Map([
@@ -336,10 +355,10 @@ describe('макет станции построен по размерам dims.
   })
 
   it('дополнительные панели: ширина 1,17, длина 4,6, у своей кромки; короткая — передняя на азимуте 90°', () => {
-    for (const key of ['dorsal', 'port', 'starboard']) {
+    for (const key of ['dorsal', 'port', 'starboard'] as const) {
       for (const n of [1, 2]) {
         const b = partBounds(full, `salyut7.mock.addon.${key}.${n}`)
-        const short = key === 'port' && n === 1
+        const short = key !== 'dorsal' && arrayAzimuth[key] === S7_ADDON.short.azimuthDeg && n === forwardAddon(key).n
         const edge = n === 1 ? -1 : 1
         const root = (short ? S7_ADDON.short.rootRadius : S7_ADDON.rootRadius) - S7_ARRAY_ROOT_RADIUS
         const tip = (short ? S7_ADDON.short.tipRadius : S7_ADDON.tipRadius) - S7_ARRAY_ROOT_RADIUS
@@ -359,6 +378,25 @@ describe('макет станции построен по размерам dims.
     // Передняя кромка — местный −X узла: передняя панель стоит у носа станции.
     expect(partBounds(full, 'salyut7.mock.addon.dorsal.1').max[0]).toBeLessThan(0)
     expect(partBounds(full, 'salyut7.mock.addon.dorsal.2').min[0]).toBeGreaterThan(0)
+  })
+
+  it('короткая панель — у кромки, обращённой к носу, когда тыльная сторона батареи смотрит на верхнюю сторону', () => {
+    // Батарея азимута 90° лежит тыльной стороной вверх уже при нулевом угле привода, и её передняя кромка —
+    // местный −X (панель 1). Батарея азимута 270° ложится так после поворота на 180°, который меняет
+    // ±X местами, и её передняя кромка — местный +X (панель 2): если решение по K1 перевернётся и
+    // короткая панель окажется на азимуте 270°, макет поставит её на панель 2.
+    expect(forwardAddon('port').n).toBe(1)
+    expect(forwardAddon('starboard').n).toBe(2)
+    for (const key of ['port', 'starboard'] as const) {
+      const front = forwardAddon(key)
+      const lengthOf = (n: number): number => {
+        const b = partBounds(full, `salyut7.mock.addon.${key}.${n}`)
+        return b.max[1] - b.min[1]
+      }
+      expect(front.x, `${key}: передняя панель стоит впереди оси батареи`).toBeLessThan(S7_ARRAY.x)
+      expect(lengthOf(front.n), `${key}: передняя панель`).toBeCloseTo(arrayAzimuth[key] === S7_ADDON.short.azimuthDeg ? 3.6 : 4.6, 3)
+      expect(lengthOf(3 - front.n), `${key}: задняя панель`).toBeCloseTo(4.6, 3)
+    }
   })
 
   it('корпус: длина 13,4 м, радиусы по паспорту', () => {

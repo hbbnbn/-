@@ -33,3 +33,4 @@ export interface Ktx2Info {
 export function readKtx2Info(bytes: Uint8Array): Ktx2Info
 export function decodeKtx2Level(bytes: Uint8Array, level?: number): Promise<{ width: number; height: number; rgba: Uint8Array; uastc: boolean; levels: number }>
 export function psnrRgb(a: Uint8Array, b: Uint8Array, width: number, height: number): number
+export function createTranscoder(): Promise<unknown>

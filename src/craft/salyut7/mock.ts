@@ -5,6 +5,7 @@
  * подробностей нет. Заменяется настоящей моделью на этапе M2.
  */
 
+import { DEG } from '../../core/constants'
 import { lathe, outline, roundedBox } from '../../kit'
 import { azimuthRotation, compose, translation } from '../place'
 import type { MountDef, PartDef, SourceRef } from '../part'
@@ -105,15 +106,28 @@ const arrays: PartDef[] = ARRAYS.map((a) => ({
 }))
 
 /**
- * Дополнительные панели: признак ленты времени `addon.<батарея>.<n>`; n = 1 — у передней кромки
- * (местная −X узла), n = 2 — у задней. При нулевом угле привода тыльная сторона батареи азимута 90°
- * смотрит на верхнюю сторону станции, поэтому её передняя кромка — та, что на снимке сверху 1985 г.
- * несёт короткую панель (`S7_ADDON.short`).
+ * Сторона узла батареи (−1 — местная −X, +1 — местная +X), обращённая к носу, когда тыльная сторона
+ * батареи смотрит на верхнюю сторону станции (+Y): так батареи стоят на снимке сверху 1985 г. Рабочая
+ * сторона — местная +Z; при нулевом угле привода она смотрит по (0, −sin φ, cos φ), φ — азимут. У азимута 90°
+ * тыльная сторона смотрит вверх уже при нуле, и передняя кромка — −X. У азимута 270° она смотрит вверх
+ * только после поворота на 180° вокруг оси привода; он меняет ±X местами, и передняя кромка — +X.
+ */
+function forwardEdge(azimuthDeg: number): -1 | 1 {
+  const s = Math.sin(azimuthDeg * DEG)
+  if (Math.abs(s) < 0.5) throw new Error('Короткая панель стоит только на боковой батарее (азимут 90° или 270°)')
+  return s > 0 ? -1 : 1
+}
+
+/**
+ * Дополнительные панели: признак ленты времени `addon.<батарея>.<n>`; n = 1 — у кромки −X местной
+ * системы узла (при нулевом угле привода передняя), n = 2 — у кромки +X (задней). Короткая панель 1985 г.
+ * (`S7_ADDON.short`) стоит у кромки, которая обращена к носу, когда тыльная сторона батареи смотрит на
+ * верхнюю сторону станции, как на снимке сверху: номер кромки выводится из азимута (`forwardEdge`).
  */
 const addons: PartDef[] = ARRAYS.flatMap((a) =>
   ([1, 2] as const).map((n): PartDef => {
     const edge = n === 1 ? -1 : 1
-    const short = n === 1 && a.azimuthDeg === S7_ADDON.short.azimuthDeg
+    const short = a.azimuthDeg === S7_ADDON.short.azimuthDeg && edge === forwardEdge(a.azimuthDeg)
     const root = (short ? S7_ADDON.short.rootRadius : S7_ADDON.rootRadius) - S7_ARRAY_ROOT_RADIUS
     const tip = (short ? S7_ADDON.short.tipRadius : S7_ADDON.tipRadius) - S7_ARRAY_ROOT_RADIUS
     const flag = `addon.${a.key}.${n}`

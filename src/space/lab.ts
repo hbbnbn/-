@@ -13,7 +13,8 @@
  *
  * Свои параметры адреса:
  *   parts=all|none|имя,имя  какие зарегистрированные части подключить (по умолчанию все); модули
- *                           частей — все файлы src/space, кроме этого и environment.ts;
+ *                           частей — все файлы src/space, кроме страниц лабораторий (lab*.ts),
+ *                           environment.ts и потоков (*.worker.ts);
  *   probe=x,y;x,y           пиксели замера (пиксели буфера от левого верхнего угла); центр кадра — всегда;
  *   near=1                  пластины на 1, 10 и 100 м: перспектива не должна их менять;
  *   earth=test              серый эллипсоид WGS-84 (альбедо 0,3) со светом атмосферы и дымкой;
@@ -330,7 +331,7 @@ function testSun(): FarPart {
 
 /** Загружает модули частей (части регистрируются при загрузке). Ошибки — в список, а не в исключение. */
 async function loadPartModules(): Promise<string[]> {
-  const modules = import.meta.glob(['./**/*.ts', '!./lab.ts', '!./environment.ts', '!./**/*.worker.ts'])
+  const modules = import.meta.glob(['./**/*.ts', '!./**/lab*.ts', '!./environment.ts', '!./**/*.worker.ts'])
   const errors: string[] = []
   for (const [path, load] of Object.entries(modules)) {
     try {

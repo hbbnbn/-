@@ -14,7 +14,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "check": "npm run typecheck && npm run test && npm run build",
-    "shots": "node tools/shots/shoot.cjs"
+    "shots": "node tools/shots/shoot.cjs",
+    "assets": "node tools/assets/build.mjs"
   },
   "dependencies": {
     "satellite.js": "7.2.0",
@@ -23,7 +24,6 @@
   "devDependencies": {
     "@types/node": "22.20.7",
     "@types/three": "0.187.0",
-    "jpeg-js": "0.4.4",
     "ktx2-encoder": "0.5.4",
     "typescript": "7.0.2",
     "vite": "8.4.1",

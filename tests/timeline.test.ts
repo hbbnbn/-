@@ -50,6 +50,11 @@ describe('лента времени комплекса (досье 03)', () => {
     expect(hasFlag(flagMaskAt(jdFromIso('1985-06-10T00:00:00Z')), 'power.off')).toBe(true)
     expect(hasFlag(flagMaskAt(jdFromIso('1985-03-01T00:00:00Z')), 'power.off')).toBe(true)
     expect(hasFlag(flagMaskAt(jdFromIso('1985-07-01T00:00:00Z')), 'power.off')).toBe(false)
+    // Батареи не следят за Солнцем весь снимок (b), до 18 июня (досье 03, раздел 3), хотя питание уже вернули.
+    expect(has('array.frozen', '1985-06-10T00:00:00Z')).toBe(true)
+    expect(has('power.off', '1985-06-12T00:00:00Z')).toBe(false)
+    expect(has('array.frozen', '1985-06-12T00:00:00Z')).toBe(true)
+    expect(has('array.frozen', '1985-07-01T00:00:00Z')).toBe(false)
     expect(addOns('1985-06-10T00:00:00Z')).toEqual([2, 2, 0])
     expect(has('ladder.aft', '1985-06-10T00:00:00Z')).toBe(false)
     // (c) конец сентября 1985 г.: два «Союза Т», затем передний узел свободен до «Космоса-1686».
@@ -178,6 +183,32 @@ describe('выходы в открытый космос (досье 03, разд
 })
 
 describe('внешний состав станции по ленте времени (досье 01, раздел 13; досье 03, разделы 2.2–2.6)', () => {
+  it('«мёртвая станция»: с потери связи 11 февраля 1985 г.; питание возвращено раньше, чем батареи слушаются команд', () => {
+    // 13:20:51 МСК = 10:20:51 UTC — потеря связи (досье 11, раздел 6.2) [B]; что питание пропало и батареи встали
+    // тогда же, и час июньских границ — допущения [D].
+    const lost = '1985-02-11T10:20:51Z'
+    for (const flag of ['power.off', 'array.frozen']) {
+      expect(intervalsOf(flag), flag).toHaveLength(1)
+      expect(intervalsOf(flag)[0]!.from, flag).toBe(lost)
+      expect(has(flag, '1985-02-11T10:20:50Z'), `${flag}: за секунду до потери связи`).toBe(false)
+      expect(has(flag, lost), `${flag}: в момент потери связи`).toBe(true)
+    }
+    expect(has('power.off', '1985-01-01T00:00:00Z')).toBe(false)
+    // 10 июня первый блок аккумуляторов поставили на зарядку, 11 июня на посту 1 включили свет (досье 04, раздел 8.1).
+    expect(has('power.off', '1985-06-10T12:00:00Z')).toBe(true)
+    expect(has('power.off', '1985-06-11T12:00:00Z')).toBe(false)
+    // Команды с Земли заработали вечером 13 июня, ориентация — 13–14 июня, вращение 0,3°/с — 18 июня.
+    for (const iso of ['1985-06-11T12:00:00Z', '1985-06-13T12:00:00Z', '1985-06-14T12:00:00Z', '1985-06-18T12:00:00Z']) {
+      expect(has('array.frozen', iso), iso).toBe(true)
+    }
+    // С 19 июня — стадия «восстановлена» (досье 04, раздел 8.2); до прилёта «Прогресса-24» 23 июня.
+    expect(has('array.frozen', '1985-06-19T12:00:00Z')).toBe(false)
+    const frozen = intervalsOf('array.frozen')[0]!
+    const power = intervalsOf('power.off')[0]!
+    expect(jdFromIso(frozen.to!)).toBeGreaterThan(jdFromIso(power.to!))
+    expect(jdFromIso(frozen.to!)).toBeLessThan(jdFromIso(VISITORS.find((v) => v.id === 'progress-24')!.stays[0]!.from))
+  })
+
   it('дополнительные панели: 1983 г. — верхняя, май 1984 г. — азимут 270°, август 1985 г. — азимут 90° (K1)', () => {
     // [верхняя, азимут 270°, азимут 90°]
     expect(addOns('1983-01-15T00:00:00Z')).toEqual([0, 0, 0])
@@ -281,9 +312,9 @@ describe('внешний состав станции по ленте време�
     expect(has('microdeformator', '1986-06-10T00:00:00Z')).toBe(true)
   })
 
-  it('границы признаков — открытие и закрытие люка в таблице выходов, кроме двух признаков с другими границами', () => {
+  it('границы признаков — открытие и закрытие люка в таблице выходов, кроме трёх признаков с другими границами', () => {
     const evaTimes = new Set(EVAS.flatMap((e) => [e.open, e.close]))
-    const other = new Set(['progress20.platform', 'power.off'])
+    const other = new Set(['progress20.platform', 'power.off', 'array.frozen'])
     for (const f of FLAG_INTERVALS) {
       if (f.to) expect(jdFromIso(f.to), `${f.flag}: конец после начала`).toBeGreaterThan(jdFromIso(f.from))
       expect(f.note.trim().length, `${f.flag}: пояснение`).toBeGreaterThan(5)
@@ -306,5 +337,6 @@ describe('внешний состав станции по ленте време�
     expect(FLAG_NAMES.length).toBeLessThanOrEqual(30)
     expect(new Set(FLAG_NAMES).size).toBe(FLAG_NAMES.length)
     expect(FLAG_NAMES).toContain('urs.truss')
+    expect(FLAG_NAMES).toContain('array.frozen')
   })
 })

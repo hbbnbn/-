@@ -9,11 +9,13 @@
  *   node tools/assets/fetch.mjs --refresh          скачать заново, не доверяя кешу (проверка адресов)
  *   node tools/assets/fetch.mjs --record           записать в manifest.json хеш и размер, где их нет
  *   node tools/assets/fetch.mjs --node             качать через fetch Node, а не curl
+ *   node tools/assets/fetch.mjs --offline          сеть не трогать: только проверить кеш (и сид)
  *
  * Кеш: .cache/assets/<ключ>/<файл> (у каждого источника свой каталог). Каталоги для --seed берутся
  * ещё из переменной SALYUT_ASSETS_SEED (через «:»). Качает curl: он сам берёт прокси из HTTPS_PROXY,
  * а на GitHub Actions идёт напрямую. Если curl нет — fetch Node в дочернем процессе с
- * NODE_USE_ENV_PROXY=1 (Node ≥ 22.21 тогда тоже идёт через HTTPS_PROXY).
+ * NODE_USE_ENV_PROXY=1 (Node ≥ 22.21 тогда тоже идёт через HTTPS_PROXY). Зависшая закачка
+ * обрывается: curl — по скорости ниже 5 КБ/с две минуты подряд или по часу работы, Node — по получасу.
  *
  * Скачанное — недоверенные данные: файлы только читаются декодерами сборки, ничего не исполняется.
  */
@@ -147,7 +149,7 @@ const fs = require('node:fs'), { Readable } = require('node:stream'), { pipeline
 ;(async () => {
   for (let attempt = 1; ; attempt++) {
     try {
-      const r = await fetch(url, { headers: { 'user-agent': ${JSON.stringify(USER_AGENT)} }, redirect: 'follow' })
+      const r = await fetch(url, { headers: { 'user-agent': ${JSON.stringify(USER_AGENT)} }, redirect: 'follow', signal: AbortSignal.timeout(1800000) })
       if (!r.ok) throw new Error('HTTP ' + r.status)
       await pipeline(Readable.fromWeb(r.body), fs.createWriteStream(out))
       return
@@ -164,7 +166,7 @@ async function download(url, dest, useNode) {
   const tmp = `${dest}.part`
   fs.rmSync(tmp, { force: true })
   if (!useNode && hasCurl()) {
-    await run('curl', ['-fsSL', '--retry', '5', '--retry-delay', '5', '--retry-all-errors', '--connect-timeout', '30', '-A', USER_AGENT, '-o', tmp, url])
+    await run('curl', ['-fsSL', '--retry', '5', '--retry-delay', '5', '--retry-all-errors', '--connect-timeout', '30', '--max-time', '3600', '--speed-limit', '5000', '--speed-time', '120', '-A', USER_AGENT, '-o', tmp, url])
   } else {
     await run(process.execPath, ['-e', NODE_DOWNLOADER, url, tmp], { ...process.env, NODE_USE_ENV_PROXY: '1', NODE_NO_WARNINGS: '1' })
   }
@@ -196,6 +198,7 @@ async function ensureFile(entry, dest, url, ctx) {
       }
     }
   }
+  if (ctx.offline) throw new Error(`${ctx.label}: нет в кеше или хеш не совпал, а режим --offline сеть не трогает (${path.relative(ROOT, dest)})`)
   const t0 = Date.now()
   const tmp = await download(url, dest, ctx.useNode)
   const size = fs.statSync(tmp).size
@@ -266,11 +269,12 @@ async function ensureNpm(src) {
  * Обеспечить наличие источников в кеше. `keys` — ключи или id; пусто — все используемые.
  * Возвращает манифест (с записанными хешами, если `record`).
  */
-export async function ensureSources({ only = null, includePending = false, seeds = [], refresh = false, record = false, useNode = false, quiet = false } = {}) {
+export async function ensureSources({ only = null, includePending = false, seeds = [], refresh = false, record = false, useNode = false, offline = false, quiet = false } = {}) {
   const manifest = loadManifest()
   const list = selectSources(manifest, { only, includePending })
   const seedDirs = [...seeds, ...(process.env.SALYUT_ASSETS_SEED ?? '').split(':').filter(Boolean)]
-  const ctx = { refresh, record, useNode, seeds: seedDirs.length > 0 ? buildSeedIndex(seedDirs) : null }
+  if (offline && refresh) throw new Error('--offline и --refresh вместе не работают')
+  const ctx = { refresh, record, useNode, offline, seeds: seedDirs.length > 0 ? buildSeedIndex(seedDirs) : null }
   const before = JSON.stringify(manifest)
   for (const src of list) {
     const t0 = Date.now()
@@ -288,7 +292,7 @@ export async function ensureSources({ only = null, includePending = false, seeds
 }
 
 function parseArgs(argv) {
-  const o = { only: null, includePending: false, seeds: [], refresh: false, record: false, useNode: false }
+  const o = { only: null, includePending: false, seeds: [], refresh: false, record: false, useNode: false, offline: false }
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]
     if (a === '--only') o.only = argv[++i].split(',')
@@ -297,6 +301,7 @@ function parseArgs(argv) {
     else if (a === '--refresh') o.refresh = true
     else if (a === '--record') o.record = true
     else if (a === '--node') o.useNode = true
+    else if (a === '--offline') o.offline = true
     else throw new Error(`Неизвестный аргумент: ${a}`)
   }
   return o
