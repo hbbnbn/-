@@ -312,6 +312,7 @@ If the automatic sequence stops, the crew completes it from the КСП [B, dossi
 |---|---|---|---|
 | 02:40 (23:40 on 7 June) | — | crew starts preparing for the rendezvous | [B] SAV |
 | 07:30 (04:30) | — | Sokol suits on; СА–БО hatch closed; calculator on the right leg | [B] SAV |
+| before 11:00 (08:00) | — | the ground's last recommendations end: "С самого начала работы мы будем стараться не мешать вам. Но по вашим переговорам будем все понимать и не вмешиваться без крайней нужды в ваши действия" | [B] SAV |
 | 11:09 (08:09) | ≈10 km | station seen right after sunrise ("в 11 часов… сразу после выхода из тени"); "примерно в 10 километрах" (HB3) | [A] SAV + [C] time; [B] HB3 range |
 | ≈11:10 (08:10) | 7.2 km, 12.8 m/s | "она отходит в сторону" | [B] SAV |
 | ≈11:14 (08:14) [D] | 4.4 km, 7.8 m/s | "расхождение 1,5 км". Savinykh: "мы идем не в графике… станция уже в стороне, далеко… нам надо переходить в ручной режим". ЦУП agrees and the approach program is switched off | [B] SAV; K3 |
@@ -933,7 +934,7 @@ A single-set SGP4 run with a low-precision Sun gives ±10–20 s on these events
 6. How the Salyut-7 arrays found the Sun after their sun sensors were deleted (OFF). If the arrays relied on the station's attitude knowledge, that would fit MHH's "sensor… in the solar array pointing system".
 7. Orlan-Д/ДМ: reduced-pressure setting, O2 bottle volume and pressure, CO2 cartridge life, sublimator water, chest-panel warnings; which ship brought the ДМ suits (K16).
 8. Layout and lettering of the station central post; whether Salyut-7 carried a Globus.
-9. T-13 geometry at 7.2 km (above or below, out of plane); exact times of the range calls; the station's rotation axis and rate on 8 June (K4).
+9. T-13 geometry at 7.2 km (above or below, out of plane; at the 200 m hover the ship was "немного выше" the station, which was seen against the Earth); exact times of the range calls; the station's rotation axis and rate on 8 June (K4).
 10. θ0 for a Soyuz at the front port. The 1985 inference gives 0°; a photo of T-13 or T-14 at the front port with plane markings would settle it.
 11. Which hull axis was the station's «ось у» on 18 June, and the Soviet axis convention for Salyut.
 12. Which tracking ships were at sea in June–September 1985, and where; the minimum elevation the КИК used for voice.
