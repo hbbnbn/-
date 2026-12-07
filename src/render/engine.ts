@@ -47,6 +47,8 @@ export interface EngineOptions {
   quality: QualityPreset
   /** Нейтральный тёмный фон без Земли — для просмотра отдельных деталей. */
   studio: boolean
+  /** Замерять время проходов на видеокарте (запросы меток времени); только для диагностики. */
+  trackTimestamp?: boolean
 }
 
 export interface FrameStats {
@@ -131,8 +133,25 @@ export class Engine {
 
   static async create(options: EngineOptions): Promise<Engine> {
     const wantWebGpu = options.backend !== 'webgl2'
+    // Предпочтение производительной видеокарты: по умолчанию three.js его не задаёт, и на машине
+    // с двумя видеокартами браузер может выдать встроенную. Для WebGPU оно передаётся адаптеру;
+    // для WebGL2 — атрибутом контекста, который тогда создаётся здесь (с теми же атрибутами,
+    // что создал бы three.js).
+    const context =
+      options.backend === 'webgl2'
+        ? (options.canvas.getContext('webgl2', {
+            alpha: true,
+            antialias: false,
+            depth: true,
+            stencil: false,
+            powerPreference: 'high-performance',
+          }) ?? undefined)
+        : undefined
     const renderer = new WebGPURenderer({
       canvas: options.canvas,
+      ...(context ? { context } : {}),
+      powerPreference: 'high-performance',
+      trackTimestamp: options.trackTimestamp === true,
       // Сглаживание делает сценовый проход цепочки кадра, холсту оно не нужно.
       antialias: false,
       forceWebGL: !wantWebGpu,
@@ -143,6 +162,9 @@ export class Engine {
       logarithmicDepthBuffer: true,
     })
     await renderer.init()
+    // Счётчики кадра сбрасываются в начале каждого кадра движка (см. render), а не циклом
+    // анимации three.js: в режиме съёмки и диагностики кадры рисуются без него.
+    renderer.info.autoReset = false
     const isWebGpu = (renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend === true
     if (options.backend === 'webgpu' && !isWebGpu) {
       console.warn('WebGPU запрошен, но недоступен: используется WebGL2')
@@ -224,6 +246,7 @@ export class Engine {
   }
 
   render(): void {
+    this.renderer.info.reset()
     this.post.render()
     const info = this.renderer.info.render as { triangles?: number; drawCalls?: number; calls?: number }
     this.stats.triangles = info.triangles ?? 0
@@ -251,6 +274,13 @@ export class Engine {
   get sceneBufferSize(): { width: number; height: number } {
     const t = this.post.scenePass.renderTarget
     return { width: t.width, height: t.height }
+  }
+
+  /** Освобождает ресурсы видеокарты: цели рендера, конвейеры, устройство. */
+  dispose(): void {
+    this.post.dispose()
+    this.picker.dispose()
+    this.renderer.dispose()
   }
 
   /** Дожидается, пока видеокарта выполнит всё отправленное (нужно для съёмки кадров). */

@@ -32,6 +32,11 @@
  *
  * Проверочные страницы рендера (src/checks):
  *   test     имя проверки, например photometry; страница строит свою сцену и отдаёт отчёт
+ *
+ * Диагностика на машине владельца (src/diag):
+ *   diag     1 — полный прогон (все пресеты, оба бэкенда, все ракурсы и стенд бюджета);
+ *            quick — короткий (пресет high, три ракурса, стенд)
+ *   frames   сколько кадров замерять на ракурс (по умолчанию 120; меньше — для проверки в песочнице)
  */
 
 import type { FrameId } from '../sim/world'
@@ -68,6 +73,10 @@ export interface UrlState {
   sun: Vec3Tuple | null
   /** Имя численной проверки рендера или пустая строка. */
   test: string
+  /** Режим диагностики: '' — выключена, '1' — полный прогон, 'quick' — короткий. */
+  diag: '' | '1' | 'quick'
+  /** Кадров замера на ракурс в диагностике. */
+  frames: number
 }
 
 export const DEFAULT_STATE: UrlState = {
@@ -94,6 +103,8 @@ export const DEFAULT_STATE: UrlState = {
   sky: 'space',
   sun: null,
   test: '',
+  diag: '',
+  frames: 120,
 }
 
 function oneOf<T extends string>(value: string | null, allowed: readonly T[], fallback: T): T {
@@ -159,6 +170,8 @@ export function parseUrlState(search: string, defaults: UrlState = DEFAULT_STATE
     sky: oneOf(p.get('sky'), ['space', 'studio'] as const, defaults.sky),
     sun: p.has('sun') ? vec3(p.get('sun'), defaults.sun ?? [0, 1, 0]) : defaults.sun,
     test: /^[a-z0-9-]+$/.test(p.get('test') ?? '') ? p.get('test')! : defaults.test,
+    diag: oneOf(p.get('diag'), ['', '1', 'quick'] as const, defaults.diag),
+    frames: Math.round(num(p.get('frames'), defaults.frames, 2, 2000)),
   }
 }
 
@@ -197,5 +210,7 @@ export function formatUrlState(state: UrlState, defaults: UrlState = DEFAULT_STA
   if (state.sky !== defaults.sky) add('sky', state.sky)
   if (state.sun !== null && (defaults.sun === null || !same3(state.sun, defaults.sun))) add('sun', state.sun.map(fmt).join(','))
   if (state.test !== defaults.test) add('test', state.test)
+  if (state.diag !== defaults.diag) add('diag', state.diag)
+  if (state.frames !== defaults.frames) add('frames', String(state.frames))
   return p.length > 0 ? `?${p.join('&')}` : ''
 }

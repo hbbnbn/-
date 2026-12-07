@@ -192,3 +192,87 @@ body {
 .inspect-close:hover {
   color: var(--hud-text);
 }
+
+.diag-panel {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+  width: 360px;
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+  padding: 12px 16px;
+  font-size: 13px;
+  line-height: 1.45;
+  background: rgba(11, 13, 17, 0.88);
+  border: 1px solid #2a3240;
+  border-radius: 6px;
+}
+
+.diag-panel.diag-done {
+  width: auto;
+  right: 12px;
+}
+
+.diag-panel h1 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.diag-progress {
+  height: 4px;
+  margin: 8px 0;
+  background: #1b2230;
+}
+
+.diag-progress > div {
+  height: 100%;
+  background: #7fb2ff;
+  transition: width 0.3s;
+}
+
+.diag-table {
+  margin-top: 10px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.diag-table th,
+.diag-table td {
+  padding: 2px 8px;
+  text-align: right;
+  border-bottom: 1px solid #1f2632;
+  white-space: nowrap;
+}
+
+.diag-table th:nth-child(-n + 3),
+.diag-table td:nth-child(-n + 3) {
+  text-align: left;
+}
+
+.diag-table tr.diag-warn td {
+  color: #ffb36b;
+}
+
+.diag-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.diag-button {
+  padding: 6px 14px;
+  font: inherit;
+  color: inherit;
+  text-decoration: none;
+  background: #1b2230;
+  border: 1px solid #3a4558;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.diag-hint {
+  max-width: 760px;
+  color: var(--hud-dim);
+}

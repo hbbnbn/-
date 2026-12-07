@@ -8,6 +8,14 @@
 
 import { App, type ShotResult } from './app/app'
 import type { CheckReport } from './checks'
+
+/** Итог диагностики для съёмочного стенда (сам отчёт — в архиве на странице). */
+interface DiagSummary {
+  diag: true
+  runs: number
+  errors: number
+  ms: number
+}
 import { parseUrlState } from './app/urlState'
 import { showFatal } from './ui/fatal'
 import { setLang, t } from './ui/i18n'
@@ -16,7 +24,7 @@ import './ui/style.css'
 declare global {
   interface Window {
     __done?: boolean
-    __result?: ShotResult | CheckReport | null
+    __result?: ShotResult | CheckReport | DiagSummary | null
     __error?: string
     __app?: App
   }
@@ -45,6 +53,17 @@ async function main(): Promise<void> {
 
   const canvas = document.getElementById('view')
   if (!(canvas instanceof HTMLCanvasElement)) throw new Error('Не найден холст #view')
+
+  if (state.diag !== '') {
+    // Диагностический пакет для машины владельца: свои прогоны, архив с отчётом и кадрами.
+    const { runDiagnostics } = await import('./diag')
+    document.getElementById('loading')?.remove()
+    const report = await runDiagnostics(state)
+    const errors = report.runs.reduce((n, r) => n + (r.error ? 1 : 0) + r.deviceLost.length + r.views.filter((v) => v.error).length, 0)
+    window.__result = { diag: true, runs: report.runs.length, errors, ms: report.ms }
+    window.__done = true
+    return
+  }
 
   if (state.test !== '') {
     // Проверочная страница рендера: своя сцена, отчёт вместо кадра приложения.

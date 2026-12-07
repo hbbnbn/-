@@ -114,6 +114,8 @@ export class App {
   private paused = false
   private urlQuery = ''
   private urlSyncedAt = 0
+  /** Снимает обработчики событий окна при `dispose`. */
+  private readonly listeners = new AbortController()
 
   private constructor(
     readonly canvas: HTMLCanvasElement,
@@ -171,19 +173,31 @@ export class App {
 
     engine.renderer.onDeviceLost = (info) => this.onDeviceLost(info.message, info.reason ?? '')
 
-    window.addEventListener('keydown', (e) => this.onKey(e))
-    window.addEventListener('resize', () => this.resize())
+    const signal = this.listeners.signal
+    window.addEventListener('keydown', (e) => this.onKey(e), { signal })
+    window.addEventListener('resize', () => this.resize(), { signal })
     this.resize()
   }
 
-  static async create(canvas: HTMLCanvasElement, state: UrlState): Promise<App> {
+  static async create(canvas: HTMLCanvasElement, state: UrlState, options: { trackTimestamp?: boolean } = {}): Promise<App> {
     const engine = await Engine.create({
       canvas,
       backend: state.backend,
       quality: QUALITY[state.q],
       studio: state.sky === 'studio',
+      trackTimestamp: options.trackTimestamp === true,
     })
     return new App(canvas, state, engine, await loadOrbit())
+  }
+
+  /** Останавливает цикл кадров, снимает обработчики и освобождает видеокарту. */
+  dispose(): void {
+    void this.engine.renderer.setAnimationLoop(null)
+    this.listeners.abort()
+    this.controller.dispose()
+    this.inspector?.dispose()
+    this.station.dispose()
+    this.engine.dispose()
   }
 
   /**
@@ -230,6 +244,24 @@ export class App {
         this.inspector?.close()
         break
     }
+  }
+
+  /**
+   * Переставляет вид без перезапуска: момент времени, система отсчёта, положение камеры, точка
+   * внимания, верх кадра, угол поля зрения; экспозиция сразу встаёт на целевую. Нужен
+   * диагностике и будущим закладкам.
+   */
+  applyView(view: Pick<UrlState, 't' | 'frame' | 'pos' | 'tgt' | 'up' | 'fov'>): void {
+    this.world.clock.setJd(jdFromIso(view.t))
+    this.world.update()
+    const rig = this.rig
+    rig.frame = view.frame
+    rig.position.fromArray(view.pos)
+    rig.fov = view.fov
+    const target = new Vector3().fromArray(view.tgt)
+    rig.lookAt(target, new Vector3().fromArray(view.up))
+    this.controller.setPivotFrom(target)
+    this.exposure.update(this.targetEv(), 0, true)
   }
 
   /** Деталь под точкой холста (пиксели CSS от левого верхнего угла) или null, если там пусто. */
