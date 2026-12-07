@@ -156,7 +156,8 @@ export class App {
         const dir = new Vector3().fromArray(state.dir)
         if (dir.lengthSq() < 1e-12) dir.set(0, 0, 1)
         dir.normalize()
-        const halfFov = (Math.min(rig.fov, rig.fov * (state.w && state.h ? state.w / state.h : 1.6)) * Math.PI) / 360
+        const aspect = state.crop ? state.crop[0] / state.crop[1] : state.w && state.h ? state.w / state.h : 1.6
+        const halfFov = (Math.min(rig.fov, rig.fov * aspect) * Math.PI) / 360
         box.getCenter(target)
         rig.frame = 'station'
         rig.position.copy(target).addScaledVector(dir, (radius / Math.sin(halfFov)) * 1.05)
@@ -217,7 +218,7 @@ export class App {
     const ratio = fixed ? 1 : Math.min(window.devicePixelRatio || 1, this.engine.quality.maxPixelRatio)
     this.canvas.style.width = `${width}px`
     this.canvas.style.height = `${height}px`
-    this.engine.setSize(width, height, ratio)
+    this.engine.setSize(width, height, ratio, fixed ? this.state.crop : null)
   }
 
   private onKey(e: KeyboardEvent): void {

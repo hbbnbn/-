@@ -11,6 +11,7 @@
 import type { UrlState } from '../app/urlState'
 import type { BackendKind, DepthMode } from '../render/engine'
 import { runPhotometry } from './photometry'
+import { runShadows } from './shadows'
 
 export interface CheckItem {
   /** Короткий идентификатор, например `card.normal`. */
@@ -23,6 +24,8 @@ export interface CheckItem {
   tolerance: number
   relative: boolean
   pass: boolean
+  /** Справочный пункт: выводится в отчёт, но в итог проверки не входит (возможность ещё не сделана). */
+  informational?: boolean
 }
 
 export interface CheckReport {
@@ -46,6 +49,7 @@ export function compare(name: string, about: string, expected: number, measured:
 
 const CHECKS: Record<string, (canvas: HTMLCanvasElement, state: UrlState) => Promise<CheckReport>> = {
   photometry: runPhotometry,
+  shadows: runShadows,
 }
 
 export async function runCheck(name: string, canvas: HTMLCanvasElement, state: UrlState): Promise<CheckReport> {

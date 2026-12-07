@@ -19,6 +19,9 @@
  *   shot     1 — режим съёмки: время заморожено, интерфейс скрыт, после готовности кадра
  *            выставляется window.__done
  *   w, h     фиксированный размер холста в пикселях (для съёмки)
+ *   crop     вырезка 1:1 из большого виртуального кадра: vw,vh,x,y — размер виртуального кадра
+ *            и левый верхний угол вырезки в его пикселях; размер вырезки — w×h. Так мелкие детали
+ *            кадра 4K видны в полном разрешении без отрисовки всего кадра
  *   ui       0 — скрыть интерфейс
  *
  * Просмотр отдельных деталей (тем же движком и с теми же материалами, что и вся сцена):
@@ -63,6 +66,8 @@ export interface UrlState {
   shot: boolean
   w: number | null
   h: number | null
+  /** Вырезка из виртуального кадра: [ширина, высота, x, y] в пикселях либо null. */
+  crop: [number, number, number, number] | null
   ui: boolean
   craft: string
   only: string[]
@@ -94,6 +99,7 @@ export const DEFAULT_STATE: UrlState = {
   shot: false,
   w: null,
   h: null,
+  crop: null,
   ui: true,
   craft: 'salyut7',
   only: [],
@@ -127,6 +133,15 @@ function vec3(value: string | null, fallback: Vec3Tuple): Vec3Tuple {
   return [x, y, z]
 }
 
+function cropParam(value: string | null, fallback: UrlState['crop']): UrlState['crop'] {
+  if (value === null) return fallback
+  const parts = value.split(',').map((s) => Number(s))
+  if (parts.length !== 4 || parts.some((x) => !Number.isFinite(x))) return fallback
+  const [vw, vh, x, y] = parts.map((v) => Math.round(v)) as [number, number, number, number]
+  if (vw < 16 || vh < 16 || vw > 65536 || vh > 65536 || x < 0 || y < 0 || x >= vw || y >= vh) return fallback
+  return [vw, vh, x, y]
+}
+
 function isoTime(value: string | null, fallback: string): string {
   if (value === null) return fallback
   const ms = Date.parse(value)
@@ -155,6 +170,7 @@ export function parseUrlState(search: string, defaults: UrlState = DEFAULT_STATE
     shot: p.has('shot') ? p.get('shot') !== '0' : defaults.shot,
     w: wRaw === null ? defaults.w : Math.round(num(wRaw, 1280, 16, 16384)),
     h: hRaw === null ? defaults.h : Math.round(num(hRaw, 720, 16, 16384)),
+    crop: cropParam(p.get('crop'), defaults.crop),
     ui: p.has('ui') ? p.get('ui') !== '0' : defaults.ui,
     craft: /^[A-Za-z0-9]+$/.test(p.get('craft') ?? '') ? p.get('craft')! : defaults.craft,
     only: p.has('only')
@@ -201,6 +217,7 @@ export function formatUrlState(state: UrlState, defaults: UrlState = DEFAULT_STA
   if (state.shot !== defaults.shot) add('shot', state.shot ? '1' : '0')
   if (state.w !== defaults.w && state.w !== null) add('w', String(state.w))
   if (state.h !== defaults.h && state.h !== null) add('h', String(state.h))
+  if (state.crop !== null && (defaults.crop === null || state.crop.join(',') !== defaults.crop.join(','))) add('crop', state.crop.join(','))
   if (state.ui !== defaults.ui) add('ui', state.ui ? '1' : '0')
   if (state.craft !== defaults.craft) add('craft', state.craft)
   if (state.only.join(',') !== defaults.only.join(',')) add('only', state.only.join(','))

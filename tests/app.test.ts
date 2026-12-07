@@ -46,6 +46,21 @@ describe('состояние в адресе страницы', () => {
     expect(state.ev).toBe(14)
   })
 
+  it('служебные параметры: вырезка 1:1, проверки, диагностика', () => {
+    const state = parseUrlState('?crop=3840,2160,1600,900&w=640&h=360&test=photometry&diag=quick&frames=30')
+    expect(state.crop).toEqual([3840, 2160, 1600, 900])
+    expect(state.test).toBe('photometry')
+    expect(state.diag).toBe('quick')
+    expect(state.frames).toBe(30)
+    expect(parseUrlState(formatUrlState(state))).toEqual(state)
+    // Вырезка за пределами кадра, неполная или нечисловая — отбрасывается.
+    expect(parseUrlState('?crop=3840,2160,4000,10').crop).toBeNull()
+    expect(parseUrlState('?crop=3840,2160,10').crop).toBeNull()
+    expect(parseUrlState('?crop=a,b,c,d').crop).toBeNull()
+    expect(parseUrlState('?test=../../etc').test).toBe('')
+    expect(parseUrlState('?diag=all').diag).toBe('')
+  })
+
   it('значения ограничены разумными пределами', () => {
     const state = parseUrlState('?fov=500&rate=-3&w=5&h=99999')
     expect(state.fov).toBe(150)

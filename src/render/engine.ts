@@ -175,11 +175,24 @@ export class Engine {
     return new Engine(renderer, isWebGpu ? 'webgpu' : 'webgl2', depthMode, options)
   }
 
-  setSize(width: number, height: number, pixelRatio: number): void {
+  /**
+   * Размер кадра. `crop` — вырезка 1:1 из большого виртуального кадра [ширина, высота, x, y]:
+   * камера рисует только кусок w×h этого кадра в его полном разрешении (для проверки мелких
+   * деталей без отрисовки кадра целиком).
+   */
+  setSize(width: number, height: number, pixelRatio: number, crop: [number, number, number, number] | null = null): void {
     this.renderer.setPixelRatio(pixelRatio)
     this.renderer.setSize(width, height, false)
-    this.camera.aspect = width / Math.max(1, height)
-    this.camera.updateProjectionMatrix()
+    const cam = this.camera
+    if (crop) {
+      const [fullWidth, fullHeight, x, y] = crop
+      cam.aspect = fullWidth / fullHeight
+      cam.setViewOffset(fullWidth, fullHeight, x, y, width, height)
+    } else {
+      cam.clearViewOffset()
+      cam.aspect = width / Math.max(1, height)
+    }
+    cam.updateProjectionMatrix()
   }
 
   /**

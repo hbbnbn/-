@@ -145,7 +145,8 @@ async function shootBackend(backend, views, base, o, report) {
   const browser = await chromium.launch({ args: webgpu ? WEBGPU_FLAGS : [], env: browserEnv(webgpu) })
   try {
     for (const view of views) {
-      const context = await browser.newContext({ viewport: { width: o.w, height: o.h }, deviceScaleFactor: 1 })
+      // Окно браузера — ровно по кадру ракурса, чтобы снимок страницы совпадал с холстом.
+      const context = await browser.newContext({ viewport: { width: view.w || o.w, height: view.h || o.h }, deviceScaleFactor: 1 })
       const page = await context.newPage()
       const entry = { view: view.name, backend, console: [] }
       page.on('console', (m) => {
@@ -199,13 +200,14 @@ async function shootBackend(backend, views, base, o, report) {
         const stats = !r
           ? 'нет данных'
           : r.check
-            ? `проверка ${r.check}: ${r.items.filter((i) => i.pass).length}/${r.items.length}`
+            ? `проверка ${r.check}: ${r.items.filter((i) => i.pass).length}/${r.items.filter((i) => !i.informational || i.pass).length}`
             : `${Math.round((r.triangles || 0) / 1000)}k tri, ${r.drawCalls} calls`
         console.log(`${bad ? '✗' : '✓'} ${backend.padEnd(6)} ${view.name.padEnd(28)} ${String(entry.ms).padStart(6)} мс  ${stats}`)
         if (r && r.check) {
           for (const i of r.items) {
             const tol = i.relative ? `±${+(i.tolerance * 100).toFixed(2)} %` : `±${i.tolerance}`
-            console.log(`    ${i.pass ? '✓' : '✗'} ${i.name.padEnd(14)} ожидалось ${i.expected.toPrecision(5)}, получено ${Number(i.measured).toPrecision(5)} (${tol})  ${i.about}`)
+            const mark = i.pass ? '✓' : i.informational ? 'i' : '✗'
+            console.log(`    ${mark} ${i.name.padEnd(16)} ожидалось ${i.expected.toPrecision(5)}, получено ${Number(i.measured).toPrecision(5)} (${tol})  ${i.about}`)
           }
         }
         for (const line of entry.console) console.log(`    ${line}`)
