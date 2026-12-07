@@ -1,0 +1,55 @@
+--- a/three-atmosphere/build/webgpu.js
++++ b/three-atmosphere/build/webgpu.js
+@@ -2,10 +2,23 @@
+ import { Vector3 as nt, RenderTarget as Ht, RGBAFormat as Bt, LinearFilter as X, NoColorSpace as De, RenderTarget3D as Qn, Vector2 as zt, Texture as Yn, FloatType as ls, HalfFloatType as Xt, Data3DTexture as _n, Sprite as jn, InstancedBufferAttribute as ke, AdditiveBlending as Jn, DirectionalLight as Ks, Matrix3 as to, RGFormat as ms, Box2 as eo, Matrix4 as Qs, Vector4 as so, PerspectiveCamera as no, Points as oo, BufferGeometry as io, BufferAttribute as ao, Mesh as ro, WebGLCubeRenderTarget as co, CubeCamera as uo } from "three";
+ import { reinterpretType as hs, radians as Ys, isFloatLinearSupported as lo, Geodetic as mo, Ellipsoid as ho, ArrayBufferLoader as po, floorPowerOfTwo as go, QuadGeometry as xo } from "../../three-geospatial/build/index.js";
+ import { l as rt, r as Vs, k as So, a as yo } from "./shared2.js";
+-import { QuadMesh as Kt, NodeMaterial as vt, StorageTexture as To, Storage3DTexture as Co, RendererUtils as Ot, Node as wo, NodeUpdateType as gt, TempNode as Qt, PointsNodeMaterial as _s, RenderTarget as fo, AnalyticLightNode as vo, LinearFilter as As } from "three/webgpu";
++import { QuadMesh as Kt, NodeMaterial as vt, StorageTexture as To, Storage3DTexture as Co, RendererUtils as Ot, Node as wo, NodeUpdateType as gt, PointsNodeMaterial as _s, RenderTarget as fo, AnalyticLightNode as vo, LinearFilter as As } from "three/webgpu";
+ import { FnLayout as k, FnVar as W, stbn as No, outputTexture as ft, outputTexture3D as Ge, isWebGPU as bo, cameraNear as Eo, cameraFar as js, projectionMatrix as Js, equirectToDirectionWorld as Mo, inverseProjectionMatrix as Me, inverseViewMatrix as re, rayEllipsoidIntersection as Ro, depthToViewZ as zo, screenToPositionView as Lo, Node as ne, raySpheresIntersections as Vo, textureGather as tn, bvecNot as le, bvecAnd as jt, OnBeforeFrameUpdate as Jt } from "../../three-geospatial/build/webgpu.js";
+ import { NodeUtils as vendorNodeUtils } from "three/webgpu";
+ const { hash: ps } = vendorNodeUtils;
++// TempNode в three r187 устарел и предупреждает в консоли при каждом создании узла;
++// здесь тот же класс без предупреждения.
++class Qt extends wo {
++  constructor(t = null) {
++    super(t), this.isTempNode = !0;
++  }
++  isCacheable(t) {
++    return this.hasDependencies(t);
++  }
++  hasDependencies(t) {
++    return t.getDataFromNode(this).usageCount > 1;
++  }
++}
+ const H = "float", Ao = "float", q = "float", Fs = "float", Fo = "float", en = "float", Do = "vec3", qt = "vec3", Pt = "vec3", sn = "vec3", At = "vec3", nn = "vec3", Ds = "vec3", Re = /* @__PURE__ */ ut(
+   {
+     width: H,
+--- a/three-geospatial/build/webgpu.js
++++ b/three-geospatial/build/webgpu.js
+@@ -1,11 +1,24 @@
+ import { Fn as U, positionView as jt, cameraFar as je, cameraNear as Ee, cameraPosition as Et, cameraProjectionMatrixInverse as kt, cameraWorldMatrix as It, cameraProjectionMatrix as Lt, cameraViewMatrix as Wt, reference as le, uniform as v, vec4 as z, positionGeometry as ct, texture as oe, uv as I, vec2 as f, add as B, luminance as $t, smoothstep as ut, OnBeforeObjectUpdate as qt, OnObjectUpdate as Gt, screenCoordinate as ke, time as Ht, vec3 as M, equirectUV as Yt, fwidth as Xt, abs as _, positionLocal as Zt, positionPrevious as _t, sub as ie, nodeImmutable as lt, instancedArray as Xe, storage as Kt, uvec2 as re, If as ae, globalId as Ae, Return as Qt, atomicAdd as Jt, instanceIndex as es, mat3 as dt, struct as Ie, min as ht, mul as ts, fract as ss, distance as os, mix as ne, rtt as ns, convertToTexture as Oe, overloadingFn as Le, sqrt as Se, dot as Te, bvec2 as pt, bvec3 as mt, uvec3 as pe, bvec4 as ft, uvec4 as me, bool as Me, color as is, mat4 as rs, mat2 as as, ivec4 as xt, ivec3 as cs, ivec2 as O, uint as us, int as K, float as G, viewZToLogarithmicDepth as vt, logarithmicDepthToViewZ as gt, perspectiveDepthToViewZ as yt, orthographicDepthToViewZ as ls, PI2 as ds, PI as hs, cos as Ze, sin as _e, viewZToPerspectiveDepth as ps, workgroupArray as ms, greaterThan as fs, invocationLocalIndex as we, workgroupBarrier as xs, textureStore as vs, workgroupId as Ke, and as wt, frameId as gs, screenUV as ys, step as ws, textureSize as Ns, max as Nt } from "three/tsl";
+ import { Vector3 as Tt, Plane as Ts, Mesh as bt, Scene as bs, Camera as Ss, RenderTarget as St, RGBAFormat as Mt, HalfFloatType as zt, LinearFilter as ce, Matrix4 as be, Vector2 as ve, AdditiveBlending as Ms, PlaneGeometry as zs, PerspectiveCamera as Cs, SRGBColorSpace as Rs, CanvasTexture as Ds, NoColorSpace as Bs, Vector4 as As, DepthTexture as Vs } from "three";
+ import { CSMShadowNode as Ps } from "three/examples/jsm/csm/CSMShadowNode.js";
+-import { NodeMaterial as ue, TextureNode as Fs, TempNode as Q, NodeUpdateType as H, RendererUtils as ge, QuadMesh as ze, StructTypeNode as Os, IndirectStorageBufferAttribute as Us, MeshBasicNodeMaterial as js, NodeBuilder as Es, Node as ks, Texture3DNode as Ct, StorageTexture as Is, Data3DTexture as Ls, RedFormat as Ws, NearestFilter as Qe, RepeatWrapping as Ve, StorageTextureNode as $s } from "three/webgpu";
++import { NodeMaterial as ue, TextureNode as Fs, NodeUpdateType as H, RendererUtils as ge, QuadMesh as ze, StructTypeNode as Os, IndirectStorageBufferAttribute as Us, MeshBasicNodeMaterial as js, NodeBuilder as Es, Node as ks, Texture3DNode as Ct, StorageTexture as Is, Data3DTexture as Ls, RedFormat as Ws, NearestFilter as Qe, RepeatWrapping as Ve, StorageTextureNode as $s } from "three/webgpu";
+ import { Q as qs, D as Gs, S as Hs } from "./shared2.js";
+ import { i as y } from "./shared.js";
+ import { NodeUtils as vendorNodeUtils } from "three/webgpu";
+ const { hash: We, hashString: Ys } = vendorNodeUtils;
++// TempNode в three r187 устарел и предупреждает в консоли при каждом создании узла;
++// здесь тот же класс без предупреждения.
++class Q extends ks {
++  constructor(t = null) {
++    super(t), this.isTempNode = !0;
++  }
++  isCacheable(t) {
++    return this.hasDependencies(t);
++  }
++  hasDependencies(t) {
++    return t.getDataFromNode(this).usageCount > 1;
++  }
++}
+ let Pe;
+ function J(s, e, t) {
+   Pe ??= /* @__PURE__ */ new WeakMap();

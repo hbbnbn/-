@@ -1,0 +1,41 @@
+--- a/three-atmosphere/build/webgpu.js
++++ b/three-atmosphere/build/webgpu.js
+@@ -17,8 +17,8 @@
+   "DensityProfileLayer"
+ ), te = /* @__PURE__ */ ut(
+   {
+-    layer0: Re.layout.name,
+-    layer1: Re.layout.name
++    layer0: (Re.layout ?? Re).name,
++    layer1: (Re.layout ?? Re).name
+   },
+   "DensityProfile"
+ ), os = {
+@@ -27,13 +27,13 @@
+   sunAngularRadius: Ao,
+   bottomRadius: H,
+   topRadius: H,
+-  rayleighDensity: te.layout.name,
++  rayleighDensity: (te.layout ?? te).name,
+   rayleighScattering: At,
+-  mieDensity: te.layout.name,
++  mieDensity: (te.layout ?? te).name,
+   mieScattering: At,
+   mieExtinction: At,
+   miePhaseFunctionG: q,
+-  absorptionDensity: te.layout.name,
++  absorptionDensity: (te.layout ?? te).name,
+   absorptionExtinction: At,
+   groundAlbedo: qt,
+   minCosLight: q,
+--- a/three-geospatial/build/webgpu.js
++++ b/three-geospatial/build/webgpu.js
+@@ -330,6 +330,8 @@
+ function Je(s) {
+   if (typeof s == "string")
+     return s;
++  if (s.isStructTypeNode === true)
++    return s.name;
+   if ("layout" in s && s.layout instanceof Os) {
+     if (s.layout.name == null)
+       throw new Error("Struct name is required.");

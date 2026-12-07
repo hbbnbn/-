@@ -1,0 +1,74 @@
+--- a/three-atmosphere/build/webgpu.js
++++ b/three-atmosphere/build/webgpu.js
+@@ -1,10 +1,11 @@
+ import { struct as ut, uint as Q, uvec2 as Mt, ivec2 as ue, float as P, vec3 as E, uniform as O, clamp as cs, sqrt as _, max as ot, smoothstep as Ae, floor as de, vec4 as w, div as us, mul as pt, PI as Fe, add as Ct, bool as _t, If as D, min as Rt, exp as he, vec2 as U, Loop as wt, mix as ct, step as Un, cos as It, sin as Vt, mrt as we, screenCoordinate as at, acos as qs, Fn as Y, texture as Gt, texture3D as Ee, globalId as st, Return as fe, textureStore as kt, workgroupArray as fs, workgroupBarrier as vs, uvec3 as In, positionView as Pn, PI2 as Bn, fwidth as Zs, equirectUV as On, dFdx as Ns, dFdy as bs, log as Wn, instancedBufferAttribute as We, screenSize as $s, screenUV as kn, pow as Gn, uv as se, nodeProxy as Hs, positionGeometry as ds, remapClamp as qn, normalWorld as Zn, positionWorld as $n, cameraViewMatrix as Hn, int as Es, and as Xs, Break as Ms, uniformTexture as Xn, uvec4 as Rs, uniformArray as zs, instanceIndex as Ls, pmremTexture as Kn } from "three/tsl";
+ import { Vector3 as nt, RenderTarget as Ht, RGBAFormat as Bt, LinearFilter as X, NoColorSpace as De, RenderTarget3D as Qn, Vector2 as zt, Texture as Yn, FloatType as ls, HalfFloatType as Xt, Data3DTexture as _n, Sprite as jn, InstancedBufferAttribute as ke, AdditiveBlending as Jn, DirectionalLight as Ks, Matrix3 as to, RGFormat as ms, Box2 as eo, Matrix4 as Qs, Vector4 as so, PerspectiveCamera as no, Points as oo, BufferGeometry as io, BufferAttribute as ao, Mesh as ro, WebGLCubeRenderTarget as co, CubeCamera as uo } from "three";
+-import { reinterpretType as hs, radians as Ys, isFloatLinearSupported as lo, Geodetic as mo, Ellipsoid as ho, ArrayBufferLoader as po, floorPowerOfTwo as go, QuadGeometry as xo } from "@takram/three-geospatial";
++import { reinterpretType as hs, radians as Ys, isFloatLinearSupported as lo, Geodetic as mo, Ellipsoid as ho, ArrayBufferLoader as po, floorPowerOfTwo as go, QuadGeometry as xo } from "../../three-geospatial/build/index.js";
+ import { l as rt, r as Vs, k as So, a as yo } from "./shared2.js";
+ import { QuadMesh as Kt, NodeMaterial as vt, StorageTexture as To, Storage3DTexture as Co, RendererUtils as Ot, Node as wo, NodeUpdateType as gt, TempNode as Qt, PointsNodeMaterial as _s, RenderTarget as fo, AnalyticLightNode as vo, LinearFilter as As } from "three/webgpu";
+-import { FnLayout as k, FnVar as W, stbn as No, outputTexture as ft, outputTexture3D as Ge, isWebGPU as bo, cameraNear as Eo, cameraFar as js, projectionMatrix as Js, equirectToDirectionWorld as Mo, inverseProjectionMatrix as Me, inverseViewMatrix as re, rayEllipsoidIntersection as Ro, depthToViewZ as zo, screenToPositionView as Lo, Node as ne, raySpheresIntersections as Vo, textureGather as tn, bvecNot as le, bvecAnd as jt, OnBeforeFrameUpdate as Jt } from "@takram/three-geospatial/webgpu";
+-import { hash as ps } from "three/src/nodes/core/NodeUtils.js";
++import { FnLayout as k, FnVar as W, stbn as No, outputTexture as ft, outputTexture3D as Ge, isWebGPU as bo, cameraNear as Eo, cameraFar as js, projectionMatrix as Js, equirectToDirectionWorld as Mo, inverseProjectionMatrix as Me, inverseViewMatrix as re, rayEllipsoidIntersection as Ro, depthToViewZ as zo, screenToPositionView as Lo, Node as ne, raySpheresIntersections as Vo, textureGather as tn, bvecNot as le, bvecAnd as jt, OnBeforeFrameUpdate as Jt } from "../../three-geospatial/build/webgpu.js";
++import { NodeUtils as vendorNodeUtils } from "three/webgpu";
++const { hash: ps } = vendorNodeUtils;
+ const H = "float", Ao = "float", q = "float", Fs = "float", Fo = "float", en = "float", Do = "vec3", qt = "vec3", Pt = "vec3", sn = "vec3", At = "vec3", nn = "vec3", Ds = "vec3", Re = /* @__PURE__ */ ut(
+   {
+     width: H,
+@@ -3435,4 +3436,3 @@
+   Ta as skyEnvironment,
+   la as viewZUnit
+ };
+-//# sourceMappingURL=webgpu.js.map
+--- a/three-atmosphere/build/shared2.js
++++ b/three-atmosphere/build/shared2.js
+@@ -60,4 +60,3 @@
+   G as l,
+   H as r
+ };
+-//# sourceMappingURL=shared2.js.map
+--- a/three-geospatial/build/webgpu.js
++++ b/three-geospatial/build/webgpu.js
+@@ -4,7 +4,8 @@
+ import { NodeMaterial as ue, TextureNode as Fs, TempNode as Q, NodeUpdateType as H, RendererUtils as ge, QuadMesh as ze, StructTypeNode as Os, IndirectStorageBufferAttribute as Us, MeshBasicNodeMaterial as js, NodeBuilder as Es, Node as ks, Texture3DNode as Ct, StorageTexture as Is, Data3DTexture as Ls, RedFormat as Ws, NearestFilter as Qe, RepeatWrapping as Ve, StorageTextureNode as $s } from "three/webgpu";
+ import { Q as qs, D as Gs, S as Hs } from "./shared2.js";
+ import { i as y } from "./shared.js";
+-import { hash as We, hashString as Ys } from "three/src/nodes/core/NodeUtils.js";
++import { NodeUtils as vendorNodeUtils } from "three/webgpu";
++const { hash: We, hashString: Ys } = vendorNodeUtils;
+ let Pe;
+ function J(s, e, t) {
+   Pe ??= /* @__PURE__ */ new WeakMap();
+@@ -1561,4 +1562,3 @@
+   ln as viewMatrix,
+   mn as viewZ
+ };
+-//# sourceMappingURL=webgpu.js.map
+--- a/three-geospatial/build/index.js
++++ b/three-geospatial/build/index.js
+@@ -1548,4 +1548,3 @@
+   Ar as toBufferGeometryLike,
+   Kr as unrollLoops
+ };
+-//# sourceMappingURL=index.js.map
+--- a/three-geospatial/build/shared.js
++++ b/three-geospatial/build/shared.js
+@@ -10,4 +10,3 @@
+ export {
+   c as i
+ };
+-//# sourceMappingURL=shared.js.map
+--- a/three-geospatial/build/shared2.js
++++ b/three-geospatial/build/shared2.js
+@@ -30,4 +30,3 @@
+   y as b,
+   S as c
+ };
+-//# sourceMappingURL=shared2.js.map
+--- a/three-geospatial/build/shared3.js
++++ b/three-geospatial/build/shared3.js
+@@ -215,4 +215,3 @@
+   C as G,
+   Q as a
+ };
+-//# sourceMappingURL=shared3.js.map

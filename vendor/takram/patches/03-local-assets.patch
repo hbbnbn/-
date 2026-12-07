@@ -1,0 +1,19 @@
+--- a/three-atmosphere/build/shared2.js
++++ b/three-atmosphere/build/shared2.js
+@@ -1,5 +1,5 @@
+ import { Matrix3 as E, Vector3 as c } from "three";
+-const T = "eac103980f20c0956f2d3215833e73514be08462", S = `https://media.githubusercontent.com/media/takram-design-engineering/three-geospatial/${T}/packages/atmosphere/assets`, d = `https://media.githubusercontent.com/media/takram-design-engineering/three-geospatial/${T}/packages/atmosphere/assets/stars.bin`, f = 64, A = 16, i = 32, _ = 128, R = 32, u = 8, U = u * R, g = _, N = i, C = 256, p = 64, w = 1 / 1e3, h = 100, D = /* @__PURE__ */ new E(
++const T = "eac103980f20c0956f2d3215833e73514be08462", S = `${import.meta.env?.BASE_URL ?? "/"}assets/takram`, d = `${import.meta.env?.BASE_URL ?? "/"}assets/takram/stars.bin`, f = 64, A = 16, i = 32, _ = 128, R = 32, u = 8, U = u * R, g = _, N = i, C = 256, p = 64, w = 1 / 1e3, h = 100, D = /* @__PURE__ */ new E(
+   3.2406255,
+   -1.537208,
+   -0.4986286,
+--- a/three-geospatial/build/shared2.js
++++ b/three-geospatial/build/shared2.js
+@@ -1,6 +1,6 @@
+ import { BufferGeometry as h, Sphere as u, Vector3 as m, Float32BufferAttribute as r, Loader as T, Data3DTexture as g, FileLoader as f, UnsignedByteType as l, RedFormat as w, NearestFilter as i, RepeatWrapping as a } from "three";
+ import { i as b } from "./shared.js";
+-const S = 128, y = 128, E = 64, R = "9627216cc50057994c98a2118f3c4a23765d43b9", _ = `https://media.githubusercontent.com/media/takram-design-engineering/three-geospatial/${R}/packages/core/assets/stbn.bin`;
++const S = 128, y = 128, E = 64, R = "9627216cc50057994c98a2118f3c4a23765d43b9", _ = `${import.meta.env?.BASE_URL ?? "/"}assets/takram/stbn.bin`;
+ class F extends h {
+   constructor() {
+     super(), this.boundingSphere = new u(), this.boundingSphere.set(new m(), 1 / 0), this.setAttribute(

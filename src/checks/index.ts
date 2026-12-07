@@ -10,6 +10,7 @@
 
 import type { UrlState } from '../app/urlState'
 import type { BackendKind, DepthMode } from '../render/engine'
+import { runEarthcap } from './earthcap'
 import { runPhotometry } from './photometry'
 import { runShadows } from './shadows'
 
@@ -58,6 +59,7 @@ export function atLeast(name: string, about: string, expected: number, measured:
 }
 
 const CHECKS: Record<string, (canvas: HTMLCanvasElement, state: UrlState) => Promise<CheckReport>> = {
+  earthcap: runEarthcap,
   photometry: runPhotometry,
   shadows: runShadows,
 }

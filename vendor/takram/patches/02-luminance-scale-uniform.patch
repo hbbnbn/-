@@ -1,0 +1,11 @@
+--- a/three-atmosphere/build/webgpu.js
++++ b/three-atmosphere/build/webgpu.js
+@@ -143,7 +143,7 @@
+         minCosLight: P(g),
+         sunRadianceToLuminance: E(S),
+         skyRadianceToLuminance: E(x),
+-        luminanceScale: P(T),
++        luminanceScale: this.luminanceScaleUniform = O(T),
+         transmittanceTextureSize: ue(C),
+         irradianceTextureSize: ue(f),
+         multipleScatteringTextureSize: Mt(M),
