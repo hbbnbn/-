@@ -49,6 +49,9 @@ const RU = {
   'lon.w': 'з. д.',
   'error.title': 'Не удалось запустить графику',
   'error.hint': 'Нужен браузер с поддержкой WebGPU или WebGL2 (Chrome или Edge последних версий).',
+  'error.lost.title': 'Видеокарта перестала отвечать',
+  'error.lost.hint': 'Браузер сбросил графическое устройство (перегрузка, обновление драйвера или нехватка памяти). Вид и момент времени сохранены в адресе страницы.',
+  'error.lost.reload': 'Перезапустить с того же места',
   'loading': 'Загрузка…',
 } as const
 
@@ -98,6 +101,9 @@ const EN: Record<StringKey, string> = {
   'lon.w': 'W',
   'error.title': 'Could not start graphics',
   'error.hint': 'A browser with WebGPU or WebGL2 support is required (recent Chrome or Edge).',
+  'error.lost.title': 'The graphics device stopped responding',
+  'error.lost.hint': 'The browser reset the graphics device (overload, driver update or out of memory). The view and the moment in time are kept in the page address.',
+  'error.lost.reload': 'Restart from the same place',
   'loading': 'Loading…',
 }
 

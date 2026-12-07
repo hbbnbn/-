@@ -9,6 +9,7 @@
 import { App, type ShotResult } from './app/app'
 import type { CheckReport } from './checks'
 import { parseUrlState } from './app/urlState'
+import { showFatal } from './ui/fatal'
 import { setLang, t } from './ui/i18n'
 import './ui/style.css'
 
@@ -25,16 +26,7 @@ function fail(error: unknown): void {
   const message = error instanceof Error ? `${error.message}\n${error.stack ?? ''}` : String(error)
   console.error(error)
   window.__error = message
-  const box = document.createElement('div')
-  box.className = 'fatal'
-  const title = document.createElement('h1')
-  title.textContent = t('error.title')
-  const hint = document.createElement('p')
-  hint.textContent = t('error.hint')
-  const details = document.createElement('pre')
-  details.textContent = message
-  box.append(title, hint, details)
-  document.body.appendChild(box)
+  showFatal(t('error.title'), t('error.hint'), message)
 }
 
 window.addEventListener('error', (e) => {

@@ -109,6 +109,17 @@ body {
   font-weight: 600;
 }
 
+.fatal-action {
+  margin-top: 20px;
+  padding: 6px 16px;
+  font: inherit;
+  color: inherit;
+  background: #1b2230;
+  border: 1px solid #3a4558;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
 .fatal pre {
   margin-top: 24px;
   font-size: 12px;

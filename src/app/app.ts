@@ -2,8 +2,8 @@
  * Приложение: связывает мир, камеру, рендерер и интерфейс; ведёт цикл кадров.
  */
 
-import { Box3, Quaternion, Vector2, Vector3 } from 'three'
-import { jdFromIso, SimClock } from '../core/time'
+import { Box3, Matrix4, Quaternion, Vector2, Vector3 } from 'three'
+import { isoFromJd, jdFromIso, SimClock } from '../core/time'
 import { CraftView } from '../craft/assembly'
 import { buildCraft } from '../craft/build'
 import type { ComplexConfig } from '../craft/part'
@@ -19,12 +19,24 @@ import { ElementArchive } from '../sim/elementArchive'
 import { AnalyticOrbit, elementsFromAltitudes, type OrbitSource } from '../sim/orbit'
 import { trackingAngle } from '../sim/solarTracking'
 import { World } from '../sim/world'
+import { showFatal } from '../ui/fatal'
 import { Hud } from '../ui/hud'
+import { t } from '../ui/i18n'
 import { Inspector, type Selection } from '../ui/inspect'
-import type { UrlState } from './urlState'
+import { Readiness } from './readiness'
+import { DEFAULT_STATE, formatUrlState, type UrlState } from './urlState'
 
 /** Сколько кадров отрисовать в режиме съёмки, прежде чем объявить кадр готовым. */
 const SHOT_FRAMES = 4
+
+/** Сколько ждать окончания фоновой работы в режиме съёмки, мс. */
+const SHOT_READY_TIMEOUT = 120000
+
+/** Как часто адрес страницы догоняет текущий вид, мс. */
+const URL_SYNC_INTERVAL = 1500
+
+/** Ключ в sessionStorage: когда последний раз перезапускались после потери видеокарты. */
+const DEVICE_LOST_KEY = 'salyut7.deviceLostAt'
 
 const TIME_RATES = [0, 0.1, 1, 10, 100, 1000] as const
 
@@ -58,6 +70,7 @@ async function loadOrbit(): Promise<OrbitSource> {
 
 export interface ShotResult {
   backend: string
+  depthMode: string
   width: number
   height: number
   triangles: number
@@ -66,6 +79,21 @@ export interface ShotResult {
   jd: number
   altitudeKm: number
   sunVisibility: number
+  /** Сколько кадров отрисовано до готовности. */
+  frames: number
+  /** Время от начала съёмки до готовности, мс. */
+  ms: number
+  /** Память видеокарты по учёту three.js, байты и количества. */
+  memory: {
+    total: number
+    textures: number
+    texturesSize: number
+    geometries: number
+    attributesSize: number
+    indexAttributesSize: number
+    programs: number
+    renderTargets: number
+  }
 }
 
 export class App {
@@ -79,8 +107,13 @@ export class App {
   /** Показываемый аппарат: станция либо, в режиме просмотра деталей, любой другой из реестра. */
   readonly station: CraftView
 
+  /** Незаконченная фоновая работа (загрузка, генерация, запекание): съёмка ждёт её окончания. */
+  readonly readiness = new Readiness()
+
   private lastTime = 0
   private paused = false
+  private urlQuery = ''
+  private urlSyncedAt = 0
 
   private constructor(
     readonly canvas: HTMLCanvasElement,
@@ -135,6 +168,8 @@ export class App {
     this.exposure = new ExposureAdapter(this.targetEv())
     this.hud = state.ui && !state.shot ? new Hud(this) : null
     this.inspector = state.ui && !state.shot ? new Inspector(this) : null
+
+    engine.renderer.onDeviceLost = (info) => this.onDeviceLost(info.message, info.reason ?? '')
 
     window.addEventListener('keydown', (e) => this.onKey(e))
     window.addEventListener('resize', () => this.resize())
@@ -251,7 +286,83 @@ export class App {
       this.lastTime = now
       this.frame(dt)
       this.hud?.update()
+      if (now - this.urlSyncedAt > URL_SYNC_INTERVAL) this.syncUrl(now)
     })
+  }
+
+  /**
+   * Текущее состояние в виде параметров адреса: момент времени, ускорение, система отсчёта,
+   * положение камеры, точка внимания и верх кадра. По такому адресу открывается тот же вид.
+   */
+  currentUrlState(): UrlState {
+    const rig = this.rig
+    const target = this.controller.pivot(new Vector3())
+    // Верх кадра записывается, только если камера завалена относительно обычного верха:
+    // иначе поворот однозначно восстанавливается по положению и точке внимания.
+    const plainUp = new Vector3().fromArray(DEFAULT_STATE.up)
+    const plain = new Quaternion().setFromRotationMatrix(new Matrix4().lookAt(rig.position, target, plainUp))
+    const up = plain.angleTo(rig.orientation) < 1e-4 ? plainUp : new Vector3(0, 1, 0).applyQuaternion(rig.orientation)
+    const r3 = (v: Vector3, k: number): [number, number, number] => [
+      Math.round(v.x * k) / k,
+      Math.round(v.y * k) / k,
+      Math.round(v.z * k) / k,
+    ]
+    // Время с точностью до секунды, без миллисекунд в записи.
+    const iso = isoFromJd(this.world.clock.jd).replace(/\.\d{3}Z$/, 'Z')
+    return {
+      ...this.state,
+      t: iso,
+      rate: this.paused ? 0 : this.world.clock.rate,
+      frame: rig.frame,
+      pos: r3(rig.position, 1000),
+      tgt: r3(target, 1000),
+      up: r3(up, 1000),
+      fov: Math.round(rig.fov * 100) / 100,
+      fit: false,
+      shot: false,
+    }
+  }
+
+  /** Переписывает адрес страницы под текущий вид, не добавляя записей в историю браузера. */
+  syncUrl(now = performance.now()): void {
+    this.urlSyncedAt = now
+    const query = formatUrlState(this.currentUrlState())
+    if (query === this.urlQuery) return
+    this.urlQuery = query
+    try {
+      history.replaceState(history.state, '', `${location.pathname}${query}${location.hash}`)
+    } catch {
+      // Браузер ограничивает частоту replaceState; следующий вызов догонит.
+    }
+  }
+
+  /**
+   * Видеокарта потеряна (сброс драйвера, перегрузка, нехватка памяти). Вид уже записан в адрес;
+   * один раз перезапускаемся сами, при повторе в течение минуты показываем сообщение с кнопкой,
+   * чтобы не попасть в цикл перезагрузок.
+   */
+  private onDeviceLost(message: string, reason: string): void {
+    const details = `${message}${reason ? `\n${reason}` : ''}`
+    console.error('Потеряно графическое устройство:', details)
+    if (this.state.shot) {
+      window.__error ??= `Потеряно графическое устройство: ${details}`
+      return
+    }
+    this.engine.renderer.setAnimationLoop(null)
+    this.syncUrl()
+    const now = Date.now()
+    let last = 0
+    try {
+      last = Number(sessionStorage.getItem(DEVICE_LOST_KEY) ?? 0)
+      sessionStorage.setItem(DEVICE_LOST_KEY, String(now))
+    } catch {
+      last = now
+    }
+    if (now - last > 60000) {
+      location.reload()
+      return
+    }
+    showFatal(t('error.lost.title'), t('error.lost.hint'), details, { label: t('error.lost.reload'), run: () => location.reload() })
   }
 
   /**
@@ -259,14 +370,26 @@ export class App {
    * шейдеры и обновиться тени), затем возвращаются сведения о кадре.
    */
   async shoot(): Promise<ShotResult> {
-    for (let i = 0; i < SHOT_FRAMES; i++) {
+    const t0 = performance.now()
+    let frames = 0
+    const step = async (): Promise<void> => {
       await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
       this.frame(0)
       await this.engine.finish()
+      frames++
+    }
+    for (let i = 0; i < SHOT_FRAMES; i++) await step()
+    // Отложенная работа (загрузка, генерация в потоках, запекание) должна закончиться, после чего
+    // кадр перерисовывается ещё столько раз, сколько нужно теням и накоплениям.
+    if (!this.readiness.idle) {
+      await this.readiness.whenIdle(SHOT_READY_TIMEOUT)
+      for (let i = 0; i < SHOT_FRAMES; i++) await step()
     }
     const size = this.engine.renderer.getDrawingBufferSize(new Vector2())
+    const m = this.engine.renderer.info.memory as unknown as Record<string, number>
     return {
       backend: this.engine.backend,
+      depthMode: this.engine.depthMode,
       width: size.x,
       height: size.y,
       triangles: this.engine.stats.triangles,
@@ -275,6 +398,18 @@ export class App {
       jd: this.world.clock.jd,
       altitudeKm: this.world.altitude / 1000,
       sunVisibility: this.world.sunVisibility,
+      frames,
+      ms: Math.round(performance.now() - t0),
+      memory: {
+        total: m.total ?? 0,
+        textures: m.textures ?? 0,
+        texturesSize: m.texturesSize ?? 0,
+        geometries: m.geometries ?? 0,
+        attributesSize: m.attributesSize ?? 0,
+        indexAttributesSize: m.indexAttributesSize ?? 0,
+        programs: m.programs ?? 0,
+        renderTargets: m.renderTargets ?? 0,
+      },
     }
   }
 }
