@@ -26,6 +26,8 @@ import type { CameraRig } from '../modes/cameraRig'
 import type { World } from '../sim/world'
 import { SkyPlaceholder } from '../space/skyPlaceholder'
 import { SUN_ILLUMINANCE, exposureFromEv100 } from './exposure'
+import { FramePipeline } from './post'
+import type { QualityPreset } from './quality'
 
 export type BackendKind = 'webgpu' | 'webgl2'
 
@@ -40,9 +42,7 @@ export interface EngineOptions {
   canvas: HTMLCanvasElement
   /** Какой бэкенд запросить; `auto` — WebGPU, если доступен, иначе WebGL2. */
   backend: 'auto' | BackendKind
-  antialias: boolean
-  /** Размер теневой карты Солнца, пикселей. */
-  shadowMapSize: number
+  quality: QualityPreset
   /** Нейтральный тёмный фон без Земли — для просмотра отдельных деталей. */
   studio: boolean
 }
@@ -60,6 +60,7 @@ export class Engine {
   readonly renderer: WebGPURenderer
   readonly backend: BackendKind
   readonly depthMode: DepthMode
+  readonly quality: QualityPreset
   readonly scene = new Scene()
   readonly camera = new PerspectiveCamera(45, 16 / 9, CAMERA_NEAR, CAMERA_FAR)
   readonly sky = new SkyPlaceholder()
@@ -80,6 +81,8 @@ export class Engine {
 
   readonly stats: FrameStats = { triangles: 0, drawCalls: 0, frameMs: 0 }
 
+  private readonly post: FramePipeline
+
   /** Режим просмотра деталей: нейтральный фон, заполняющий свет не зависит от положения на орбите. */
   readonly studio: boolean
 
@@ -93,6 +96,7 @@ export class Engine {
     this.renderer = renderer
     this.backend = backend
     this.depthMode = depthMode
+    this.quality = options.quality
 
     renderer.toneMapping = ACESFilmicToneMapping
     renderer.toneMappingExposure = 1
@@ -109,18 +113,24 @@ export class Engine {
 
     const sun = this.sunLight
     sun.castShadow = true
-    sun.shadow.mapSize.set(options.shadowMapSize, options.shadowMapSize)
+    sun.shadow.mapSize.set(options.quality.shadowMapSize, options.quality.shadowMapSize)
     sun.shadow.bias = -0.0002
     sun.shadow.normalBias = 0.01
     this.scene.add(sun, sun.target)
     this.scene.add(this.earthLight, this.earthLight.target, this.ambient)
+
+    this.post = new FramePipeline(renderer, this.scene, this.camera, {
+      samples: options.quality.samples,
+      bloom: options.quality.bloom && !options.studio,
+    })
   }
 
   static async create(options: EngineOptions): Promise<Engine> {
     const wantWebGpu = options.backend !== 'webgl2'
     const renderer = new WebGPURenderer({
       canvas: options.canvas,
-      antialias: options.antialias,
+      // Сглаживание делает сценовый проход цепочки кадра, холсту оно не нужно.
+      antialias: false,
       forceWebGL: !wantWebGpu,
       // Запрашиваются обе схемы (досье 06, раздел 3): обратная глубина с плавающим буфером выигрывает
       // там, где доступна; на WebGL2 без расширения EXT_clip_control рендерер переходит на
@@ -209,7 +219,7 @@ export class Engine {
   }
 
   render(): void {
-    this.renderer.render(this.scene, this.camera)
+    this.post.render()
     const info = this.renderer.info.render as { triangles?: number; drawCalls?: number; calls?: number }
     this.stats.triangles = info.triangles ?? 0
     this.stats.drawCalls = info.drawCalls ?? info.calls ?? 0

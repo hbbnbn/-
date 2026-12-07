@@ -34,7 +34,8 @@
 import type { FrameId } from '../sim/world'
 
 export type BackendChoice = 'auto' | 'webgpu' | 'webgl2'
-export type QualityName = 'low' | 'medium' | 'high' | 'ultra'
+export type { QualityName } from '../render/quality'
+import type { QualityName } from '../render/quality'
 export type Lang = 'ru' | 'en'
 export type Vec3Tuple = [number, number, number]
 

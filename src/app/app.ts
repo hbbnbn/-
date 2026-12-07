@@ -10,6 +10,7 @@ import type { ComplexConfig } from '../craft/part'
 import { getCraft } from '../craft/registry'
 import { SALYUT7_ARRAY_MOUNTS, salyut7 } from '../craft/salyut7'
 import { S7_X } from '../craft/salyut7/dims'
+import { QUALITY } from '../render/quality'
 import { CameraRig } from '../modes/cameraRig'
 import { FreeCameraController } from '../modes/freeCamera'
 import { Engine } from '../render/engine'
@@ -141,9 +142,8 @@ export class App {
     const engine = await Engine.create({
       canvas,
       backend: state.backend,
-      antialias: state.q !== 'low',
+      quality: QUALITY[state.q],
       studio: state.sky === 'studio',
-      shadowMapSize: state.q === 'ultra' ? 8192 : state.q === 'high' ? 4096 : 2048,
     })
     return new App(canvas, state, engine, await loadOrbit())
   }
@@ -162,7 +162,7 @@ export class App {
     const fixed = this.state.w !== null && this.state.h !== null
     const width = fixed ? this.state.w! : window.innerWidth
     const height = fixed ? this.state.h! : window.innerHeight
-    const ratio = fixed ? 1 : Math.min(window.devicePixelRatio || 1, 2)
+    const ratio = fixed ? 1 : Math.min(window.devicePixelRatio || 1, this.engine.quality.maxPixelRatio)
     this.canvas.style.width = `${width}px`
     this.canvas.style.height = `${height}px`
     this.engine.setSize(width, height, ratio)
