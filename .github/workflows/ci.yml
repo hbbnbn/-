@@ -51,10 +51,11 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - name: Android SDK (платформа 37, build-tools 37.0.0)
+      # С API 36 у платформ есть дробная часть: пакет называется android-37.0, а не android-37.
+      - name: Android SDK (платформа 37.0, build-tools 37.0.0)
         uses: android-actions/setup-android@v3
         with:
-          packages: platform-tools platforms;android-37 build-tools;37.0.0
+          packages: platform-tools platforms;android-37.0 build-tools;37.0.0
       - name: Кэш Gradle
         uses: actions/cache@v4
         with:
