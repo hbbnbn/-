@@ -184,3 +184,18 @@ describe('камера', () => {
     expect(new Quaternion().copy(rig.orientation).length()).toBeCloseTo(1, 12)
   })
 })
+
+describe('слежение батарей за Солнцем', () => {
+  it('после поворота нормаль панели совпадает с проекцией направления на Солнце', async () => {
+    const { trackingAngle, trackedIncidence } = await import('../src/sim/solarTracking')
+    const axis = new Vector3(0, 1, 0)
+    const normal0 = new Vector3(0, 0, 1)
+    for (const sun of [new Vector3(1, 0.3, 0.2), new Vector3(-0.4, -0.8, 0.1), new Vector3(0.1, 0.2, -1), new Vector3(0, 0, 1)]) {
+      sun.normalize()
+      const angle = trackingAngle(axis, normal0, sun)
+      const normal = normal0.clone().applyAxisAngle(axis, angle)
+      expect(normal.dot(sun)).toBeCloseTo(trackedIncidence(axis, sun), 9)
+    }
+    expect(trackingAngle(axis, normal0, new Vector3(0, 1, 0), 0.5)).toBe(0.5)
+  })
+})

@@ -2,14 +2,19 @@
  * Приложение: связывает мир, камеру, рендерер и интерфейс; ведёт цикл кадров.
  */
 
-import { Vector2, Vector3 } from 'three'
+import { Quaternion, Vector2, Vector3 } from 'three'
 import { jdFromIso, SimClock } from '../core/time'
-import { buildStationMockup, MOCKUP } from '../craft/salyut7/mockup'
+import { CraftView } from '../craft/assembly'
+import { buildCraft } from '../craft/build'
+import type { ComplexConfig } from '../craft/part'
+import { SALYUT7_ARRAY_MOUNTS, salyut7 } from '../craft/salyut7'
+import { MOCK } from '../craft/salyut7/mock'
 import { CameraRig } from '../modes/cameraRig'
 import { FreeCameraController } from '../modes/freeCamera'
 import { Engine } from '../render/engine'
 import { ExposureAdapter } from '../render/exposure'
 import { elementsFromAltitudes } from '../sim/orbit'
+import { trackingAngle } from '../sim/solarTracking'
 import { World } from '../sim/world'
 import { Hud } from '../ui/hud'
 import type { UrlState } from './urlState'
@@ -18,6 +23,11 @@ import type { UrlState } from './urlState'
 const SHOT_FRAMES = 4
 
 const TIME_RATES = [0, 0.1, 1, 10, 100, 1000] as const
+
+const _sun = new Vector3()
+const _axis = new Vector3()
+const _normal = new Vector3()
+const _q = new Quaternion()
 
 export interface ShotResult {
   backend: string
@@ -38,6 +48,7 @@ export class App {
   readonly controller: FreeCameraController
   readonly exposure: ExposureAdapter
   readonly hud: Hud | null
+  readonly station = new CraftView(salyut7)
 
   private lastTime = 0
   private paused = false
@@ -65,10 +76,12 @@ export class App {
         meanAnomalyDeg: 0,
       }),
     )
-    this.world.stationCom.set((MOCKUP.x.frontPlane + MOCKUP.x.aftPlane) / 2, 0, 0)
+    this.world.stationCom.set((MOCK.x.frontPlane + MOCK.x.aftPlane) / 2, 0, 0)
     this.world.update()
 
-    engine.stationRoot.add(buildStationMockup(1))
+    const config: ComplexConfig = { jd: clock.jd, flags: new Set() }
+    this.station.setBuilt(buildCraft(salyut7, config, 1))
+    engine.stationRoot.add(this.station.root)
 
     const rig = this.rig
     rig.frame = state.frame
@@ -138,10 +151,24 @@ export class App {
     }
   }
 
+  /** Поворачивает солнечные батареи рабочей стороной к Солнцу. */
+  private trackSun(): void {
+    // Направление на Солнце в связанной системе станции.
+    const sun = _sun.copy(this.world.sunDirection).applyQuaternion(_q.copy(this.world.stationAttitude).invert())
+    for (const id of SALYUT7_ARRAY_MOUNTS) {
+      const mount = salyut7.mounts.find((m) => m.id === id)
+      if (!mount) continue
+      _axis.set(0, 1, 0).transformDirection(mount.matrix)
+      _normal.set(0, 0, 1).transformDirection(mount.matrix)
+      this.station.setJoint(id, trackingAngle(_axis, _normal, sun, this.station.joint(id)))
+    }
+  }
+
   /** Один кадр: `dt` — реальное время, с. */
   frame(dt: number): void {
     this.controller.update(dt)
     if (!this.paused) this.world.advance(dt)
+    this.trackSun()
     this.engine.ev100 = this.exposure.update(this.targetEv(), dt, this.state.shot)
     this.engine.sync(this.world, this.rig)
     this.engine.render()
