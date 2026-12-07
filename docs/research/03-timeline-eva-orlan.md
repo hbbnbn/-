@@ -1,54 +1,54 @@
 # 03 — Salyut-7 operations: docking timeline, EVAs, exterior snapshots, Orlan suits (topic key: ops)
 
-Research date: 2026-12-07. All times UTC unless marked. Moscow time = UTC+3 (winter) / UTC+4 (summer time, 1 Apr–30 Sep in 1982–86), so several "Moscow-date" events fall on the next calendar day.
+Research date: 2026-12-07; revised the same day against the station dossier 01, McDowell's GCAT launch list and the NORAD element sets of object 13138. All times UTC unless marked. Moscow time = UTC+3 in winter, UTC+4 in summer time, which ran 1 Apr – 1 Oct in 1982 and 1983, 1 Apr – 30 Sep in 1984, 31 Mar – 29 Sep in 1985, 30 Mar – 28 Sep in 1986 (tz database, checked); in summer, events after 20:00 UTC fall on the next Moscow date.
 
 ## Ten-line summary
 
 1. Port rule (holds for every flight, [A]): Progress and Kosmos-1669 always docked AFT (the only port with refuelling lines); both TKS (Kosmos-1443, Kosmos-1686) always FRONT; a Soyuz T took whichever port was free and, when needed, was moved AFT→FRONT by undocking, station turning 180°, redocking 20 min later (three times: T-7 29 Aug 1982, T-9 16 Aug 1983, T-11 13 Apr 1984).
 2. Two Soyuz T were docked together in exactly five intervals; in all five the older craft was FRONT and the newcomer AFT: T-5+T-6 (25 Jun 17:46 – 2 Jul 11:04 1982), T-5+T-7 (20 Aug 18:32 – 27 Aug 11:43 1982), T-10+T-11 (4 Apr 14:31 – 11 Apr 07:33 1984), T-11+T-12 (18 Jul 19:17 – 29 Jul 09:38 1984), T-13+T-14 (18 Sep 14:15 – 25 Sep 03:58 1985) [A].
-3. 13 EVAs, 48 h 33 min by the official durations (sum reproduced in §2.1), all through the round side hatch of the transfer compartment (переходный отсек, ПхО), which was the airlock. Suits: Orlan-D №45 (red stripes), №46 (blue), №47 (blue) in 1982–84; Orlan-DM №10 (red), №8 (blue) in 1985–86 [A].
+3. 13 EVAs, 48 h 33 min by the official durations (sum reproduced in §2.1), all through the round side hatch of the transfer compartment (переходный отсек, ПхО), which was the airlock: clear Ø0.8 m [A], opens inward [B], az ≈ 270° (plane IV) at x ≈ 1.5–2.1 m [C; WtO's "port side" disagrees, K23]. Suits: Orlan-D №45 (red stripes), №46 (blue), №47 (blue) in 1982–84; Orlan-DM №10 (red), №8 (blue) in 1985–86 [A].
 4. Add-on solar panels (two per array, one on each long edge of the main panel): dorsal array az 0° on 1 and 3 Nov 1983; starboard array az 270° on 18 May 1984 (GaAs); port array az 90° on 2 Aug 1985. The side assignment 1984 = starboard / 1985 = port rests on Orbital Focus plus two photo analyses of mine [B]+[C]; *Walking to Olympus* says "port" for both, which cannot be right for both (conflict K1).
 5. Propulsion (ОДУ) repair 1984: aft work site on the unpressurised агрегатный отсек, 15 m from the hatch; 5 m folding ladder pinned to the skin (stays to the end), tool containers, a foot-restraint platform on Progress 20 (17 Apr–6 May only); skin cut open, valve replaced, two bypass lines fitted, pipe crimped with a pneumatic press on 8 Aug [B].
 6. 25 July 1984: Soyuz T-11 FRONT, Soyuz T-12 AFT; the УРИ welding unit stood on the handrails of the «Якорь» foot-restraint platform right beside the ПхО hatch [A]; Savitskaya wore red-striped №45, Dzhanibekov blue-striped №47 [A, incl. colour photo].
-7. Dead station, 8 June 1985: orbit 356 × 359 km; no attitude control; only qualitative rotation data found ("slowly about all three axes" / "rolled slowly about its long axis" / "practically stabilised" at 200 m); arrays frozen at unrelated angles; inside 693 mm Hg, about +3…+4 °C (other sources −3…−5 °C), frost on ports and walls; port array still bare.
+7. Dead station, 8 June 1985: orbit 357 × 359 km; no attitude control; only qualitative rotation data exist (ground radar: "hardly rotating at all", settled by gravity gradient; "rolled slowly about its long axis"; "practically stabilised" at 200 m; no °/s figure anywhere); arrays frozen at unrelated angles; inside 693 mm Hg, about +3…+4 °C (other sources −3…−5 °C), frost on ports and walls; port array still bare.
 8. Late Sep 1985: T-13 FRONT + T-14 AFT until 25 Sep 03:58, then T-14 alone until Kosmos-1686 docked FRONT on 2 Oct 10:16; all three arrays augmented (6 add-on panels). May–Jun 1986: Kosmos-1686 FRONT + Soyuz T-15 AFT (6 May 16:58 – 25 Jun 14:58); deployable truss outside only during the EVAs of 28 and 31 May.
-9. Orlan-D: 73.5 kg, 400 hPa, 5 h; Orlan-DM: 88 kg, 6 h [B]; semi-rigid, rear entry through the backpack door, non-rotating helmet with clear visor plus gold sun filter, chest controls, power and voice through a 15–20 m electrical umbilical plugged into the ПхО; no helmet lamps on Orlan-D, two at the temples on Orlan-DM.
-10. Weakest points: quantitative tumble rates of June 1985, azimuth of the EVA hatch and of the aft work site, mapping to Soviet planes I–IV, suit dimensions (only a museum envelope for the later Orlan-DMA), exact undock minute of several craft (±3 min between compilations).
+9. Orlan-D: 73.5 kg, 400 hPa, 5 h (5.5 h in the official Salyut-7 text, K26); Orlan-DM: 88 kg, 6 h [B]; semi-rigid, rear entry through the backpack door, non-rotating helmet with clear visor plus gold sun filter, chest controls, power and voice through a 15–20 m electrical umbilical plugged into the ПхО; no helmet lamps on Orlan-D, two at the temples on Orlan-DM.
+10. Orbits from the NORAD element sets (SGP4; mean heights above 6378 km): (a) 334 × 354 km, (b) 357 × 359, (c) 337 × 353, (d) 335 × 342; i = 51.6°, period 91.3–91.7 min; Soviet-quoted heights are above the ellipsoid and run up to 18 km higher (K24). Weakest points: no tumble rate in °/s for June 1985, azimuth of the aft work site, suit dimensions (only a museum envelope for the later Orlan-DMA).
 
 ## Conventions
 
 | Item | Convention |
 |---|---|
-| Units | metres, degrees, kilograms; orbit heights in km as published |
+| Units | metres, degrees, kilograms; orbit heights in km (two conventions, see §4 and K24) |
 | Station axis x | from the FRONT docking plane (mating plane of the docking unit on the ПхО) toward AFT (агрегатный отсек); x = 0 at the front docking plane |
 | Azimuth | 0° at the dorsal (single) array, increasing clockwise when looking from the front port toward aft |
 | Consequence used here | az 90° = port = left side for a crewman facing forward with the dorsal array "up"; az 270° = starboard = right. (Viewer at the front looking aft: his right is the station's port.) |
-| Soviet planes I–IV | NOT established in any source I could reach. Only hint: ground call of 10–11 Jun 1985 "чтобы четвёртая батарея была освещена" (VK), i.e. arrays seem to be numbered, possibly by plane. Do not use until the station dossier fixes the mapping |
-| Approximate x of features | ПхО ≈ 0–3.0; small-diameter work section ≈ 3.0–6.8; frustum ≈ 6.8–8.0; large-diameter section ≈ 8.0–12.1; агрегатный отсек ≈ 12.1–14.3 [D, from MHH compartment lengths 3 + 3.8 + 1.2 + 4.1 + 2.2 m]; array rotation axis x ≈ 5.2 [C, P3] |
+| Soviet planes I–IV | taken from the station dossier 01 (three RGANTD sheets of DOS-7K №3/4 agree, one sheet conflicts) [B]: III = az 0° (dorsal array), II = az 90° (port), I = az 180° (nadir, science-bay opening, no array), IV = az 270° (starboard); same as src/craft/salyut7/dims.ts. Consistency check: the ground call of 10–11 Jun 1985 "чтобы четвёртая батарея была освещена" (VK) only makes sense if arrays are numbered by plane (arrays stand in planes II, III, IV); the "fourth" is then the az-270° array, augmented in May 1984 [D] |
+| x stations used here | the project's (src/craft/salyut7/dims.ts, from dossier 01): ПхО 0–3.0 (cone to 1.3, Ø2.0 cylinder 1.3–3.0); Ø2.9 work section 3.4–6.9; cone 6.9–8.1; Ø4.15 section 8.1–10.8; агрегатный отсек 10.8–13.0; aft docking plane 13.4 [D]; array rotation axes x = 5.3 [C]. The first version of this dossier used MHH's 3 + 3.8 + 1.2 + 4.1 + 2.2 m chain ending at 14.3 m: superseded |
 | Confidence | [A] two or more independent sources agree; [B] one credible source; [C] measured by me on a named photo; [D] my estimate or inference |
 
-Source keys: **OF** Orbital Focus diaries (R. Christy); **SF** spacefacts.de mission pages (J. Becker); **EW** English Wikipedia Progress/Soyuz pages and "List of Salyut spacewalks" (cite Kursknet figures and McDowell's launch log); **RW** Russian Wikipedia «Салют-7», «Союз Т-13»; **MHH** Portree, *Mir Hardware Heritage* (NASA RP-1357, 1995); **WtO** Portree & Treviño, *Walking to Olympus* (NASA, 1997); **RKK** «РКК Энергия 1946–1996»; **KOS** kosmonavtika.com (N. Pillet, after Абрамов и др., «Космические скафандры России», 2005); **PAT** Б. Е. Патон, «25 лет сварке в открытом космосе», Автоматическая сварка 2009 № 7; **SAV** С. Савицкая, «Вчера и всегда»; **CHE** Chertok, *Rockets and People* vol. 4; **ARS** Belakovski, Ars Technica 2014 (quotes Savinykh's diary); **VK** Museum of Cosmonautics excerpt of Savinykh, «Записки с мёртвой станции»; **PRK** prokosmos.ru 2025; **AIF** aif.ru interview and history article; **GCTC** Алтунин и др., «60 лет внекорабельной деятельности», Пилотируемые полёты в космос 2025 № 2; **NSC** National Space Centre (UK) object record, Orlan-DMA. Photos P1…P24 are listed in §9.
+Source keys: **OF** Orbital Focus diaries (R. Christy); **SF** spacefacts.de mission pages (J. Becker); **EW** English Wikipedia Progress/Soyuz pages and "List of Salyut spacewalks" (cite Kursknet figures and McDowell's launch log); **RW** Russian Wikipedia «Салют-7», «Союз Т-13»; **MHH** Portree, *Mir Hardware Heritage* (NASA RP-1357, 1995); **WtO** Portree & Treviño, *Walking to Olympus* (NASA, 1997); **RKK** «РКК Энергия 1946–1996»; **KOS** kosmonavtika.com (N. Pillet, after Абрамов и др., «Космические скафандры России», 2005); **PAT** Б. Е. Патон, «25 лет сварке в открытом космосе», Автоматическая сварка 2009 № 7; **SAV** С. Савицкая, «Вчера и всегда»; **CHE** Chertok, *Rockets and People* vol. 4; **ARS** Belakovski, Ars Technica 2014 (quotes Savinykh's diary); **VK** Museum of Cosmonautics excerpt of Savinykh, «Записки с мёртвой станции»; **PRK** prokosmos.ru 2025; **AIF** aif.ru interview and history article; **GCTC** Алтунин и др., «60 лет внекорабельной деятельности», Пилотируемые полёты в космос 2025 № 2; **NSC** National Space Centre (UK) object record, Orlan-DMA; **GCAT** J. McDowell, General Catalog of Artificial Space Objects, launch list (planet4589.org, version of 6 Dec 2026); **TLE** NORAD element sets of object 13138 from McDowell's archive, propagated by me with SGP4; **NS** naked-science.ru popular article (2018); **OFF** Soviet official description of Salyut-6/7 in the Russian edition of Gatland's encyclopedia (epizodsspace.narod.ru/bibl/getlend/23.html), with the list of Salyut-7 changes and the first-expedition report; **01**, **02** the station and Soyuz T dossiers of this project. Photos P1…P24 are listed in §9.
 
 ## 1. Docking timeline 1982–1986
 
 ### 1.1 Master table
 
-Station: Salyut-7 (ДОС № 5-2, 17К № 125-2), launched 1982-04-19 19:45 by Proton into 213 × 261 km, 51.6°; at 346 × 347 km on 5 May 1982 (OF). Seconds are from SF/EW; minutes agree in OF unless noted.
+Station: Salyut-7 (ДОС № 5-2, 17К № 125-2), launched 1982-04-19 19:45:00 by Proton-K into 213 × 261 km, 51.6°; raised to 346 × 347 km between 4 and 7 May 1982 (OF: 5 May; TLE). Seconds are from SF/EW; minutes agree in OF unless noted. Every launch time was re-checked against GCAT: all agree within 1 s (within the minute where only OF minutes exist) except Progress 13 and Kosmos-1443; rows marked "GCAT" give the GCAT value first.
 
 | Craft | Launch | Docking | Port | Relocation | Undocking | End of flight | Conf. | Sources and disagreement |
 |---|---|---|---|---|---|---|---|---|
 | Soyuz T-5 | 1982-05-13 09:58:04 | 05-14 11:35:59 | FRONT | none | 08-27 11:43 (carried T-7 crew) | landed 08-27 15:04:16 | A | OF, SF, EW |
-| Progress 13 | 05-23 05:58:49 (OF 05:57) | 05-25 07:56:36 | AFT | — | 06-04 06:31 | deorbit 06-06 00:05 | A | OF, EW, MHH; lowered complex to 291 × 321 km on 2 Jun |
+| Progress 13 | 05-23 05:56:41 (GCAT; OF 05:57; EW 05:58:49 from an older McDowell list) | 05-25 07:56:36 | AFT | — | 06-04 06:31 | deorbit 06-06 00:05 | A | OF, EW, MHH; lowered complex to 291 × 321 km on 2 Jun |
 | Soyuz T-6 | 06-24 16:29:48 | 06-25 17:46:22 (manual, 14 min early) | AFT | none | 07-02 11:03:48 | landed 07-02 14:20:40 | A | OF, SF |
 | Progress 14 | 07-10 09:57:44 | 07-12 11:41 | AFT | — | 08-10 22:11 | deorbit 08-13 01:29 | A | OF, EW |
 | Soyuz T-7 | 08-19 17:11:52 | 08-20 18:32 | AFT → FRONT | 08-29: undock 14:47, redock FRONT 15:07 | 12-10 ≈15:45 (carried T-5 crew) | landed 12-10 19:02:36 | A | OF, SF |
 | Progress 15 | 09-18 04:58:54 | 09-20 06:12 | AFT | — | 10-14 13:46 | deorbit 10-16 17:08 (EW) / 17:18 (OF) | A | minute conflict on deorbit only |
 | Progress 16 | 10-31 11:20:36 | 11-02 13:22 | AFT | — | 12-13 15:32 | deorbit 12-14 17:17 | A | OF, EW |
-| Kosmos-1443 (ТКС) | 1983-03-02 09:30 | 03-10 09:20 | FRONT | — | 08-14 14:04 | return capsule separated 08-23 ≈11:02 and landed 23 Aug; deorbit 09-19 00:23 | A (dates) | OF, SF, MHH; MHH part 3 gives capsule landing 18 Aug (conflict K7) |
+| Kosmos-1443 (ТКС) | 1983-03-02 09:37:08 (GCAT; OF 09:30) | 03-10 09:20 | FRONT | — | 08-14 14:04 | return capsule separated 08-23 ≈11:02 and landed 23 Aug; deorbit 09-19 00:23 | A (dates) | OF, SF, MHH; MHH part 3 gives capsule landing 18 Aug (conflict K7) |
 | Soyuz T-8 | 04-20 13:10:54 | failed 04-21 (Igla antenna torn off) | — | — | — | landed 04-22 13:28:42 | A | never docked |
 | Soyuz T-9 | 06-27 09:12:18 | 06-28 10:46 | AFT → FRONT | 08-16: undock 14:25, redock FRONT 14:45 | 11-23 16:40 | landed 11-23 19:58:19 | A | OF, SF |
 | Progress 17 | 08-17 12:08:23 | 08-19 13:47 | AFT | — | 09-17 11:44 | deorbit 09-17 23:43 | A | OF, EW; RW keeps it "до 19 сентября" |
-| Soyuz T-10-1 | pad abort 1983-09-26 (≈19:38 UTC) | — | — | — | — | — | A | MHH, WtO, RKK 26 Sep; OF lists 27 Sep 19:38 (K8) |
+| Soyuz T-10-1 | pad abort 1983-09-26 19:37:51 (GCAT) = 23:37 Moscow summer time | — | — | — | — | — | A | GCAT, MHH, WtO, RKK 26 Sep; OF lists 27 Sep 19:38 (K8) |
 | Progress 18 | 10-20 09:59:05 | 10-22 11:34 | AFT | — | 11-13 03:08 | deorbit 11-16 04:18 | A | OF, EW |
 | Soyuz T-10 | 1984-02-08 12:07:26 | 02-09 14:43:30 | FRONT | none | 04-11 07:33 (carried T-11 crew) | landed 04-11 10:48:48 | A | OF, SF |
 | Progress 19 | 02-21 06:46:05 | 02-23 08:21 | AFT | — | 03-31 09:40 | deorbit 04-01 18:18 | A | OF, EW; MHH says docked 22 Feb (K5). Delivered Orlan-D №47 (KOS) |
@@ -63,7 +63,7 @@ Station: Salyut-7 (ДОС № 5-2, 17К № 125-2), launched 1982-04-19 19:45 by
 | Progress 24 | 06-21 00:39:41 | 06-23 02:54 | AFT | — | 07-15 12:28 | deorbit 07-15 22:33 | A | delivered third pair of add-on panels, 3 batteries; took away Orlan-D №46 (KOS) |
 | Kosmos-1669 (Progress) | 07-19 13:05 | 07-21 15:05 | AFT | 08-28: undocked, backed off, redocked (docking-system test) | final 08-28 21:50 | deorbit 08-30 01:20 | A / B | MHH interval "Jul 21–Aug 29" (Moscow date); test redocking only in MHH [B]. Delivered Orlan-DM №8 and №10 |
 | Soyuz T-14 | 09-17 12:38:52 | 09-18 14:15 | AFT | none | 11-21 07:16 | landed 11-21 10:31:00 | A | OF, SF |
-| Kosmos-1686 (ТКС) | 09-27 08:42 (OF) | 10-02 10:16 | FRONT | — | never; stayed to reentry 1991-02-07 | — | A (docking) | enwiki infobox gives launch 02:01:00 (K6) |
+| Kosmos-1686 (ТКС) | 09-27 08:41:42 (GCAT; OF 08:42) | 10-02 10:16 | FRONT | — | never; stayed to reentry 1991-02-07 | — | A | the enwiki infobox launch time 02:01:00 is wrong (K6, resolved) |
 | Soyuz T-15 | 1986-03-13 12:33:09 (to Mir: docked 03-15 13:38:42, left 05-05 12:12:09) | Salyut-7 05-06 16:57:52 (manual from ≈5 km; station turned by Kosmos-1686) | AFT | none | 06-25 14:58:00 | Mir redock 06-26 19:46:07; landed 07-16 12:34:05 | A | OF, SF, MHH; transfer 29 h each way |
 
 After the last crew: 19–22 Aug 1986 Kosmos-1686 raised the complex to 474 × 492 km (MHH, RW) [A].
@@ -155,14 +155,14 @@ Hatch for all: the round side hatch of the ПхО (see §6). "Official" duration
 
 | # | Date; hatch open–close (UTC) | Duration: official / dissent | Crew: suit, stripe | Docked FRONT / AFT | Route and tasks | Hardware installed (+), removed (−), left outside (=) | Conf. |
 |---|---|---|---|---|---|---|---|
-| 1 | 1982-07-30 02:39–05:12 | 2:33 | Lebedev: Orlan-D №46 blue (outside); Berezovoy: №45 red (stood in the hatch) | T-5 / Progress 14 | Lebedev on the «Якорь» foot restraint beside the hatch; assembly/disassembly trials for the later array work; station in inertial hold (Каскад) | + film camera and floodlight; − and + about 20 exposure cassettes (Эталон, Медуза, Эласт, micrometeoroid panels); + Исток bolt/wrench panel; Память pipe-joining test. Seen already on the hull: two folded foot restraints and a cable winch near the base of an array, pre-installed for the add-on panels | A (times: OF, SF, EW); B (tasks: WtO, MHH, SF) |
+| 1 | 1982-07-30 02:39–05:12 | 2:33 | Lebedev: Orlan-D №46 blue (outside); Berezovoy: №45 red (stood in the hatch) | T-5 / Progress 14 | Lebedev on the «Якорь» foot restraint beside the hatch; assembly/disassembly trials for the later array work; station in inertial hold (Каскад) | + film camera and floodlight; − and + about 20 exposure cassettes (Эталон, Медуза, Эласт, micrometeoroid panels); + Исток bolt/wrench panel; Память pipe-joining test. Official text (OFF): brought inside the ММК-1 micrometeoroid-flux meter, panels with biopolymers, optical panels and panels of structural materials; "new similar instruments and panels" installed outside; tests of thermomechanical and threaded joints. Seen already on the hull: two folded foot restraints and a cable winch near the base of an array, pre-installed for the add-on panels | A (times: OF, SF, EW); B (tasks: WtO, MHH, SF) |
 | 2 | 1983-11-01 04:47–07:36/07:37 | 2:50 / 2:49 (MHH, EW) | Lyakhov №45 red; Aleksandrov №46 blue | T-9 / Progress 18 | hatch → base of the dorsal array (az 0°); TV camera on a movable arm; 50 min out of radio contact, part of it waiting in darkness | + add-on panel 1 on one long edge of the dorsal array (unfolded from its container, pulled out along the edge by the hand winch); container discarded | A |
 | 3 | 1983-11-03 03:47–06:42 | 2:55 | same | T-9 / Progress 18 | same site | + add-on panel 2 on the other edge of the dorsal array | A |
 | 4 | 1984-04-23 04:31–08:46 | 4:15 / 4:20 (WtO) | Kizim №45 red; Solovyov №47 blue | T-11 / Progress 20 | hatch → along the whole hull to the агрегатный отсек, 15 m, carrying 40 kg | + folding ladder (трап), 5 m, fixed with anchor pins driven into the compartment's outer skin; + tool containers; Progress 20 platform extended by ground command before the EVA | A (times), B (details: WtO) |
 | 5 | 1984-04-26 02:40–07:40 | 5:00 / 4:56 (OF, WtO) | same | T-11 / Progress 20 | ≈20 min transit; Kizim on the ladder, Solovyov in the foot restraints of the Progress 20 platform | + TV camera at the site; thermal blankets pulled aside, outer skin cut open; − / + valve on the reserve oxidizer line (a nut locked with epoxy cost 2 h) | A / B |
 | 6 | 1984-04-29 01:35–04:20 | 2:45 | same | T-11 / Progress 20 | same site | + bypass line between two fill fittings (заправочные штуцеры); blankets put back | A / B |
 | 7 | 1984-05-03 23:15 – 05-04 02:00 | 2:45 (OF prints end 02:30, SF 04:05; both also print 2:45) | same | T-11 / Progress 20 | same site | + second bypass line; opening re-covered with insulation. Platform left with Progress 20 on 6 May | A (duration) |
-| 8 | 1984-05-18 17:52–20:57 (19 May Moscow date) | 3:05 / 3:03 (SF) | same | T-11 / Progress 21 | hatch → base of the starboard array (az 270°, see K1); Atkov turned the array 180° from inside so the second edge came to the same work position | + two add-on panels with GaAs cells; containers thrown away retrograde; winch handle broke; cable bundles tied to the external power panel | A (times), B (details), side [B]+[C] |
+| 8 | 1984-05-18 17:52–20:57 (21:52–00:57 Moscow summer time; WtO dates it 19 May) | 3:05 / 3:03 (SF) | same | T-11 / Progress 21 | hatch → base of the starboard array (az 270°, see K1); Atkov turned the array 180° from inside so the second edge came to the same work position | + two add-on panels with GaAs cells; containers thrown away retrograde; winch handle broke; cable bundles tied to the external power panel | A (times), B (details), side [B]+[C] |
 | 9 | 1984-07-25 14:55–18:30 | 3:35 / 3:34 (EW, RW) / 3:33 (SF) | Dzhanibekov №47 blue; Savitskaya №45 red | T-11 / T-12 | both worked at the hatch area only (§2.4) | + worksite lamp, TV camera, УРИ unit on the handrails (all taken back in); − Экспозиция cassettes; + Медуза cassette | A |
 | 10 | 1984-08-08 08:46–13:46 | 5:00 | Kizim №45 red; Solovyov №47 blue | T-11 / — | hatch → aft site via the ladder (no Progress, no platform) | blankets pulled back; oxidizer pipe (stainless steel) squeezed shut with the portable pneumatic press (RW: 5000 kgf); − small sample cut from a solar array with a holding tool. Last use of Orlan-D | A / B |
 | 11 | 1985-08-02 07:15–12:15 | 5:00 / 4:58 (SF) | Dzhanibekov Orlan-DM №10 red; Savinykh Orlan-DM №8 blue | T-13 / Kosmos-1669 | hatch → base of the port array (az 90°, see K1); work continued through orbital night with the helmet lamps | + two add-on panels (one of experimental design; winch cable jammed, RW); + Soviet-French micrometeoroid/comet-dust collector near the hatch; = small solar-cell sample left for exposure; cassettes near the hatch changed | A (times: SF, EW, WtO), B (details). OF misdates this EVA as 1985-08-08 08:46 (K9) |
@@ -196,19 +196,19 @@ How the side was established (K1): (i) OF: 1984 "right hand when facing forward"
 | Item | Data | Conf. |
 |---|---|---|
 | Fault | oxidizer line of the объединённая двигательная установка burst 1983-09-09; station flew on Progress engines until repaired | B (WtO, MHH) |
-| Work site | outside of the unpressurised агрегатный отсек at the aft end, x ≈ 12.5–14.3 m [D]; 15 m from the hatch along the hull (WtO); azimuth not found | B / D |
-| Access aids | 5 m folding ladder (трап) fixed by anchor pins driven into the outer skin, installed 23 Apr 1984 and never removed; tool containers fixed the same way; extendable platform with foot restraints on the cargo module of Progress 20, extended by ground command, present 17 Apr–6 May 1984 only | B (WtO); RW confirms ladder and containers |
+| Work site | outside of the unpressurised агрегатный отсек ("aft equipment compartment" in WtO), x ≈ 10.8–13.0 m on the project stations [D]; "total distance between the Salyut 7 airlock hatch and the worksite was 15 m" (WtO), which fits a route from the hatch at x ≈ 2 over the cone to x ≈ 12 plus part of a turn around the Ø4.15 hull [D]; azimuth not found (dossier 01 recommends a patch at x ≈ 12, az ≈ 300° [D]) | B / D |
+| Access aids | ladder (трап) "unfolded to its full 5-m length", fixed together with the tool containers by anchor pins driven into "the equipment compartment's plastic skin" (the glass-fibre shroud, dossier 01), installed 23 Apr 1984 and never reported removed; tool containers fixed the same way; extendable platform with foot restraints on the cargo module of Progress 20, extended by ground command, present 17 Apr–6 May 1984 only | B (WtO); RW confirms ladder and containers |
 | What was opened | thermal blankets pulled aside each time and put back at the end; the outer skin under them was cut through to reach the plumbing | B |
 | What was installed | 26 Apr: replacement valve on the reserve line; 29 Apr: bypass line between two fill fittings; 3/4 May: second bypass line; 8 Aug: faulty stainless-steel pipe crimped shut with a pneumatic press delivered by Soyuz T-12 | B (WtO, MHH, RW agree on the sequence) |
 | Lighting, TV | TV camera set up at the site on 26 Apr | B |
-| Visible result for a model | ladder along the aft compartment from 23 Apr 1984 onward; a patch of re-laid blankets; nothing else protrudes | D |
+| Visible result for a model | 5 m folding ladder from 23 Apr 1984 onward; the АО is only ≈2.2 m long, so the ladder most likely runs forward from the work site along the Ø4.15 section toward the hull handrails (x ≈ 8–13) [D]; a patch of re-laid blankets on the АО; nothing else protrudes | D |
 
 ### 2.4 25 July 1984: Dzhanibekov and Savitskaya, the УРИ work station
 
 | Item | Data | Conf. |
 |---|---|---|
 | Configuration | Soyuz T-11 FRONT (Solovyov sealed inside it during the EVA), Soyuz T-12 AFT; Kizim, Atkov, Volk in the work compartment | A (ports), B (crew positions: SAV; WtO has Volk monitoring) |
-| Where the unit stood | PAT: Dzhanibekov "вынес УРИ на внешнюю поверхность станции и установил его на поручни якорной площадки"; SAV: fixed to a "специальный поручень", operator's feet in the «Якорь». So: on the handrails of the foot-restraint platform immediately beside the ПхО side hatch, x ≈ 1.5–2.5 m [D for x] | A |
+| Where the unit stood | PAT: Dzhanibekov "вынес УРИ на внешнюю поверхность станции и установил его на поручни якорной площадки"; SAV: fixed to a "специальный поручень", operator's feet in the «Якорь». So: on the handrails of the foot-restraint platform immediately beside the ПхО side hatch, i.e. x ≈ 1.5–2.5 m on the az ≈ 270° side [D for x and az, from the hatch position] | A |
 | What P11 shows | operator stands upright on a perforated metal foot plate bolted to the hull, body radial; the unit is a waist-high open frame in front of her with a hinged lid swung up (dark panel in a bright metal frame) carrying the sample board; a white cylindrical instrument with a lens-like end beside it; red-orange and blue-green cables run down across the hull; hull blankets silver-grey and wrinkled; a solar array fills the background behind her legs; a white diamond plate with a red cross stands on the hull at left | C |
 | Unit | универсальный ручной инструмент (Paton Institute, Kiev): container about 0.40 × 0.45 × 0.50 m, 30 kg [search-result figure, not opened, D]; two-barrel hand gun on a cable, 5 kV accelerating voltage; plugged into an external power outlet (WtO) | B (PAT, WtO) |
 | Sequence | Dzhanibekov out first, unfolds and stands in the «Якорь», sets a worksite lamp; Savitskaya hands out the unit; they swap; she sets a TV camera, then cuts, welds, solders and spray-coats (6 cuts, 2 coatings, 6 solderings; titanium and stainless steel 0.5–1 mm, silver on aluminium), gun always pointed away from the hull; swap again, Dzhanibekov repeats; unit and samples back inside; Экспозиция cassettes removed, Медуза installed | A (PAT, SAV, WtO) |
@@ -220,7 +220,7 @@ How the side was established (K1): (i) OF: 1984 "right hand when facing forward"
 |---|---|---|
 | Unit | cylindrical deployment device УРС, 150 kg, Paton Institute; brought up in Kosmos-1686; mounted on the hull outside the hatch on 28 May | B (WtO, MHH) |
 | Truss | hinged tubular lattice with springs, 20 kg; length 12–15 m (WtO) / 15 m (MHH); deployed in minutes by three push-buttons, Kizim climbed halfway up, oscillation a few cm | B; length conflict noted |
-| Shape (P7) | square cross-section; four longerons; square frames at each bay; diagonal bracing in every face; bay length about equal to the side; bright object at the tip | C |
+| Shape (P7) | square cross-section; four longerons with knuckle (fold) joints at the nodes; square frames at each bay; single diagonal braces in the faces, clearly visible only in the lowest bays; bay length about equal to the side; at least 15 bays; bright object at the tip | C |
 | At the tip | 28 May: Фон device (3 kg); 31 May: seismograph and the Маяк experiment (small orange light filmed by a camera) | B |
 | Data link | БОСС optical link fitted on a porthole on 28 May | B |
 | Fate | retracted at the end of EVA 12; re-extended, partly welded with УРИ, then folded and dismantled at the end of EVA 13. Not outside after 31 May | B (WtO) |
@@ -252,7 +252,7 @@ How the side was established (K1): (i) OF: 1984 "right hand when facing forward"
 | Near the hatch | «Якорь»; during the EVA: УРИ unit, worksite lamp, TV camera; Экспозиция cassettes out, Медуза in | «Якорь», cassettes | plus Soviet-French dust collector and solar-cell sample (from 2 Aug 1985) [B] | until 28 May as (c); 28–31 May УРС unit and БОСС; after 31 May Микродеформатор, no truss [B] |
 | Hull appearance | P11: ПхО blankets silver-grey, wrinkled | P1: large-diameter section orange-brown with white bands, small-diameter section white, ПхО grey; MHH: ПхО blankets "dull gray"; no external frost reported | P2, P3: as P1; array backs white, add-on backs banded white/tan | P6: Kosmos-1686 at the front with its own two solar wings |
 | Crew aboard | Kizim, Solovyov, Atkov + Dzhanibekov, Savitskaya, Volk | Dzhanibekov, Savinykh from 8 Jun | 18–25 Sep: Dzhanibekov, Savinykh, Vasyutin, Grechko, A. Volkov; then Vasyutin, Savinykh, Volkov | Kizim, Solovyov |
-| Orbit | 334 × 354 km (at T-12 docking, 18 Jul) | 356 × 359 km (8 Jun) | 338 × 353 km (18 Sep); 336 × 353 (2 Oct); 359 km circular from 4 Oct | 335 × 343 km (6 May) |
+| Orbit (TLE mean heights, §4) | 334 × 354 km, P 91.41 min | 357 × 359 km, P 91.70 min | 337 × 352–354 km, P 91.42–91.44 min (18–25 Sep); 336 × 352 on 2 Oct; 358 km circular from 4 Oct | 335 × 342 km on 6 May, 334 × 340 at the EVAs, P 91.3 min |
 
 Dead station, as reported (snapshot b):
 
@@ -261,7 +261,9 @@ Dead station, as reported (snapshot b):
 | Rotation, before launch of T-13 | ground tracking: "Your station is hardly rotating at all!"; view of the ballistics chief: settled by gravity gradient | CHE | B |
 | Rotation, popular summaries | "станция медленно вращается по всем трём осям" (PRK); "rolled slowly about its long axis" (MHH); "хаотично вращается" (AIF) | PRK, MHH, AIF | conflict in wording, no numbers anywhere |
 | Rotation, crew at 200 m | Dzhanibekov: "Скорость вращения станции в пределах нормы, она практически застабилизировалась" | PRK (air-to-ground quote) | B |
-| Rates in °/s | none found. Modelling choice if needed: roll about x of order 0.1°/s, other axes below that [D, not a reported value] | — | D |
+| Attitude, popular | "стыковочный узел станции «смотрел» на Землю", so the station could not be turned toward the ship: one docking unit pointed at the Earth, which is what gravity-gradient settling of a long body gives (long axis near the local vertical) | NS (no source given) | B (popular) / D (reading) |
+| Rates in °/s | none found; searched again in this revision (Chertok vol. 4, kazcosmos.gov.kz history page, NS, Russian and English web search). Modelling choice if needed: long axis near the local vertical, slow roll about x of order 0.1°/s, other axes below that [D, not a reported value] | — | D |
+| Bound from the docking | SSVP contact tolerances: relative angular rates within ±0.6°/s, roll ±10° (dossier 02); the crew flew around to the front port and matched the rotation before contact, so only a slow roll about the long axis is consistent with the reports | 02, PRK, MHH | D |
 | Approach | range by hand-held laser rangefinder ЛПР-1; manual control from 3 km (PRK) / 4.4 km (RW) / 1.5–2 km (CHE); hover at 200 m, closing ≤1.5 m/s, fly-around to the front port, rotation matched, docking 8 Jun 08:50 | PRK, RW, CHE | B, ranges conflict (K14) |
 | Arrays | not tracking, three different directions | PRK, MHH, ARS, P1 | A |
 | Inside, on entry | pressure 693 mm Hg; ПхО air about +3…+4 °C (ARS, AIF "не выше 4 градусов"); RW "минус 3–5 °C"; Savinykh in AIF "ниже нуля"; engineers had predicted −20 °C (CHE); spit froze in 3 s (ARS) | ARS, RW, AIF, CHE | conflict K13 |
@@ -271,24 +273,35 @@ Dead station, as reported (snapshot b):
 
 ## 4. Orbit at each snapshot and EVA
 
-Heights from OF docking entries (single compilation, [B]); inclination 51.6° [A]. Period computed by me from the semi-major axis with R = 6378.137 km, μ = 398600.44 km³/s² [D]; with a 6371 km reference radius the periods come out 0.14 min shorter. Maximum eclipse at these heights is about 36 min per orbit, zero near the high-beta periods [D].
+Method. NORAD two-line element sets of object 13138 (1982-033A) from J. McDowell's archive (planet4589.org/space/elements/13100/S13138: 4286 sets, 19 Apr 1982 – 7 Feb 1991; the same file feeds src/sim/elementArchive.ts, so these are the numbers the app will reproduce). For each event I took the set with the nearest epoch, never across a manoeuvre, and propagated it with SGP4 (satellite.js 7.2, the project's library) over two revolutions from the event time. Columns: "mean" = a(1 ∓ e) − 6378.137 km from the mean elements, the convention of OF, whose figures agree with these to 1–2 km in 13 of 15 comparisons (so OF is not an independent source); "above ellipsoid" = minimum–maximum height above the WGS-84 ellipsoid over the two revolutions, which is how Soviet-announced heights behave (K24); period = 1440/n from the mean motion; speed = 2πa/P. Inclination 51.59–51.65° in every set [A: TLE and every compilation]. Confidence [B] = one tracking source; [A] where a Soviet figure also agrees. Maximum eclipse at 330–360 km is about 36 min per revolution, zero at the highest solar beta angles [D]; the app computes it from the ephemeris.
 
-| Date | Perigee × apogee, km | Period, min | Speed, km/s | Note |
-|---|---|---|---|---|
-| 1982-04-19 launch | 213 × 261 | 89.24 | 7.76 | |
-| 1982-05-05 | 346 × 347 | 91.47 | 7.70 | first working orbit |
-| 1982-07-30 (EVA 1) | 301 × 325 (12 Jul) | 90.78 | 7.72 | |
-| 1983-11-01/03 (EVAs 2–3) | 318 × 357 (22 Oct); 326 × 356 (4 Nov, MHH) | 91.35 | 7.70 | |
-| 1984-04-23…05-04 (EVAs 4–7) | 278 × 290 (17 Apr) | 90.19 | 7.74 | lowest working orbit |
-| 1984-05-18 (EVA 8) | 276 × 316 (10 May) | 90.44 | 7.73 | |
-| **(a) 1984-07-25** (EVA 9) | 334 × 354 (18 Jul) | 91.42 | 7.70 | |
-| 1984-08-08 (EVA 10) | 341 × 369 (16 Aug) | 91.64 | 7.69 | value of 8 days later |
-| **(b) 1985-06-08…18** | 356 × 359 (8 Jun); 354 × 360 (23 Jun) | 91.69 | 7.69 | |
-| 1985-08-02 (EVA 11) | 354 × 358 (21 Jul) | 91.66 | 7.69 | |
-| **(c) 1985-09-18…25** | 338 × 353 (18 Sep) | 91.45 | 7.70 | |
-| 1985-10-04 | 359 × 359 | 91.72 | 7.69 | raised by Kosmos-1686 |
-| **(d) 1986-05-06…06-25** (EVAs 12–13) | 335 × 343 (6 May) | 91.31 | 7.70 | Mir at 310 × 345 on 5 May (OF); see K15 |
-| 1986-08-22 | 474 × 492 | 94.27 | 7.62 | storage orbit |
+| Date, event | Set epoch used | Mean perigee × apogee, km | Above ellipsoid, km | Period, min | Speed, km/s | Published values | Conf. |
+|---|---|---|---|---|---|---|---|
+| 1982-04-20, after launch | 04-19 22:31 | 213 × 261 | 214–275 | 89.24 | 7.76 | OF 213 × 261 | B |
+| 1982-05-07, first working orbit | 05-07 07:11 | 345 × 347 | 347–363 | 91.46 | 7.70 | OF 346 × 347 (5 May); set of 4 May still 305 × 347 | B |
+| 1982-07-30, EVA 1 | 07-30 05:17 | 297 × 313 | 300–318 | 90.62 | 7.72 | OF 301 × 325 is the 12 Jul value | B |
+| 1983-11-01 and 11-03, EVAs 2–3 | 11-01 03:48; 11-03 09:00 | 328 × 346; 327 × 345 | 328–360 | 91.27; 91.26 | 7.71 | MHH 326 × 356 (4 Nov, Soviet figure) ≈ ellipsoid column; OF 318 × 357 (22 Oct) matches nothing (K25) | A |
+| 1984-04-23, EVA 4 | 04-23 03:46 | 283 × 325 | 297–332 | 90.60 | 7.72 | orbit raised after Progress 20 docked; OF 278 × 290 is the 17 Apr value | B |
+| 1984-04-26, EVA 5 | 04-26 07:12 | 282 × 323 | 294–329 | 90.58 | 7.72 | — | B |
+| 1984-04-29, EVA 6 | 04-29 09:07 | 281 × 322 | 289–326 | 90.54 | 7.73 | — | B |
+| 1984-05-04, EVA 7 | 05-04 06:42 | 278 × 320 | 283–322 | 90.50 | 7.73 | — | B |
+| 1984-05-18, EVA 8 | 05-19 03:41 | 272 × 313 | 273–323 | 90.37 | 7.73 | OF 276 × 316 (10 May) | B |
+| **(a) 1984-07-25**, EVA 9 | 07-22 21:56 (next set, 2 Aug, is after a reboost) | 334 × 354 | 337–357 | 91.41 | 7.70 | OF 334 × 354 (18 Jul) | B |
+| 1984-08-08, EVA 10 | 08-08 05:59 | 342 × 371 | 346–389 | 91.67 | 7.69 | OF 341 × 369 (16 Aug) | B |
+| 1984-10-02, station vacated | 10-02 05:45 | 370 × 375 | 371–392 | 92.00 | 7.68 | — | B |
+| 1985-02-11, contact lost | 02-10 21:42 | 363 × 367 | 364–381 | 91.84 | 7.69 | — | B |
+| **(b) 1985-06-08**, T-13 docks | 06-08 06:44 | 357 × 359 | 357–375 | 91.70 | 7.69 | OF 356 × 359 | B |
+| (b) 1985-06-18 | 06-17 21:20 | 356 × 358 | 356–375 | 91.69 | 7.69 | — | B |
+| 1985-08-02, EVA 11 | 08-02 15:07 | 352 × 357 | 352–374 | 91.63 | 7.69 | OF 354 × 358 (21 Jul) | B |
+| **(c) 1985-09-18**, T-14 docks | 09-18 20:03 | 337 × 354 | 344–360 | 91.44 | 7.70 | OF 338 × 353 | B |
+| (c) 1985-09-25, T-13 leaves | 09-24 22:14 | 337 × 352 | 341–357 | 91.42 | 7.70 | — | B |
+| (c) 1985-10-02, Kosmos-1686 docks | 10-01 20:12 | 336 × 352 | 337–359 | 91.41 | 7.70 | OF 336 × 353 | B |
+| 1985-10-04, raised by Kosmos-1686 | 10-04 10:37 | 358 × 358 | 358–375 | 91.70 | 7.69 | OF 359 × 359 | B |
+| **(d) 1986-05-06**, T-15 docks | 05-06 16:41 | 335 × 342 | 336–360 | 91.31 | 7.70 | OF 335 × 343; Mir 310 × 345 on 5 May (OF), K15 | B |
+| (d) 1986-05-28, EVA 12 | 05-27 23:36 | 334 × 340 | 335–354 | 91.28 | 7.70 | — | B |
+| (d) 1986-05-31, EVA 13 | 05-30 23:03 | 334 × 340 | 335–353 | 91.27 | 7.71 | — | B |
+| (d) 1986-06-25, T-15 leaves | 06-25 07:01 | 333 × 338 | 334–352 | 91.24 | 7.71 | — | B |
+| 1986-08-23, storage orbit | 08-22 20:36 | 474 × 475 | 474–492 | 94.09 | 7.63 | MHH, RW "474 × 492 km" = the ellipsoid column; the first version of this dossier computed 94.27 min from it, wrong | A |
 
 ## 5. Spacesuits Орлан-Д and Орлан-ДМ (НПП «Звезда»)
 
@@ -301,7 +314,7 @@ Heights from OF docking entries (single compilation, [B]); inclination 51.6° [A
 | Operating pressure | 400 hPa (40 kPa, 5.8 psi), oxygen | same | A (WtO; EW/RW) |
 | Prebreathe | 30 min pure oxygen | — | B (WtO) |
 | Mass | 73.5 kg | 88 kg | B (EW, RW: one lineage of «Звезда» figures) |
-| Rated autonomy | 5 h (Salyut-6 version: about 3 h) | 6 h | B (WtO for 5 h; EW/RW); M. Wade's 2001 Encyclopedia Astronautica page says "nine hours" for DM, discarded (K18) |
+| Rated autonomy | 5 h (Salyut-6 version: about 3 h); official text: on Salyut-7 the suit kit got new interface units («блоки стыковки») with regeneration cartridges, the water-filter block was removed and the mount («опора») replaced, "что позволило увеличить время работы в скафандре до 5,5 ч" | 6 h | B (WtO and EW/RW for 5 h; OFF for 5.5 h, K26); M. Wade's 2001 Encyclopedia Astronautica page says "nine hours" for DM, discarded (K18) |
 | Longest use on Salyut-7 | 5 h 00 (26 Apr and 8 Aug 1984) | 5 h 00 (2 Aug 1985, 31 May 1986) | A |
 | Power, voice, telemetry | no batteries or radio of its own: electrical umbilical (электрофал) plugged into a socket in the ПхО, led out through the open hatch | same (still fed from the station; improved, more mobile, more reliable) | A (WtO, KOS) |
 | Umbilical length | 15–20 m; doubles as a safety line; long enough for the 15 m aft work site | not found, presumably the same | B (KOS after Abramov) |
@@ -341,16 +354,16 @@ Tethers and handrails: WtO calls the waist tether with a snap-lock hook "integra
 
 | Step | What happens | Conf., source |
 |---|---|---|
-| Airlock volume | the transfer compartment (ПхО), about 2 m diameter × 3 m; it is the only volume depressurised | A (MHH, WtO) |
-| Suit stowage | both suits are kept in the ПхО; P12 shows two Orlan-D mounted side by side, backs to the wall, seen through the ПхО–work-compartment hatch; the ПхО also holds tethers, foot restraints, the umbilical sockets and the EVA control and display panels (P13: white panel marked "2") | A (WtO, SAV, P12) |
+| Airlock volume | the transfer compartment (ПхО): cylinder Ø2 m × 1.7 m plus cone, 3 m long with the docking unit, free volume about 7 m³ (OFF); it is the only volume depressurised | A (MHH, WtO, OFF) |
+| Suit stowage | both suits are kept in the ПхО; P12 shows two Orlan-D mounted side by side, backs to the wall, seen through the ПхО–work-compartment hatch; the ПхО also holds tethers, foot restraints, the umbilical sockets and the EVA control and display panels (P13: white panel marked "2"); the official cutaway legend lists in the ПхО «Пульт управления системой выхода в открытый космос», «Скафандр» and «Люк выхода в открытый космос» (OFF items 20–22) | A (WtO, SAV, P12, OFF) |
 | Station set-up | station turned to the required attitude, gyros off, held inertially by the Каскад system; non-essential systems off | B (Lebedev's diary via WtO) |
 | Crew set-up | undergarments on; the docked Soyuz prepared for emergency departure; hatch ПхО–Soyuz (front port) closed; hatch ПхО–work compartment closed. A third crew member stays in the work compartment; on 25 Jul 1984 one man also sat sealed in the Soyuz at the front port | B (WtO; SAV) |
 | Donning | each man enters through the backpack door and closes it himself; suits are fed with air and cooling water from the station panels and with power and voice through the umbilicals | B (WtO) |
 | Prebreathe | 30 min pure oxygen | B |
 | Depressurisation | ПхО air is dumped overboard through valves; the loss is made up afterwards from Progress stores | A (WtO, MHH) |
-| Hatch | round hatch in the side of the ПхО; WtO places it on the port side (said of the identical Salyut-6 compartment), which would be az ≈ 90° [B, not verified on a drawing]. Diameter and direction of opening not found; 0.8 m and inward-opening from memory only [D] | B / D |
+| Hatch | round hatch in the side wall of the ПхО: "выход экипажа в космическое пространство через люк диаметром (в «свету») 0,8 м, закрываемый герметичной крышкой" (OFF, checked in this revision) [A with dossier 01]; opens inward [B] (01, after rdataspace); flat gold-orange ring flange ≈1.0 m outer Ø with a dense bolt circle, white hoop handrail on short posts around it [C, 01 on a 1978 Salyut-6 photo]. Position az ≈ 270° (plane IV), x ≈ 1.5–2.1 m [C]: dossier 01 from a DOS-4 drawing (hatch on the plane-IV side); my check on P3 and P2 (Sept 1985) finds a white hoop handrail with an orange-brown ring inside it on the az-270° limb of the ПхО at x ≈ 1–2 m (P3 scaled on Ø4.15 m = 194 px, front docking plane placed 3.4 m ahead of the start of the Ø2.9 section). WtO, of Salyut-6: "a round hatch leading out onto the station's port side", which would be az 90° here (K23) | A / B / C |
 | Opening | residual air blows dust, screws and once a pencil out of the hatch | A (WtO, MHH) |
-| First man out | unfolds the «Якорь» foot restraint, a perforated metal foot plate fixed to the hull beside the hatch (P11), and stands in it; handrails from the whole hull converge on the hatch | A (WtO, PAT, SAV) |
+| First man out | unfolds the «Якорь» foot restraint, a perforated metal foot plate fixed to the hull beside the hatch (P11), and stands in it; handrails from the whole hull converge on the hatch. The official list of Salyut-7 changes names it: "на наружной поверхности станции установлено специальное крепление, обеспечивающее фиксацию космонавта при выходе в открытый космос" (OFF) | A (WtO, PAT, SAV, OFF) |
 | Second man | stands in the hatch with his feet inside and passes equipment (1982), or follows outside | B |
 | Lighting in orbital night | Orlan-D period: a floodlight was set up outside the hatch on 30 Jul 1982 and a worksite lamp on 25 Jul 1984; otherwise crews stopped and waited for sunrise (1 Nov 1983; Salyut-6 crews "rested during the 35-min night"). Orlan-DM period: helmet lamps, work continued in the dark. Station exterior lights for EVA: nothing found | B (WtO) |
 | Return | equipment in, hatch closed, ПхО repressurised, suits doffed, dried and recharged for the next exit | B / D |
@@ -364,9 +377,9 @@ Tethers and handrails: WtO calls the waist tether with a snap-lock hook "integra
 | K3 | add-on area 1984 | WtO: 4.56 m² each | MHH: "two 9 m² extensions" | 9.1 m² is the pair |
 | K4 | Soyuz T-13 undocking | SF header: 26 Sep 1985 03:58 | OF, RW, MHH: 25 Sep 03:58; landing 26 Sep 09:52 after ≈30 h | 25 Sep |
 | K5 | Progress 19 docking | MHH: 22 Feb 1984 | OF, EW: 23 Feb 08:21 | 23 Feb |
-| K6 | Kosmos-1686 launch time | OF: 27 Sep 1985 08:42 | enwiki infobox: 02:01:00 | open; docking time unaffected |
+| K6 | Kosmos-1686 launch time | OF: 27 Sep 1985 08:42; GCAT 08:41:42 | enwiki infobox: 02:01:00 | 08:41:42 [A]; enwiki wrong |
 | K7 | Kosmos-1443 capsule landing | MHH part 3: 18 Aug 1983 | OF, SF: separated and landed 23 Aug | 23 Aug |
-| K8 | Soyuz T-10-1 pad abort | MHH, WtO, RKK: 26 Sep 1983 | OF: 27 Sep 19:38 | 26 Sep ≈19:38 UTC (27 Sep local) |
+| K8 | Soyuz T-10-1 pad abort | MHH, WtO, RKK: 26 Sep 1983; GCAT 26 Sep 19:37:51 | OF: 27 Sep 19:38 | 26 Sep 19:37:51 UTC = 23:37 Moscow summer time; 27 Sep is only the local date at Baikonur [D] |
 | K9 | EVA 11 date | OF: 1985-08-08 08:46 (copy of the 1984 line) | SF, EW, WtO, MHH: 2 Aug 1985 07:15 | 2 Aug |
 | K10 | EVA 12 times | OF: 04:43–08:33 | SF: 05:43–09:23 (3:40); EW: 05:43–09:33 (3:50) | 05:43–09:33, 3:50 |
 | K11 | EVA 13 duration | OF, WtO: 4:40 (to 09:37) | EW, MHH, official sum: 5:00; SF 5:01 | 5:00 |
@@ -374,17 +387,27 @@ Tethers and handrails: WtO calls the waist tether with a snap-lock hook "integra
 | K13 | temperature in the dead station | ARS (diary), AIF: +3…+4 °C | RW: −3…−5 °C; Savinykh (AIF): below zero | air slightly above zero in the ПхО, surfaces below zero (frost, frozen water) [D] |
 | K14 | start of manual approach | PRK: 3 km | RW: 4.4 km; CHE: 1.5–2 km | open |
 | K15 | Salyut-7 relative to Mir, May 1986 | MHH: Salyut-7 "in a lower orbit" | OF: Mir 310 × 345, Salyut-7 335 × 343; MHH itself says Mir was lowered 13 km to catch up | Salyut-7 higher and ahead |
-| K16 | station size | MHH: length ≈16 m, span 17 m, arrays 51 m² | RW: 14.4 m, 16.5 m, 60 m²; my P3 measure: span ≈16 m | for the station dossier |
+| K16 | station size | MHH: length ≈16 m, span 17 m, arrays 51 m² | RW: 14.4 m, 16.5 m, 60 m²; my P3 measure: span ≈16 m | settled for the project in dossier 01 / dims.ts: 13.4 m between docking planes [D], span 16.55 m |
 | K17 | Iskra-3 release | OF: 18 Nov 1982 | RKK: "17 октября" | 18 Nov (Progress 16 era) |
 | K18 | Orlan autonomy | EW text: Orlan-D 3 h; Wade: DM 9 h | WtO: Salyut-7 Orlan-D 5 h; EW/RW list: D 5 h, DM 6 h | 5 h / 6 h |
 | K19 | cooling garment colour | museum suit: light-blue mesh | flight photo 1984: white knit | both existed; use white for 1984 |
 | K20 | Kosmos-1686 cargo | RW: 4322 kg | MHH: 4500 kg | not needed for the exterior |
 | K21 | truss length | WtO: 12–15 m | MHH: 15 m | 15 m fully deployed |
-| K22 | minute-level times | T-11 undock 07:35 (SF) / 07:38 (OF); T-12 dock 19:16:35 / 19:17; Progress 13 launch 05:57 / 05:58:49; Progress 15 deorbit 17:08 / 17:18 | | ±3 min, irrelevant at simulation scale |
+| K22 | minute-level times | T-11 undock 07:35 (SF) / 07:38 (OF); T-12 dock 19:16:35 / 19:17; Progress 15 deorbit 17:08 / 17:18 | | ±3 min, irrelevant at simulation scale |
+| K22a | launch times | Progress 13: GCAT 05:56:41, OF 05:57; Kosmos-1443: GCAT 09:37:08 | Progress 13: EW 05:58:49 (cites an older McDowell list); Kosmos-1443: OF 09:30 | GCAT values |
+| K23 | side of the EVA hatch | WtO, of Salyut-6: "a round hatch leading out onto the station's port side" (= az 90° here) | dossier 01 (DOS-4 drawing: hatch on the plane-IV side) and my check on P2 and P3: az ≈ 270° | az ≈ 270° [C]; WtO's side words are unreliable (K1) |
+| K24 | meaning of published orbit heights | OF, EW: mean-element heights above 6378 km, equal to the TLE values within 1–2 km | Soviet announcements (MHH, RW): heights above the surface; "474 × 492 km" of Aug 1986 is a 474 × 475 km near-circular orbit seen over the ≈21 km oblateness plus J2 terms | §4 gives both; take periods from the TLE, not from announced heights |
+| K25 | orbit on 22 Oct 1983 | OF: 318 × 357 | TLE: 329 × 346 mean, 330–354 above the ellipsoid, steady 14–22 Oct | TLE |
+| K26 | Orlan-D autonomy on Salyut-7 | WtO, EW/RW: 5 h | OFF: suit time raised "до 5,5 ч" by the Salyut-7 changes | 5 h nominal, 5.5 h capability; longest EVA 5 h 00 |
 
 ## 8. Notes per source
 
-- **OF** (orbitalfocus.uk/Diaries/StationsDOS/Salyut7Ex1…5.php): the only compilation with the complex's orbit at every docking and with explicit port names; one copy-paste error (K9); EVA times sometimes differ by minutes.
+- **OF** (orbitalfocus.uk/Diaries/StationsDOS/Salyut7Ex1…5.php): the only compilation with the complex's orbit at every docking and with explicit port names; its orbit figures equal the TLE mean-element heights (13 of 15 within 2 km), so they are not independent of the TLE; one copy-paste error (K9); EVA times sometimes differ by minutes.
+- **TLE** (planet4589.org/space/elements/13100/S13138): US Space Command element sets compiled by J. McDowell, 4286 sets from 19 Apr 1982 22:31 to 7 Feb 1991, one to three a day with a few gaps (longest in the snapshots: 22 Jul – 2 Aug 1984). The project's orbit model (src/sim/elementArchive.ts) is built from the same file; my propagation script is kept outside the repository.
+- **GCAT** (planet4589.org/space/gcat/tsv/launch/launch.tsv, version of 6 Dec 2026): launch times to the second for every craft in §1.1; settles K6 and K8; EW's Progress pages cite an older version of the same list.
+- **OFF** (epizodsspace.narod.ru/bibl/getlend/23.html, Russian edition of Gatland, text of Soviet origin): EVA hatch Ø0.8 m clear, ПхО volume about 7 m³, Salyut-7 change list (foot-restraint fixture, add-on arrays planned, suit kit raised to 5.5 h), first-expedition EVA report. Its compartment lengths partly conflict with photographs (see dossier 01).
+- **01, 02**: station and Soyuz T dossiers of this project; source of the plane mapping, hatch azimuth, x stations, and docking-unit tolerances used here.
+- **NS** (naked-science.ru/article/cosmonautics/salyut-7-9-let-ot-vzleta-do): popular, unsourced; used only for "стыковочный узел станции «смотрел» на Землю".
 - **SF** (spacefacts.de mission pages): times to the second, EVA table with suit serial numbers and stripe colours; narrative text is taken from WtO almost verbatim, so SF and WtO are one source for descriptions; one header misprint (K4).
 - **EW**: Progress pages give seconds from the Kursknet tables; "List of Salyut spacewalks" matches the official durations.
 - **MHH** (ntrs.nasa.gov 19950016829; Wikisource transcription): best English narrative, Western-press based; a few date slips (K5, K7) and one garbled area (K3).
@@ -395,7 +418,7 @@ Tethers and handrails: WtO calls the waist tether with a snap-lock hook "integra
 - **RKK** (testpilot.ru/espace/bibl/energia-50): official history, thin on EVA detail; calls the 1986 truss «Маяк».
 - **GCTC** (gctc.ru, 2025): overview only, confirms tasks, no new numbers.
 - **NSC** (spacecentre.co.uk): measured envelope of an Orlan-DMA prototype, the only suit dimensions found.
-- Not reached: Abramov & Skoog *Russian Spacesuits*, Savinykh's full book, Lebedev's full diary, Severin et al. 1984 IAF paper, NPP Zvezda's own pages.
+- Not reached: Abramov & Skoog *Russian Spacesuits*, Savinykh's full book, Lebedev's full diary, Severin et al. 1984 IAF paper, NPP Zvezda's own pages, Keldysh Institute studies of Salyut-7 attitude motion (only a 1992 *Cosmic Research* abstract on the 1986–91 Salyut-7/Kosmos-1686 complex surfaced).
 
 ## 9. Reference images
 
@@ -404,15 +427,15 @@ Spacefacts credits all of its photos to "Roscosmos / TASS": copyrighted, referen
 | Key | URL | Licence | What it shows |
 |---|---|---|---|
 | P1 | spacefacts.de/graph/photo/photos2/soyuz-t-13_salyut-7.jpg | TASS/Roscosmos | Dead station from Soyuz T-13, June 1985, against cloud. Seen from an aft-ventral quarter, nothing docked. Large-diameter section orange-brown with three white bands; small-diameter section white; grey ПхО with a white antenna ball at the far end. One lateral array carries two add-on panels, the opposite one is bare; both show dark-blue cell faces at different twist angles; third array hidden |
-| P2 | …/photo/photos2/soyuz-t-14_salyut-7_2.jpg | TASS/Roscosmos | Colour, September 1985, from the departing Soyuz T-13: Soyuz T-14 at the aft port (left), front port empty with the docking ring toward the camera. All three arrays with two add-ons each; white perforated root trusses; ventral face with white radiator bands and a large circular instrument cover; ПхО crowded with antennas and boxes |
-| P3 | …/drawing/drawings2/soyuz-t-14_salyut.jpg | TASS/Roscosmos | Colour, September 1985, straight down the dorsal array (edge-on in front of the hull), front at top, Soyuz T-14 at the bottom. Lateral arrays seen from the back: white main panels with frame grid, add-ons banded white/tan. Dorsal hull face brown with two round ports, dark hatches and six white radiator rectangles on the limbs. Used for all array measurements |
+| P2 | …/photo/photos2/soyuz-t-14_salyut-7_2.jpg | TASS/Roscosmos | Colour, September 1985, from the departing Soyuz T-13: Soyuz T-14 at the aft port (left), front port empty with the docking ring toward the camera. All three arrays with two add-ons each; white perforated root trusses; ventral face with white radiator bands and a large circular instrument cover; ПхО crowded with antennas and boxes. The camera sits near az 180°, so image-up is az 270°: the array pointing up is the starboard (az 270°) one, the dorsal array is hidden behind the hull. Enlarged, the az-270° (upper) side of the ПхО carries a thin white loop handrail between the docking ring and mid-cylinder, read as the EVA-hatch hoop (§6) |
+| P3 | …/drawing/drawings2/soyuz-t-14_salyut.jpg | TASS/Roscosmos | Colour, September 1985, straight down the dorsal array (edge-on in front of the hull), front at top, Soyuz T-14 at the bottom. Lateral arrays seen from the back: white main panels with frame grid, add-ons banded white/tan. Dorsal hull face brown with two round ports, dark hatches and six white radiator rectangles on the limbs. Used for all array measurements. Enlarged (×4) the ПхО, under silver-grey wrinkled blankets, shows: on its image-right limb (az 270°) at x ≈ 1–2 m a white tubular hoop standing off the hull with an orange-brown ring inside it (the EVA hatch, §6); lower on the same side a dark gridded rectangular box; two white spherical antennas at the front end, one on a long bent boom pointing to image-right, one with a small cross-shaped tip; a thin vertical aerial mast along the left side |
 | P4 | …/photo/photos2/soyuz-t-15_salyut-7.jpg | TASS/Roscosmos | Aft end, undated: aft docking cone in the centre, ring of the агрегатный отсек with engine and thruster nozzles under grey-green blankets, white antenna ball; three arrays radiating up, down and right, cells dark blue with pale grid; an unidentified white cylinder with an orange tip in front of the right-hand array |
 | P5 | …/photo/photos2/salyut-7_soyuz-t-5.jpg | TASS/Roscosmos | 1982: Soyuz T-5 at the front port (left), aft port free toward the camera, no add-on panels; Soyuz panels parallel to the lateral arrays; brown and white banded hull |
 | P6 | …/drawing/drawings2/soyuz-t-15_salyut.jpg | TASS/Roscosmos | 1986, mostly in shadow: Kosmos-1686 at the front with one of its solar wings (banded back), station array with two add-ons pointing up, opposite array nearly edge-on pointing down, dark work compartment, glints at the aft end. Too dark to decide whether a Soyuz is docked |
-| P7 | …/photo/photos2/soyuz-t-15_grider.jpg | TASS/Roscosmos | Black-and-white, looking up the deployed truss from its base, May 1986: square-section lattice with diagonals, bright device at the tip, Earth limb below |
+| P7 | …/photo/photos2/soyuz-t-15_grider.jpg | TASS/Roscosmos | Black-and-white, May 1986, looking up the fully deployed truss from its base, bright Earth limb at lower right, black sky. Square cross-section; four straight tubular longerons with small knuckle joints (fold hinges) at the nodes; a square frame of thin tubes at every bay; single diagonal braces in the faces, clearest in the lowest bays; bays about as long as the section is wide; at least 15 bays can be counted in perspective. At the tip a bright, irregular, crumpled-white package (the instrument at the tip). Tubes light grey to white with hard shadows; no blankets on the truss |
 | P8 | …/photo/photos2/soyuz-t-10_panel.jpg | TASS/Roscosmos | Colour through a porthole, 1984: main array panel with an add-on panel attached along its edge by a white perforated beam and white latches; cells dark violet-blue |
-| P9 | …/photo/photos2/soyuz-t-9_eva_3.jpg | TASS/Roscosmos | Black-and-white, November 1983, from the hatch: arched tubular handrail in the foreground, array rising behind it with a half-unfolded add-on along its edge, TV camera on a bracket, an antenna with a spike |
-| P10 | …/photo/photos2/soyuz-t-9_eva.jpg, …_eva_2.jpg | TASS/Roscosmos | TV frames, November 1983: cosmonaut at the array base with a long container; cosmonaut moving along bent handrails with the umbilical trailing |
+| P9 | …/photo/photos2/soyuz-t-9_eva_3.jpg | TASS/Roscosmos | Black-and-white, November 1983, taken from the hull near the hatch with a wide lens (curved horizon). Foreground: a large rounded-rectangle double-tube handrail loop and a round instrument head; hull blankets. Middle: a main array panel rising almost vertically from the hull, its cell grid bright, with the add-on half unfolded along its left edge as a dark column of folded segments held by brackets; a TV camera on a bracket arm sticking out to the left; at right a dark, ribbed, bottle-shaped housing with a spike on top (antenna or sensor). Background: Earth and cloud up to a black sky |
+| P10 | …/photo/photos2/soyuz-t-9_eva.jpg, …_eva_2.jpg | TASS/Roscosmos | Two black-and-white TV frames, November 1983. (a) A suited cosmonaut, helmet at upper right, braces with one arm at the root of the array; a long white cylinder (the add-on container, about a man's height long) lies diagonally across the frame; the edge of the main panel and a lattice bracket fill the upper half. (b) A cosmonaut stretched out along the hull, gripping bent white tubular handrails at lower left; a dark cable, the umbilical, runs from the helmet along the back to the legs; two bright round spots at left |
 | P11 | …/drawing/drawings2/soyuz-t-12_savitskaya.jpg | TASS/Roscosmos | Colour, 25 Jul 1984 (filed under "drawing" but photographic): Savitskaya in red-striped Orlan-D standing in the foot restraint at the УРИ unit; details in §2.4 and §5.2 |
 | P12 | …/photo/photos2/soyuz-t-12_eva_preparations.jpg | TASS/Roscosmos | Colour, July 1984, through a round internal hatch with an orange-brown rim and a yellow-white graduated ring: two Orlan-D side by side in the ПхО, one with the gold filter down; four crew, two in white knitted undergarments; grey control panel at left |
 | P13 | spacefacts.de/graph/iss-65/life2/soyuz-t-10_panel.jpg | TASS/Roscosmos | Colour, 1984: Kizim and Solovyov at a white EVA service panel marked "2"; in the foreground an Orlan-D helmet with the gold filter down (amber mirror, scratched), red-orange sleeve stripe, blue «Салют» shoulder patch, white corrugated hoses |
@@ -432,13 +455,13 @@ Not usable as evidence: spacefacts "soyuz-t-9_kosmos.jpg" is a painting of Kosmo
 
 ## 10. Open questions
 
-1. Rotation rates of the dead station in °/s and the axis; Savinykh's full book and the ЦУП reports were not reachable.
-2. Azimuth of the EVA hatch (WtO: port side) and of the «Якорь», and the azimuth of the aft repair site and ladder; needs a station drawing.
-3. Mapping of Soviet planes I–IV to azimuth, and which array is the "четвёртая батарея".
-4. Independent confirmation of the array sides (K1), ideally a Soviet text naming the plane of each augmented array, and proof that P1 and P3 are not mirrored.
+1. Rotation rates of the dead station in °/s and the axis, and which docking unit faced the Earth (NS); Savinykh's full book, the ЦУП reports and Keldysh Institute attitude studies were not reachable.
+2. Azimuth and exact x of the aft repair site and of the 5 m ladder (dossier 01 recommends az ≈ 300° [D]); a 1984 photo or a Zvezda/Energia EVA drawing is needed. The hatch azimuth is now [C] (§6) but no Salyut-7 drawing confirms it.
+3. Plane handedness: dossier 01 has II = 90°, IV = 270° from three sheets against one; a Soviet text naming the plane of the EVA hatch or of each augmented array would settle both this and K1.
+4. Independent confirmation of the array sides (K1) and proof that P1 and P3 are not mirrored (P2 is consistent with them but uses the same handedness logic).
 5. Size and cell layout of the 1983 dorsal add-ons and what the "experimental" 1985 panel was.
-6. Orlan-D/DM dimensions, glove and boot details, number and length of safety tethers, umbilical length for DM; primary «Звезда» data.
-7. EVA hatch diameter and opening direction; exterior lights of the station, if any.
+6. Orlan-D/DM dimensions, glove and boot details, number and length of safety tethers, umbilical length for DM; primary «Звезда» data. Web search for published dimensions found none (only the Orlan-DMA museum envelope).
+7. Exterior lights of the station for EVA, if any; hatch-lid hinge side.
 8. Whether the times quoted for EVAs are hatch-open to hatch-close or depressurisation to repressurisation.
-9. Orbit heights from a second source (only OF found); launch time of Kosmos-1686 (K6).
+9. Soviet-announced orbit heights for each snapshot (only Aug 1986 and Nov 1983 found); the TLE now gives every date (§4).
 10. Fate of the УРС unit after 31 May 1986 (brought inside or jettisoned) and of the aft ladder.
