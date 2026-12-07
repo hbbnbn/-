@@ -24,6 +24,7 @@ import {
 } from 'three/webgpu'
 import type { CameraRig } from '../modes/cameraRig'
 import type { World } from '../sim/world'
+import { setMaterialExposure } from '../materials/library'
 import { SkyPlaceholder } from '../space/skyPlaceholder'
 import { SUN_ILLUMINANCE, exposureFromEv100 } from './exposure'
 import { type PickHit, Picker } from './picker'
@@ -166,6 +167,7 @@ export class Engine {
   sync(world: World, rig: CameraRig): void {
     rig.resolve(world)
     const exposure = exposureFromEv100(this.ev100)
+    setMaterialExposure(exposure)
 
     const cam = this.camera
     cam.position.set(0, 0, 0)
