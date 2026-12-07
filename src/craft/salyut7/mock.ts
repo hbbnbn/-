@@ -13,8 +13,10 @@ const SOURCES: SourceRef[] = [{ dossier: '01-salyut7-exterior', section: '2.2' }
 
 const ARRAYS = [
   { key: 'dorsal', azimuthDeg: 0, ru: 'Солнечная батарея, верхняя (макет)', en: 'Solar array, dorsal (mock-up)' },
-  { key: 'starboard', azimuthDeg: 90, ru: 'Солнечная батарея, плоскость II (макет)', en: 'Solar array, plane II (mock-up)' },
-  { key: 'port', azimuthDeg: 270, ru: 'Солнечная батарея, плоскость IV (макет)', en: 'Solar array, plane IV (mock-up)' },
+  // Азимут 90° (+Z) — левый борт для космонавта лицом вперёд и головой к верхней батарее, 270° — правый
+  // (досье 03, «Conventions»; решение Р6).
+  { key: 'port', azimuthDeg: 90, ru: 'Солнечная батарея, плоскость II, левый борт (макет)', en: 'Solar array, plane II, port (mock-up)' },
+  { key: 'starboard', azimuthDeg: 270, ru: 'Солнечная батарея, плоскость IV, правый борт (макет)', en: 'Solar array, plane IV, starboard (mock-up)' },
 ] as const
 
 /** Узлы приводов батарей: местная ось Y — вдоль панели от корпуса, она же ось поворота. */

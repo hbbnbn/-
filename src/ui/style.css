@@ -65,12 +65,19 @@ body {
   left: 12px;
   bottom: 12px;
   min-width: 250px;
+  max-width: min(440px, calc(55vw - 24px));
 }
 
+/* Подсказки уже панели сведений и переносятся, чтобы панели не налезали друг на друга на узком окне. */
 .hud-help {
   right: 12px;
   bottom: 12px;
+  max-width: min(340px, calc(45vw - 24px));
   color: var(--hud-dim);
+}
+
+.hud-help .hud-row {
+  white-space: normal;
 }
 
 .hud-title {
@@ -86,6 +93,21 @@ body {
   justify-content: space-between;
   gap: 16px;
   white-space: nowrap;
+}
+
+/* Атрибут hidden иначе проигрывает display: flex. */
+.hud-row[hidden] {
+  display: none;
+}
+
+.hud-info .hud-label {
+  flex: none;
+}
+
+/* Длинные значения (состав комплекса, ускорение с причиной) переносятся внутри панели. */
+.hud-info .hud-value {
+  white-space: normal;
+  text-align: right;
 }
 
 .hud-label {

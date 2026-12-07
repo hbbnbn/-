@@ -7,7 +7,8 @@ import type { App } from '../app/app'
 import { RAD } from '../core/constants'
 import { isoFromJd } from '../core/time'
 import { eciToEcef, geodeticFromEcef } from '../sim/frames'
-import { t, type StringKey } from './i18n'
+import { getLang, t, type StringKey } from './i18n'
+import { hasFlag } from '../sim/timeline'
 import { Vector3 } from 'three'
 
 const _ecef = new Vector3()
@@ -29,6 +30,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, pa
 export class Hud {
   private readonly root: HTMLDivElement
   private readonly rows = new Map<string, HTMLSpanElement>()
+  private readonly rowElements = new Map<string, HTMLDivElement>()
   private lastUpdate = 0
 
   constructor(private readonly app: App) {
@@ -37,8 +39,9 @@ export class Hud {
     const info = el('div', 'hud-panel hud-info', this.root)
     const title = el('div', 'hud-title', info)
     title.textContent = t('app.title')
-    for (const key of ['time', 'altitude', 'position', 'light', 'exposure', 'rate', 'backend', 'frame'] as const) {
+    for (const key of ['time', 'complex', 'eva', 'altitude', 'position', 'light', 'exposure', 'rate', 'backend', 'frame'] as const) {
       const row = el('div', 'hud-row', info)
+      this.rowElements.set(key, row)
       const label = el('span', 'hud-label', row)
       label.textContent = t(`hud.${key}`)
       this.rows.set(key, el('span', 'hud-value', row))
@@ -83,6 +86,18 @@ export class Hud {
     return requested
   }
 
+  /** Состав комплекса по ленте времени: что стоит на переднем и заднем узлах; станция без питания. */
+  private complexText(): string {
+    const { world } = this.app
+    const lang = getLang()
+    const free = t('hud.port.free')
+    const text = t('hud.complex.value', {
+      front: world.complex.front?.name[lang] ?? free,
+      aft: world.complex.aft?.name[lang] ?? free,
+    })
+    return hasFlag(world.flagMask, 'power.off') ? `${text} · ${t('hud.complex.dead')}` : text
+  }
+
   update(): void {
     const now = performance.now()
     if (now - this.lastUpdate < 200) return
@@ -91,6 +106,11 @@ export class Hud {
     const { world, engine } = this.app
     const jd = world.clock.jd
     this.set('time', isoFromJd(jd).replace('T', ' ').replace(/\.\d+Z$/, '').replace('Z', ''))
+    this.set('complex', this.complexText())
+    const eva = world.complex.eva
+    const evaRow = this.rowElements.get('eva')
+    if (evaRow) evaRow.hidden = eva === null
+    if (eva) this.set('eva', t('hud.eva.value', { n: eva.n, crew: eva.crew[getLang()] }))
     this.set('altitude', `${(world.altitude / 1000).toFixed(1)} ${t('unit.km')}`)
 
     const geo = geodeticFromEcef(eciToEcef(world.station.position, jd, _ecef))

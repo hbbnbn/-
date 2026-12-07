@@ -18,6 +18,7 @@ import { ExposureAdapter } from '../render/exposure'
 import { ElementArchive } from '../sim/elementArchive'
 import { AnalyticOrbit, elementsFromAltitudes, type OrbitSource } from '../sim/orbit'
 import { trackingAngle } from '../sim/solarTracking'
+import { flagsFromMask, hasFlag } from '../sim/timeline'
 import { World } from '../sim/world'
 import { showFatal } from '../ui/fatal'
 import { Hud } from '../ui/hud'
@@ -46,6 +47,16 @@ const TIME_RATES = [0, 0.1, 1, 10, 100, 1000] as const
  */
 const MAX_STEPS_PER_FRAME = 240
 const SIM_BUDGET_MS = 2
+
+/**
+ * Углы батарей «мёртвой станции», рад от нулевого положения привода. По снимкам и рассказам экипажа
+ * батареи смотрели в разные стороны (досье 03, раздел 3, снимок P1); сами углы не сообщались — оценка [D].
+ */
+const FROZEN_ARRAY_ANGLES: Readonly<Record<string, number>> = {
+  'salyut7.array.dorsal': 0.35,
+  'salyut7.array.port': -0.6,
+  'salyut7.array.starboard': 0.9,
+}
 
 const _sun = new Vector3()
 const _axis = new Vector3()
@@ -118,6 +129,8 @@ export class App {
   readonly readiness = new Readiness()
 
   private lastTime = 0
+  /** Маска признаков состава, под которую построен показываемый аппарат. */
+  private builtMask = -1
   /** Время остановлено клавишей P. */
   paused = false
   private urlQuery = ''
@@ -141,15 +154,8 @@ export class App {
     this.world.stationCom.set((S7_X.frontPlane + S7_X.aftPlane) / 2, 0, 0)
     this.world.update()
 
-    const craft = getCraft(state.craft)
-    const config: ComplexConfig = { jd: clock.jd, flags: new Set() }
-    const only = state.only
-    this.station = new CraftView(craft)
-    this.station.setBuilt(
-      buildCraft(craft, config, state.lod === 'auto' ? 1 : state.lod, {
-        filter: only.length > 0 ? (part) => only.some((prefix) => part.id.startsWith(prefix)) : undefined,
-      }),
-    )
+    this.station = new CraftView(getCraft(state.craft))
+    this.buildStation()
     engine.stationRoot.add(this.station.root)
 
     const rig = this.rig
@@ -288,11 +294,35 @@ export class App {
     return view && part ? { view, index: hit.partIndex, part } : null
   }
 
-  /** Поворачивает солнечные батареи рабочей стороной к Солнцу. */
+  /**
+   * Строит показываемый аппарат под состав комплекса на текущий момент ленты времени. Вызывается при
+   * запуске и когда меняется набор признаков состава (выход поставил панели, сняли прибор и т. п.).
+   * Сборка синхронная: пока аппарат — макет, она занимает миллисекунды; тяжёлая сборка уйдёт в поток.
+   */
+  private buildStation(): void {
+    const mask = this.world.flagMask
+    const config: ComplexConfig = { jd: this.world.clock.jd, flags: flagsFromMask(mask) }
+    const only = this.state.only
+    this.station.setBuilt(
+      buildCraft(this.station.craft, config, this.state.lod === 'auto' ? 1 : this.state.lod, {
+        filter: only.length > 0 ? (part) => only.some((prefix) => part.id.startsWith(prefix)) : undefined,
+      }),
+    )
+    this.builtMask = mask
+  }
+
+  /**
+   * Поворачивает солнечные батареи рабочей стороной к Солнцу. На «мёртвой станции» (без питания,
+   * февраль — июнь 1985 г.) батареи стоят под разными углами и не следят за Солнцем.
+   */
   private trackSun(): void {
     // Направление на Солнце в связанной системе станции.
     const sun = _sun.copy(this.world.sunDirection).applyQuaternion(_q.copy(this.world.stationAttitude).invert())
     if (this.station.craft !== salyut7 || this.engine.studio) return
+    if (hasFlag(this.world.flagMask, 'power.off')) {
+      for (const id of SALYUT7_ARRAY_MOUNTS) this.station.setJoint(id, FROZEN_ARRAY_ANGLES[id] ?? 0)
+      return
+    }
     for (const id of SALYUT7_ARRAY_MOUNTS) {
       const mount = salyut7.mounts.find((m) => m.id === id)
       if (!mount) continue
@@ -317,6 +347,7 @@ export class App {
   frame(dt: number): void {
     this.controller.update(dt)
     if (!this.paused) this.world.advance(dt)
+    if (this.world.flagMask !== this.builtMask) this.buildStation()
     this.trackSun()
     this.engine.ev100 = this.exposure.update(this.targetEv(), dt, this.state.shot)
     if (this.engine.studio) this.placeKeyLight()

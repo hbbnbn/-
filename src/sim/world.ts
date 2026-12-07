@@ -19,6 +19,7 @@ import { firstTransition, type SimEvent } from './events'
 import { lvlhBasis, type LvlhBasis } from './frames'
 import type { OrbitSource, OrbitState } from './orbit'
 import { sunVisibility } from './shadow'
+import { complexAt, flagMaskAt, type ComplexState } from './timeline'
 
 /** Наибольшее ускорение времени. */
 export const MAX_RATE = 1000
@@ -138,6 +139,12 @@ export class World {
 
   /** Гринвичское звёздное время, рад: угол поворота ECEF относительно ECI вокруг оси Z. */
   earthRotation = 0
+
+  /** Состав комплекса по ленте времени: корабли на узлах, идущий выход в открытый космос. */
+  readonly complex: ComplexState = { front: null, aft: null, eva: null }
+
+  /** Признаки внешнего состава станции по ленте времени, битовая маска (`src/sim/timeline.ts`). */
+  flagMask = 0
 
   /** Модули динамического слоя в порядке шага. */
   readonly dynamics: DynamicModule[] = []
@@ -304,6 +311,8 @@ export class World {
 
     this.sunVisibility = sunVisibility(this.station.position, this.sun)
     this.earthRotation = gmst(jd)
+    complexAt(jd, this.complex)
+    this.flagMask = flagMaskAt(jd)
 
     if (this.attitudeMode === 'orbital') this.orbitalAttitude(this.stationAttitude)
   }
