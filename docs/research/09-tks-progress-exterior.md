@@ -525,7 +525,7 @@ x per B2; φ per §1 (Progress planes). Rows marked "as Soyuz T" take the D02 Ta
 | M6 | R10 (1986 photo, 1078 × 803) | Crop ×1.6 (`t15_main.png`), position reading | Dorsal main-panel chord 2.75 (D01) ≈ 120 px | A full-length strip panel (≈6.2 m) with a white/tan back roots ≈240 crop px (≈5–8 m, the axis being foreshortened) forward of the dorsal-array root. It roots just beyond the TKS wide-zone disc and points up, ≈20° toward the front. The view is oblique (aft face nearly round; axis compressed to ≈0.6), so the station's lateral arrays would project near-horizontal at the dorsal root. The strip is therefore most likely a TKS wing within ≈20° of dorsal, which contradicts θ0_T = 180 (A9). The opposite wing is not visible |
 | M7 | P3 (Progress in flight), R12, R10 | Mean sRGB in boxes (`boxrgb.py`) | — | ЭВТИ ≈ #121510; tan patch ≈ #8B8078; flown ВА ≈ #6D6B5D … #8F9180; TKS tank zone ≈ #DFDFE1 (overexposed); wing back ≈ #9F9A8A / #D4CCC7. Print colours, not albedo |
 | M8 | P3 (Progress in flight, 800 × 665) | Silhouette scan (`profile.py`, luminance < 90) | ГО Ø2.2 ≈ 105 px (body tilted ≈12°) → 0.021 m/px | Lower lattice boom ≈88 px → ≥ 1.8 m projected, matching the Soyuz T «Игла» mast (1.75 ± 0.15, D02); its foot is on the ОКД |
-| M9 (verification) | R10 (1078 × 803) and its copy in T15; ×1.6 gamma crop `r10_gamma.png` | Re-measurement of the strip and of the view geometry | Dorsal-array central panel 77 px = 2.95 m (≈26 px/m); station Ø4.15 zone ≈27.7 px/m; TKS wide-zone disc ≈23 px/m | Dorsal array length/chord 178/77 = 2.31, against the true 2.2–2.3. The dorsal axis is therefore not foreshortened, and the line of sight is perpendicular to it within ≈15°. The aft disc's width/height is ≈0.7–0.8, so the view is ≈35–45° off the station axis. In such a view every member along the station's lateral axis projects horizontal.<br>The strip is ≈170 px long and ≈42 px wide, with 6–7 cross bands. It leans ≈20° from the dorsal-array direction and is rooted on the TKS just beyond the wide-zone disc. That gives a length of 6.1–7.6 m (between the 27.7 and 23 px/m scales) and an apparent width of 1.6–1.9 m, which is a lower bound for the chord. A wing ≈25° from dorsal reproduces the lean; a station lateral array or a TKS wing at θ 90/270 cannot. The strip shows its light back. No second TKS wing is visible |
+| M9 (verification) | R10 (1078 × 803) and its copy in T15; ×1.6 gamma crop `r10_gamma.png` | Re-measurement of the strip and of the view geometry | Dorsal-array central panel 77 px = 2.95 m (≈26 px/m; `S7_ARRAY` chord); station Ø4.15 zone ≈27.7 px/m; TKS wide-zone disc ≈23 px/m | Dorsal array length/chord 178/77 = 2.31, against the true 2.2–2.4 (6.55 m over a chord of 2.95, or of 2.75 as in M6; the test holds for either). The dorsal axis is therefore not foreshortened, and the line of sight is perpendicular to it within ≈15°. The aft disc's width/height is ≈0.7–0.8, so the view is ≈35–45° off the station axis. In such a view every member along the station's lateral axis projects horizontal.<br>The strip is ≈170 px long and ≈42 px wide, with 6–7 cross bands. It leans ≈20° from the dorsal-array direction and is rooted on the TKS just beyond the wide-zone disc. That gives a length of 6.1–7.6 m (between the 27.7 and 23 px/m scales) and an apparent width of 1.6–1.9 m, which is a lower bound for the chord. A wing ≈25° from dorsal reproduces the lean; a station lateral array or a TKS wing at θ 90/270 cannot. The strip shows its light back. No second TKS wing is visible |
 | M10 (verification) | R19 (colour, KB «Салют»), R15 (black and white, 660 × 439), R20 (poster), R21 (cover painting) | Grid crops `fact_tks.png`, `fact_wide.png`, `kn_grid.png`, `poster_wings.png`, `cover_tks.png` | Wide-zone Ø4.1: R19 ≈172 source px (≈42 px/m); R15 ≈215 px (≈52 px/m) | R19: the white Ø4.1 cylinder lettered «11Ф72» is ≈85–90 px long, i.e. 2.0–2.2 m. R15: the ribbed Ø4.1 cylinder is ≥130 px long, i.e. ≥2.5 m (cut off at the frame edge).<br>The ring zone under the ВА base is ≈0.9–1.2 m long and Ø≈3.8–4.1, with at least 4 blue spheres Ø≈0.5–0.6. The ВА base measures ≈2.7–2.8 (R19).<br>The uncovered tank zone carries a two-part dark grid panel ≈3.2–3.6 × 2.3 m (stowed wing or radiator; R1 draws the same feature as 2.9 m long). R20 roots the wings mid-way along the ФГБ, with 2 × 3 panels each. Perspective error is ±10 % |
 | M11 (verification) | T16: TLE of NORAD 13138, August 1986 | `refs-tools/tpv/tle_hp_ha.py`: semi-major axis from the mean motion (μ = 398 600.4418 km³/s²); hp/ha = a(1 ∓ e) − 6378.135 | — | Mean perigee × apogee in km:<br>• 17 Aug 23:17 UTC (day 229.97): 330.7 × 332.9<br>• 18 Aug 23:35 (230.98): 332.1 × 385.2<br>• 20 Aug 00:02 (232.00): 331.8 × 467.4<br>• 21 Aug 00:44 (233.03): 463.5 × 467.1<br>• 22 Aug 20:37 (234.86): 474.4 × 474.6, then steady at 474 × 475 through at least 1 Sep<br>Burn sequence: apogee, apogee, perigee, trim |
 
@@ -595,3 +595,83 @@ TKS (R) and Progress (P). "Not free" means a copyright image: use it as referenc
 15. ВА side-hatch and window azimuths; whether the НО of Kosmos-1443 carried external antennas beyond the stubs in R1.
 16. Complex length: with this file's stations Kosmos-1443 + Salyut-7 + Soyuz T-9 measures 32.9 m, against T2's "almost 35 m". The gap (≈2 m) would need ≈15.5 m between the station's docking planes instead of D01's 13.40. To be resolved in D01's station frame.
 17. Progress hull: 7.48 (T2, definition unstated, equal to the Soyuz T length with probe) or 7.44 (7.94 − 0.50)? A Progress-specific drawing with the docking plane marked would decide. The modelling impact is 0.04 m.
+
+# Verification log
+
+Independent check by topic `tks-progress-verify`. The claims chosen are the most consequential for modelling and simulation: dimensions, positions, counts, masses and forces, timings and colours. For each one the evidence is independent of the citation the dossier already gave. It is one of three kinds:
+- a different publication (T14–T19, or a re-read of the primary text);
+- the verifier's own measurement (M9–M11);
+- an arithmetic or physics check.
+
+Verdicts:
+- **confirmed**: the claim stands;
+- **corrected**: the claim was changed in place;
+- **disputed**: sources conflict, both values are kept and one is recommended;
+- **unverifiable**: no independent evidence was found.
+
+| # | Claim as found | Independent evidence | Verdict / action |
+|---|---|---|---|
+| 1 | Kosmos-1443 launched 2 Mar 1983 and docked to the FRONT port on 10 Mar 1983 at 09:20 | T14: launch 2 Mar 09:30 UTC; "docks at the forward port of Salyut 7" on 10 Mar at 09:20. T15 gives the same dates | Confirmed |
+| 2 | Kosmos-1443 undocked 14 Aug 1983; ВА landed 23 Aug (T3: 18 Aug); ФГБ deorbited 19 Sep 1983 | T14: undocking 14 Aug 14:04 UTC; ВА separation 23 Aug 11:02 and landing in Kazakhstan the same day; ФГБ deorbit burn 19 Sep 00:23, reentry ≈01:10 | Confirmed. T3's 18 Aug marked wrong |
+| 3 | Kosmos-1686 launched 27 Sep 1985 and docked to the front port on 2 Oct 1985 at 10:16 | T14: launch 08:42 UTC; forward port 2 Oct 10:16 | Confirmed |
+| 4 | Kosmos-1686 reentered with Salyut-7 on 7 Feb 1991 (T3: 11 Feb) | T14: 7 Feb 1991 03:25 UTC after natural decay, with debris in Chile and Argentina. T15: 7 Feb 1991 | Confirmed. T3's 11 Feb marked wrong |
+| 5 | B8 docking periods of Progress 13–24 and Kosmos-1669 (13 rows) | T14 diary entries for every ship | Confirmed (13/13). Kosmos-1669 note **corrected**: the undock/redock test came before the final undocking on 28 Aug 21:50 UTC, not on 28 Aug |
+| 6 | TKS length in orbit 13.2 [B] | T15: 13.3 m (KB «Салют» archive); M1: 13.26; T1: 13.0 | Confirmed; upgraded to [A] 13.2–13.3, build 13.26 |
+| 7 | Launch length 17.51 | T15: 17.51 | Confirmed |
+| 8 | Mass in orbit 17.57 t [B]; launch 21.62 t [B] | T15: the same two figures. Arithmetic: T4's module masses 13 260 + 3800 + 450 = 17 510 kg | Confirmed; upgraded to [A], with the caveat that T2 and T15 may share an archive source |
+| 9 | Pressurised volume 49.88 m³ | T15: 49.88 m³ | Confirmed |
+| 10 | Narrow zone Ø2.9, widened by two conical spacers to Ø4.1 | T15: a Ø2.9 cylindrical compartment with two cone-shaped inserts, 4.1 m at the maximum | Confirmed (diameters). The belt length is disputed, see No. 24 |
+| 11 | 3822 kg N2O4/UDMH in 8 cylindrical external tanks | T15: "3,82 тонны … в восьми цилиндрических баках на наружной стороне" | Confirmed |
+| 12 | 11Д442 main engines, 447 kgf [B] | T17: 4.38 kN (447 kgf) in vacuum; single chamber; 52 kg; envelope Ø0.5 × 0.7 m | Confirmed; upgraded to [A]. Envelope added; exit Ø bounded at ≤0.5 |
+| 13 | RCS 20 × 40 kgf [B] | No independent source (T5 copies T4). T18: the TKS-derived «Заря» has 24 medium + 12 small thrusters + 2 engines | Unverifiable. Flagged as probably incomplete |
+| 14 | Control-post windows at the docking end, no periscope | T15: the crew sat by the docking unit and watched through windows, without periscopes or cameras | Confirmed |
+| 15 | ВА: НО with РСУ and parachutes ending in a solid ТДУ; heat-shield hatch; large side hatch Ø≈0.8 | T15 (all of these, plus a spare top hatch and a life-support add-on compartment on the base); R23 factory photo (side hatch about half a standing man's height) | Confirmed; НО contents and ТДУ upgraded to [A]. Spare top hatch and add-on compartment added (A3, A11 rows 35–36) |
+| 16 | Kosmos-1443 serials ФГБ 16401 + ВА 103/4 [B] | T15: "ФГБ — «изделие 16401», ВА — «изделие 103/4»" | Confirmed; upgraded to [A] |
+| 17 | Kosmos-1443 cargo 2.7 t (T2) or 3600 kg (T3) | T15: 2700 kg, "не считая 3800 кг топлива", possible because the escape system was removed | 2.7 t confirmed [A]; 3600 kept as the T3 alternative |
+| 18 | Kosmos-1686 science payload 1255 kg | T15: 1255 kg | Confirmed; upgraded to [A] |
+| 19 | Kosmos-1686 carried "«Октант» target launchers" and "ejectable corner reflectors" as separate external items | T15: «Октант» = corner-reflector targets to be separated from «74П» on command and tracked by «Пион-К». Савиных: the target launches were forbidden | **Corrected**: one hardware set, never released, so still aboard throughout the docked period (A8, A11 row 32, §0) |
+| 20 | August 1986 reboost to 474 × 492 km (T3) / 495 km (T2) | T16/M11: from 330 × 334 to 474 × 475 km in mean elements. Burns on 18, 19/20, 20/21 and 22 Aug (T3: Aug 19–22). Heights above the ellipsoid add up to ≈13 km at 51.6°, which explains 492/495. T15's "до 450 км" disagrees | Confirmed (T2/T3 consistent). T15's 450 km rejected. Burn profile added (A8) |
+| 21 | Main-engine exhaust aimed toward +x (away from the station) [C weak]/[D] | T15: the 1986 reboost was made with the TKS-M propulsion while docked at the front port. T14: the October 1985 burns were "probably by Cosmos 1686". An exhaust plume aimed at the station would have struck its arrays during these burns | Consistent; still [C weak]/[D] for the exact direction |
+| 22 | TKS wing ≈2.9 × 6.0 m, 6 panels | R20 KB poster: wide wings of 2 × 3 panels rooted mid-way along the ФГБ. M9: R10 wing length 6.1–7.6 m, apparent width 1.6–1.9 m (lower bound for the chord). The span-16 constraint caps the length at ≈6.5 | Confirmed as the recommended value. Alternative ≈2.6 × 6.5 recorded. MHH's long narrow wings rejected (A5) |
+| 23 | Default TKS roll θ0_T = 180 [C weak] | M9: in R10 the dorsal array is at its true aspect ratio, so the station's lateral axis projects horizontal. Neither station laterals nor TKS wings at θ 90/270 can form the near-vertical strip rooted on the TKS. R4 and R8 are artwork or conjecture | **Disputed → recommendation changed** to θ0_T ≈ 90 (or 270) ± 25. 180 kept as the alternative (§0, A9, open question 3). D01's reading of R10 is geometrically excluded |
+| 24 | Wide zone = Ø4.10 belt 0.43 m long + 0.76 m forward cone (A2, from R1) | M10: R19 and R15 show a Ø4.1 cylinder 2.0–2.6 m long at the docking end; R21 paints a long wide cylinder | **Disputed**. R1 values kept for the build (the photos show a ground configuration); both documented (A2 note, open question 1) |
+| 25 | Ø2.81 × 0.86 ВА adapter under the ВА base (A2) | M10: R19, R15 and R20 show the ВА base on a ring of almost full diameter (Ø≈3.8–4.1, ≈0.9–1.2 m) with at least 4 pressurant spheres | **Disputed**; both documented |
+| 26 | ВА base Ø≈2.8 | M10: ВА base ≈2.7–2.8 in R19 at the wide-zone scale | Confirmed |
+| 27 | ФГБ length 7.06 (docking plane → ВА base) | T13: ВА + САС 10.3 m tall at launch; 17.51 − 10.3 = 7.21 | Confirmed within 0.15 m |
+| 28 | Progress length with probe 7.94 [A] | T3 spec table re-read ("Length 7.94 m"); T8 "от штыря … 7,94 м" | Confirmed |
+| 29 | Progress hull 7.48 [B] = Soyuz T 6.98 + 0.50 ПАО stretch; probe −0.55 ± 0.10 (D02) | D02 now gives the probe as −0.50 ± 0.06 [A], so the derived hull is 7.94 − 0.50 = 7.44 ± 0.06. 7.48 equals the Soyuz T length with probe (D02) and T3's Soyuz 19 length. T3 gives no number for the stretch | **Corrected** probe reference (B1, B2, B9). Hull **disputed**: 7.48 kept as the build value, 7.44 derived as the alternative; the stretch is now 0.46–0.50 |
+| 30 | Progress Ø2.2 / 2.72; 7020–7240 kg; ≈2300 kg cargo; 6.6 m³ | T3 spec table re-read; T8 | Confirmed; quoted correctly |
+| 31 | КТДУ-35: 417 + 411 kgf, Isp 282 s, main + backup | T18: КТДУ-35 4 kN, Isp 282 s, two independent units. T3 (Soyuz Ferry): 2 × 400 kg, and the backup could fire only once, at full power | Confirmed [A]. Single-firing backup added ([B] ferry, [D] Progress) |
+| 32 | H2O2 thrusters 14 × 10 + 8 × 1 kgf [A] | T3 Soyuz Ferry text re-read (Feoktistov): 14 × 10 kg + 8 × 1 kg, on a supply separate from the main engine | Confirmed |
+| 33 | Progress: no aft hatch, internal frame, 2 ducted connectors, propellant lines outside the ГО, 2 ИКВ + 2 ion sensors, longer service module | T3 text re-read | Confirmed; quoted correctly (single source, stays [B]) |
+| 34 | Progress flight colours: very dark ЭВТИ, white АО band, tan patch on the ГО, bright docking ring, lattice boom with a white head | P3 re-viewed in this pass. Fig. 2-2 of the same Pillet history shows a Soyuz in the assembly hall wrapped in green ЭВТИ blankets with red markers, so the blanket material is green: consistent with black-green in flight | Confirmed [C] |
+| 35 | Progress X_st stations 13.62 / 15.80 / 17.66 / 19.50 / 20.88 | Arithmetic: 13.40 + 0.22, + 2.40, + 4.26, + 6.10, + 7.48 | Confirmed (20.84 if the hull is 7.44) |
+| 36 | TKS station chain monotonic; on-orbit length 12.5 + 0.76 = 13.26 | Arithmetic over A2 | Confirmed |
+| 37 | Complex length 32.9 m against T2's "almost 35 m" | Arithmetic: 35 m would need ≈15.5 m between the station's docking planes (D01: 13.40) | **Disputed**; handed to D01 (open question 16) |
+| 38 | The flown Kosmos-1443 ВА is the NASM capsule (R12, R13), sold at Sotheby's in 1993 | T15: Sotheby's, December 1993, later shown at NASM in Washington. Commons file descriptions place the photos at NASM | Confirmed |
+| 39 | Unit conversions (447 kgf = 4.38 kN; 40 kgf = 392 N; 417/411 kgf = 4.09/4.03 kN; 10/1 kgf = 98/9.8 N) and "about 20 t" for both TKS | Arithmetic (× 9.807); T14 calls both TKS "20 tonne" spacecraft | Confirmed |
+
+**Data added by verification (not in the original dossier):**
+- the ППП/ПАП docking spacers and the «гибкая штанга» with a base hinge (A2, A7, A11 rows 1–2);
+- the ВА spare top hatch and the life-support add-on compartment (A3, A11 rows 35–36);
+- the «Пион-К» external rotating element (A8);
+- the 11Д442 envelope and low-thrust mode (A1, A6);
+- probable small RCS thrusters, by analogy with «Заря» [D];
+- the August 1986 reboost profile and the October 1985 circularisation at 359 km (A8);
+- the December 1989 TKS-M power failure (A8);
+- the factory/ground finish row (A10);
+- the disputed-zone note in A2;
+- measurements M9–M11;
+- reference images R19–R23;
+- open questions 16–17.
+
+**Not verifiable in this pass:**
+- the Progress serial numbers (T9 only);
+- the TKS azimuth layout from the T10 sections (no second sectioned drawing);
+- the 37° engine cant (T5 only);
+- the Kosmos-1686 ФГБ/ВА serials (T6 only);
+- the Progress «Игла» mast foot position and the other Progress antenna positions (P3 and mock-ups only);
+- the Progress 20 foot-restraint geometry;
+- the TKS RCS layout.
+
+Unreachable during the pass: web.archive.org (so the NK № 236 article «Другой корабль» could not be read), astronautix.com, energia.ru, buran.ru, epizodsspace and khrunichev.ru.
