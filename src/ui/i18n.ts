@@ -1,0 +1,100 @@
+/**
+ * Строки интерфейса на двух языках. Русский — основной; каждая строка обязана существовать в обоих.
+ * Подстановки записываются как {имя}.
+ */
+
+import type { Lang } from '../app/urlState'
+
+const RU = {
+  'app.title': '«Салют-7»',
+  'hud.time': 'Время (UTC)',
+  'hud.altitude': 'Высота',
+  'hud.position': 'Под станцией',
+  'hud.light': 'Освещение',
+  'hud.light.sun': 'Солнце',
+  'hud.light.penumbra': 'полутень',
+  'hud.light.shadow': 'тень Земли',
+  'hud.backend': 'Рендер',
+  'hud.frame': 'Кадр',
+  'hud.exposure': 'Экспозиция',
+  'hud.rate': 'Ускорение времени',
+  'help.title': 'Управление',
+  'help.orbit': 'Левая кнопка мыши — облёт',
+  'help.look': 'Правая кнопка — осмотреться',
+  'help.pan': 'Средняя кнопка или Shift — сдвиг',
+  'help.zoom': 'Колесо — ближе и дальше',
+  'help.fly': 'W A S D R F — полёт, Q E — крен',
+  'help.time': '[ и ] — замедлить и ускорить время, P — пауза',
+  'help.hide': 'H — скрыть интерфейс',
+  'unit.km': 'км',
+  'unit.ms': 'мс',
+  'lat.n': 'с. ш.',
+  'lat.s': 'ю. ш.',
+  'lon.e': 'в. д.',
+  'lon.w': 'з. д.',
+  'error.title': 'Не удалось запустить графику',
+  'error.hint': 'Нужен браузер с поддержкой WebGPU или WebGL2 (Chrome или Edge последних версий).',
+  'loading': 'Загрузка…',
+} as const
+
+export type StringKey = keyof typeof RU
+
+const EN: Record<StringKey, string> = {
+  'app.title': 'Salyut 7',
+  'hud.time': 'Time (UTC)',
+  'hud.altitude': 'Altitude',
+  'hud.position': 'Ground point',
+  'hud.light': 'Lighting',
+  'hud.light.sun': 'sunlight',
+  'hud.light.penumbra': 'penumbra',
+  'hud.light.shadow': 'Earth shadow',
+  'hud.backend': 'Renderer',
+  'hud.frame': 'Frame',
+  'hud.exposure': 'Exposure',
+  'hud.rate': 'Time warp',
+  'help.title': 'Controls',
+  'help.orbit': 'Left mouse button — orbit',
+  'help.look': 'Right button — look around',
+  'help.pan': 'Middle button or Shift — pan',
+  'help.zoom': 'Wheel — closer and farther',
+  'help.fly': 'W A S D R F — fly, Q E — roll',
+  'help.time': '[ and ] — slow down and speed up time, P — pause',
+  'help.hide': 'H — hide interface',
+  'unit.km': 'km',
+  'unit.ms': 'ms',
+  'lat.n': 'N',
+  'lat.s': 'S',
+  'lon.e': 'E',
+  'lon.w': 'W',
+  'error.title': 'Could not start graphics',
+  'error.hint': 'A browser with WebGPU or WebGL2 support is required (recent Chrome or Edge).',
+  'loading': 'Loading…',
+}
+
+const TABLES: Record<Lang, Record<StringKey, string>> = { ru: RU, en: EN }
+
+let current: Lang = 'ru'
+
+export function setLang(lang: Lang): void {
+  current = lang
+}
+
+export function getLang(): Lang {
+  return current
+}
+
+/** Строка на текущем языке с подстановкой значений вместо {имя}. */
+export function t(key: StringKey, vars?: Record<string, string | number>): string {
+  let s: string = TABLES[current][key]
+  if (vars) for (const [name, value] of Object.entries(vars)) s = s.replaceAll(`{${name}}`, String(value))
+  return s
+}
+
+/** Все ключи — для теста на полноту переводов. */
+export function allKeys(): StringKey[] {
+  return Object.keys(RU) as StringKey[]
+}
+
+export function tableFor(lang: Lang): Record<StringKey, string> {
+  return TABLES[lang]
+}

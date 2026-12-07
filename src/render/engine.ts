@@ -1,0 +1,196 @@
+/**
+ * Рендерер и кадр.
+ *
+ * Один рендерер three.js (`WebGPURenderer`) на двух бэкендах: WebGPU и запасной WebGL2. Материалы
+ * и небо написаны на TSL и работают на обоих.
+ *
+ * Сцена строится относительно камеры (плавающее начало координат): камера всегда стоит в нуле,
+ * её поворот — поворот относительно инерциальных осей; все остальные объекты получают положение
+ * «минус положение камеры», вычисленное в двойной точности. Оси сцены совпадают с осями LIF/ECI.
+ */
+
+import {
+  ACESFilmicToneMapping,
+  AmbientLight,
+  DirectionalLight,
+  Group,
+  PCFShadowMap,
+  PerspectiveCamera,
+  Scene,
+  SRGBColorSpace,
+  Vector3,
+  WebGPURenderer,
+} from 'three/webgpu'
+import type { CameraRig } from '../modes/cameraRig'
+import type { World } from '../sim/world'
+import { SkyPlaceholder } from '../space/skyPlaceholder'
+import { SUN_ILLUMINANCE, exposureFromEv100 } from './exposure'
+
+export type BackendKind = 'webgpu' | 'webgl2'
+
+export interface EngineOptions {
+  canvas: HTMLCanvasElement
+  /** Какой бэкенд запросить; `auto` — WebGPU, если доступен, иначе WebGL2. */
+  backend: 'auto' | BackendKind
+  antialias: boolean
+  /** Размер теневой карты Солнца, пикселей. */
+  shadowMapSize: number
+}
+
+export interface FrameStats {
+  triangles: number
+  drawCalls: number
+  /** Время между кадрами, мс (сглаженное). */
+  frameMs: number
+}
+
+const _v = new Vector3()
+
+export class Engine {
+  readonly renderer: WebGPURenderer
+  readonly backend: BackendKind
+  readonly scene = new Scene()
+  readonly camera = new PerspectiveCamera(45, 16 / 9, 0.05, 20000)
+  readonly sky = new SkyPlaceholder()
+
+  /** Корень станции: локальные оси — связанная система SF. */
+  readonly stationRoot = new Group()
+
+  readonly sunLight = new DirectionalLight(0xffffff, 1)
+  /** Временная подсветка от Земли до появления съёмки карты окружения. */
+  readonly earthLight = new DirectionalLight(0x9fc0ff, 0)
+  readonly ambient = new AmbientLight(0x8fb0ff, 0)
+
+  /** Экспозиция кадра, EV100. */
+  ev100 = 14.7
+
+  /** Радиус области вокруг центра станции, накрываемой теневой картой Солнца, м. */
+  shadowRadius = 18
+
+  readonly stats: FrameStats = { triangles: 0, drawCalls: 0, frameMs: 0 }
+
+  private constructor(renderer: WebGPURenderer, backend: BackendKind, options: EngineOptions) {
+    this.renderer = renderer
+    this.backend = backend
+
+    renderer.toneMapping = ACESFilmicToneMapping
+    renderer.toneMappingExposure = 1
+    renderer.outputColorSpace = SRGBColorSpace
+    renderer.shadowMap.enabled = true
+    renderer.shadowMap.type = PCFShadowMap
+
+    this.scene.backgroundNode = this.sky.node
+    this.stationRoot.name = 'station'
+    this.scene.add(this.stationRoot)
+    this.scene.add(this.camera)
+
+    const sun = this.sunLight
+    sun.castShadow = true
+    sun.shadow.mapSize.set(options.shadowMapSize, options.shadowMapSize)
+    sun.shadow.bias = -0.0002
+    sun.shadow.normalBias = 0.01
+    this.scene.add(sun, sun.target)
+    this.scene.add(this.earthLight, this.earthLight.target, this.ambient)
+  }
+
+  static async create(options: EngineOptions): Promise<Engine> {
+    const wantWebGpu = options.backend !== 'webgl2'
+    const renderer = new WebGPURenderer({
+      canvas: options.canvas,
+      antialias: options.antialias,
+      forceWebGL: !wantWebGpu,
+      // Обратная глубина даёт равномерную точность от сантиметров до километров. На WebGL2 она требует
+      // расширения EXT_clip_control; если его нет, three.js сам возвращается к обычной глубине.
+      reversedDepthBuffer: true,
+    })
+    await renderer.init()
+    const isWebGpu = (renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend === true
+    if (options.backend === 'webgpu' && !isWebGpu) {
+      console.warn('WebGPU запрошен, но недоступен: используется WebGL2')
+    }
+    return new Engine(renderer, isWebGpu ? 'webgpu' : 'webgl2', options)
+  }
+
+  setSize(width: number, height: number, pixelRatio: number): void {
+    this.renderer.setPixelRatio(pixelRatio)
+    this.renderer.setSize(width, height, false)
+    this.camera.aspect = width / Math.max(1, height)
+    this.camera.updateProjectionMatrix()
+  }
+
+  /**
+   * Переносит состояние мира в сцену: положения относительно камеры, свет, небо, экспозицию.
+   * Вызывается раз в кадр после шага симуляции и управления.
+   */
+  sync(world: World, rig: CameraRig): void {
+    rig.resolve(world)
+    const exposure = exposureFromEv100(this.ev100)
+
+    const cam = this.camera
+    cam.position.set(0, 0, 0)
+    cam.quaternion.copy(rig.lifOrientation)
+    if (cam.fov !== rig.fov) {
+      cam.fov = rig.fov
+      cam.updateProjectionMatrix()
+    }
+
+    // Станция: начало SF отстоит от центра масс (начала LIF) на −com в осях SF.
+    const root = this.stationRoot
+    root.quaternion.copy(world.stationAttitude)
+    root.position.copy(world.stationCom).negate().applyQuaternion(world.stationAttitude).sub(rig.lifPosition)
+
+    // Центр масс станции относительно камеры: вокруг него строятся свет и тени.
+    const centre = _v.copy(rig.lifPosition).negate()
+
+    const sunE = SUN_ILLUMINANCE * world.sunVisibility
+    const sun = this.sunLight
+    sun.intensity = sunE * exposure
+    sun.visible = sunE > 0
+    sun.target.position.copy(centre)
+    sun.position.copy(centre).addScaledVector(world.sunDirection, this.shadowRadius * 3)
+    const sc = sun.shadow.camera
+    const r = this.shadowRadius
+    if (sc.right !== r) {
+      sc.left = -r
+      sc.right = r
+      sc.top = r
+      sc.bottom = -r
+      sc.near = r
+      sc.far = r * 5
+      sc.updateProjectionMatrix()
+    }
+
+    // Грубая оценка света от Земли: альбедо 0,3, коэффициент видимости диска 0,9,
+    // косинус зенитного угла Солнца в подспутниковой точке.
+    const up = world.lvlh.r
+    const earthE = SUN_ILLUMINANCE * 0.3 * 0.9 * Math.max(0, up.dot(world.sunDirection))
+    this.earthLight.intensity = earthE * exposure
+    this.earthLight.target.position.copy(centre)
+    this.earthLight.position.copy(centre).addScaledVector(up, -50)
+    this.ambient.intensity = earthE * 0.15 * exposure
+
+    // Небо: центр Земли относительно камеры, км.
+    const sky = this.sky
+    sky.earthCenterKm.value.copy(world.station.position).add(rig.lifPosition).multiplyScalar(-1e-3)
+    sky.sunDirection.value.copy(world.sunDirection)
+    sky.sunIlluminance.value = SUN_ILLUMINANCE
+    sky.exposure.value = exposure
+  }
+
+  render(): void {
+    this.renderer.render(this.scene, this.camera)
+    const info = this.renderer.info.render as { triangles?: number; drawCalls?: number; calls?: number }
+    this.stats.triangles = info.triangles ?? 0
+    this.stats.drawCalls = info.drawCalls ?? info.calls ?? 0
+  }
+
+  /** Дожидается, пока видеокарта выполнит всё отправленное (нужно для съёмки кадров). */
+  async finish(): Promise<void> {
+    const backend = this.renderer.backend as {
+      device?: { queue: { onSubmittedWorkDone(): Promise<void> } }
+      gl?: WebGL2RenderingContext
+    }
+    if (backend.device) await backend.device.queue.onSubmittedWorkDone()
+    else if (backend.gl) backend.gl.finish()
+  }
+}

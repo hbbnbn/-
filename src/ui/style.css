@@ -1,0 +1,117 @@
+:root {
+  color-scheme: dark;
+  --hud-bg: rgba(8, 10, 14, 0.55);
+  --hud-line: rgba(255, 255, 255, 0.1);
+  --hud-text: #d8dde6;
+  --hud-dim: #8c95a4;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #000;
+  overflow: hidden;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  color: var(--hud-text);
+}
+
+#view {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  touch-action: none;
+  cursor: grab;
+}
+
+#view:active {
+  cursor: grabbing;
+}
+
+#loading {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  color: var(--hud-dim);
+  pointer-events: none;
+}
+
+.hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  font-size: 12px;
+  line-height: 1.5;
+  transition: opacity 0.2s;
+}
+
+.hud-hidden {
+  opacity: 0;
+}
+
+.hud-panel {
+  position: absolute;
+  padding: 10px 12px;
+  background: var(--hud-bg);
+  border: 1px solid var(--hud-line);
+  border-radius: 6px;
+  backdrop-filter: blur(6px);
+}
+
+.hud-info {
+  left: 12px;
+  bottom: 12px;
+  min-width: 250px;
+}
+
+.hud-help {
+  right: 12px;
+  bottom: 12px;
+  color: var(--hud-dim);
+}
+
+.hud-title {
+  margin-bottom: 4px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--hud-dim);
+}
+
+.hud-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  white-space: nowrap;
+}
+
+.hud-label {
+  color: var(--hud-dim);
+}
+
+.hud-value {
+  font-variant-numeric: tabular-nums;
+}
+
+.fatal {
+  position: fixed;
+  inset: 0;
+  padding: 10vh 10vw;
+  background: #0b0d11;
+  overflow: auto;
+}
+
+.fatal h1 {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.fatal pre {
+  margin-top: 24px;
+  font-size: 12px;
+  color: var(--hud-dim);
+  white-space: pre-wrap;
+}

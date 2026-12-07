@@ -1,0 +1,86 @@
+/**
+ * Сдержанная индикация поверх кадра: время, высота, точка под станцией, освещение, сведения о рендере.
+ * Обычный DOM поверх холста; убирается клавишей H.
+ */
+
+import type { App } from '../app/app'
+import { RAD } from '../core/constants'
+import { isoFromJd } from '../core/time'
+import { eciToEcef, geodeticFromEcef } from '../sim/frames'
+import { t } from './i18n'
+import { Vector3 } from 'three'
+
+const _ecef = new Vector3()
+
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, parent: HTMLElement): HTMLElementTagNameMap[K] {
+  const node = document.createElement(tag)
+  node.className = className
+  parent.appendChild(node)
+  return node
+}
+
+export class Hud {
+  private readonly root: HTMLDivElement
+  private readonly rows = new Map<string, HTMLSpanElement>()
+  private lastUpdate = 0
+
+  constructor(private readonly app: App) {
+    this.root = el('div', 'hud', document.body)
+
+    const info = el('div', 'hud-panel hud-info', this.root)
+    const title = el('div', 'hud-title', info)
+    title.textContent = t('app.title')
+    for (const key of ['time', 'altitude', 'position', 'light', 'exposure', 'rate', 'backend', 'frame'] as const) {
+      const row = el('div', 'hud-row', info)
+      const label = el('span', 'hud-label', row)
+      label.textContent = t(`hud.${key}`)
+      this.rows.set(key, el('span', 'hud-value', row))
+    }
+
+    const help = el('div', 'hud-panel hud-help', this.root)
+    const helpTitle = el('div', 'hud-title', help)
+    helpTitle.textContent = t('help.title')
+    for (const key of ['orbit', 'look', 'pan', 'zoom', 'fly', 'time', 'hide'] as const) {
+      const row = el('div', 'hud-row', help)
+      row.textContent = t(`help.${key}`)
+    }
+  }
+
+  toggle(): void {
+    this.root.classList.toggle('hud-hidden')
+  }
+
+  private set(key: string, value: string): void {
+    const node = this.rows.get(key)
+    if (node && node.textContent !== value) node.textContent = value
+  }
+
+  update(): void {
+    const now = performance.now()
+    if (now - this.lastUpdate < 200) return
+    this.lastUpdate = now
+
+    const { world, engine } = this.app
+    const jd = world.clock.jd
+    this.set('time', isoFromJd(jd).replace('T', ' ').replace(/\.\d+Z$/, '').replace('Z', ''))
+    this.set('altitude', `${(world.altitude / 1000).toFixed(1)} ${t('unit.km')}`)
+
+    const geo = geodeticFromEcef(eciToEcef(world.station.position, jd, _ecef))
+    const lat = geo.latitude * RAD
+    const lon = geo.longitude * RAD
+    this.set(
+      'position',
+      `${Math.abs(lat).toFixed(1)}° ${t(lat >= 0 ? 'lat.n' : 'lat.s')}, ${Math.abs(lon).toFixed(1)}° ${t(lon >= 0 ? 'lon.e' : 'lon.w')}`,
+    )
+
+    const lit = world.sunVisibility
+    this.set('light', t(lit >= 0.999 ? 'hud.light.sun' : lit <= 0.001 ? 'hud.light.shadow' : 'hud.light.penumbra'))
+    this.set('exposure', `EV ${engine.ev100.toFixed(1)}`)
+    this.set('rate', `×${world.clock.rate}`)
+    this.set('backend', engine.backend === 'webgpu' ? 'WebGPU' : 'WebGL2')
+    this.set(
+      'frame',
+      `${engine.stats.frameMs.toFixed(1)} ${t('unit.ms')} · ${(engine.stats.triangles / 1000).toFixed(0)}k △ · ${engine.stats.drawCalls}`,
+    )
+  }
+}
