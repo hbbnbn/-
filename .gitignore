@@ -1,0 +1,43 @@
+# dependencies and build output
+node_modules/
+dist/
+build/
+.vite/
+coverage/
+*.tsbuildinfo
+
+# Android / Gradle
+.gradle/
+local.properties
+*.apk
+*.aab
+captures/
+.cxx/
+
+# secrets: never commit (public repository)
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+keystore.properties
+google-services.json
+*service-account*.json
+
+# runtime data
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+data/
+backups/
+
+# test artefacts
+test-results/
+playwright-report/
+e2e/screenshots/
+
+# editors / OS
+.DS_Store
+.idea/
+.vscode/
+*.log
