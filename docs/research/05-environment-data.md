@@ -8,38 +8,41 @@ Tags: **[M]** measured or run here; **[V]** image looked at here; **[S]** read h
 1. Every Earth, Moon and star asset the project needs exists as NASA-hosted data that downloads from here. `eoimages.gsfc.nasa.gov` is blocked, but the same Earth Observatory files are served at `assets.science.nasa.gov` (HTTP 200). GIBS (`gibs.earthdata.nasa.gov`) WMTS/WMS and SVS (`svs.gsfc.nasa.gov`) both work [M].
 2. Earth colour: use the BMNG "base" monthly mosaics (2004-01…12; 21600×10800 JPEG, 21–24 MB per month; 500 m tiles 8 × 20–77 MB). Do not use the "topo" and "topo.bathy" variants: they have relief shading baked in, and the bathy one shows the sea floor [M][V].
 3. Resolution: from 340 km one 1440p pixel covers 273 m at nadir with a 60° FOV and 127 m with 30°. The best global map (1.86 km per texel) is therefore magnified 7–15× under the station. Fix: 500 m BMNG land tiles within 650–1000 km of nadir (32–106 tiles of 2.25°), plus synthesized detail. Toward the horizon pixels cover 1–30 km, so 4.9 km texels (8192 wide) are enough there [C].
-4. Night lights: Black Marble 2016 grey is lights only (96% zeros, cores clipped at 255), but its epoch is 2016, not 1982–86. No reachable NASA source has a clean high-resolution cloud alpha (the 8192 map returns 404). Derive alpha from the VIIRS Blue Marble 2015 mosaic (10800×5400): this works except over ice and sun glint. GEBCO_08 8-bit relief and bathymetry give normals and a water mask (bath<255 → 69.6% water) [M][V].
+4. Night lights: Black Marble 2016 grey is lights only (96% zeros, cores clipped at 255), but its epoch is 2016, not 1982–86. No reachable NASA source has a clean high-resolution cloud alpha (the 8192 map returns 404). Derive alpha from the VIIRS Blue Marble 2015 mosaic (10800×5400): this works except over ice and sun glint. GEBCO_08 8-bit relief and bathymetry, hosted by NASA, give normals and a water mask (bath<255 → 69.6% water). GEBCO is not NASA-made, so PROMPT rule 2 needs an owner decision; the NASA fallback for the mask is the MODIS land-water mask [M][V][S].
 5. Stars: draw point stars from BSC5 (HEASARC, NASA; 9,096 stars with V). Take only the diffuse Milky Way from SVS Deep Star Maps: bright stars in the SVS maps are clipped (Sirius ≈ Vega). Moon: SVS CGI Moon Kit (December 2025 colour map plus LOLA DEM); 2k colour is enough at FOV ≥ 10° [M][C].
 6. Atmosphere: @takram/three-atmosphere 0.19.1 (MIT) implements Bruneton's 4D LUT plus Hillaire's multiple-scattering LUT, with optional per-pixel raymarch. Its WebGPU entry works on r187 only with three changes: a 7-line struct patch; a local-asset patch, because by default it downloads `stars.bin` and `stbn.bin` from media.githubusercontent.com at runtime; and a 1-line patch that turns `luminanceScale` into a uniform for runtime exposure. With those, the WebGPU and WebGL2 backends render the same image (mean difference 2/255, which is STBN grain) [M][V].
 7. Sun at 1 AU: 132,604 lx (128,281 lx in July to 137,149 lx in January; the app uses 128,000). Disc 0.5329° (31.45′–32.52′), mean disc luminance 1.95e9 cd/m². Full Moon above the atmosphere: 0.327 lx. All catalogue stars together: 4.1e-4 lx [C].
-8. Earthshine at 340 km, Sun overhead: a nadir-facing plate receives 0.90·ρ·E_sun, which is 7.2 klx over ocean, 36 klx at global mean albedo and 96 klx over bright cloud. This falls to 0.45× at 60° solar zenith and about 2% at 90°. A side-facing surface gets 34% of the nadir value; a zenith-facing one gets 0, not the app's 15% ambient [C].
-9. Exposure: EV100 is 15.9 for an 18% grey card in full sun. Median EV100 of ISS crew photos: day Earth 14.7, Sahara 15.0, city lights 0.2, aurora −3.1, airglow −5.7, Milky Way −5.5. Adaptation therefore spans about 25 stops. The pre-exposed Sun disc exceeds the half-float maximum below EV100 ≈ 14.6 [M][C].
-10. Orbit at 340 km, 51.6°: 91.33 min period, 7.703 km/s, 15.77 revolutions per day, ground speed 7.31 km/s. The horizon is 2,037 km away (dip 18.3°). Eclipse lasts 36.4 min at β=0 and does not happen above β=71.7°. At orbital sunset the disc sets in 8–27 s and reddening lasts 21–69 s [C].
+8. Earthshine at 340 km, Sun overhead: a nadir-facing plate receives 0.90·ρ·E_sun, which is 7.2 klx over ocean, 36 klx at global mean albedo and 96 klx over bright cloud. The coefficient falls to 0.45 at 60° solar zenith and 0.018 at 90°. A side-facing surface gets 34% of the nadir value; a zenith-facing one gets 0, not the app's 15% ambient [C].
+9. Exposure: EV100 is 15.9 for an 18% grey card in full sun. Median EV100 of ISS crew photos: day Earth 14.7, Sahara 15.0, city lights 0.2, aurora −3.1, airglow −5.7, Milky Way −5.5. Adaptation therefore spans about 25 stops. Pre-exposed, the Sun disc centre exceeds the half-float maximum (65,504) below EV100 14.92 and the disc mean below 14.60, so the app's day exposure of 14.7 already overflows the centre [M][C].
+10. Orbit at 340 km, 51.6°: 91.33 min period, 7.703 km/s, 15.77 revolutions per day, ground speed 7.31 km/s. The horizon is 2,037 km away along the ground (slant range 2,109 km, dip 18.3°). Eclipse lasts 36.4 min at β=0 and does not happen above β=71.7°. At orbital sunset the disc sets in 8–27 s and reddening lasts 21–69 s [C].
 
 ## Recommendation
 
 - **Sky and atmosphere.** Vendor the patched takram WebGPU builds (§4.3; the only runtime import is `three`). Replace `src/space/skyPlaceholder.ts` with a far-pass module:
   - Content: an Earth ellipsoid mesh, a cloud shell, stars and the Moon.
   - Sky: `scene.backgroundNode = skyBackground()`, plus `aerialPerspective(pass.output, pass.depth)` on the far pass only; the station is above the atmosphere.
-  - Per frame, set `matrixWorldToECEF = R_eci→ecef(jd)·T(station ECI, m)`, `sunDirectionECEF` and `matrixECIToECEF`.
+  - Per frame, set `matrixWorldToECEF = R_eci→ecef(jd)·T(world.station.position + rig.lifPosition)` (metres; the app renders camera-relative, §4.5), plus `sunDirectionECEF`, `moonDirectionECEF` and `matrixECIToECEF`.
   - Per frame, set `atmosphereContext.luminanceScaleUniform.value = exposureFromEv100(ev100)` and keep `toneMappingExposure = 1`.
   - Set `raymarchScattering = true` only where TRAA runs; elsewhere use `false`, which has no STBN grain and fetches no STBN file [M].
-  - Self-host `stbn.bin` and a BSC5-derived `stars.bin`; draw stars with `intensity = 1`, not the default 1000; set `showMoon = false` until MoonNode has been tested.
+  - Self-host `stbn.bin` and a BSC5-derived `stars.bin`; draw stars with `intensity = 1`, not the default 1000, and `pointSize` 1–2 (flux is conserved either way); set `showMoon = false` until MoonNode has been tested.
 - **Earth surface.**
-  - Twelve monthly BMNG base maps at 8192×4096 (KTX2), with the GEBCO water mask.
+  - Twelve monthly BMNG base maps at 8192×4096 (KTX2), with a water mask in alpha.
   - One month of 500 m land tiles (|lat|<60°: 3,475 tiles of 512²), used as high-frequency detail over the seasonal colour.
-  - Normals from GEBCO_08.
+  - Relief normals and the water mask from GEBCO_08 (NASA-hosted, GEBCO-made). PROMPT rule 2 allows NASA data only, so the owner must accept GEBCO. Otherwise take the mask from GIBS `MODIS_Terra_L3_Land_Water_Mask` (NASA) and ship no height map.
   - Ocean glint: Cox–Munk (σ² = 0.003 + 0.00512·U; U = 5–7 m/s).
   - Night: Black Marble 2016 grey as emission (full value ≈ 1.4–2 cd/m², to be tuned).
   - Clouds: a separate shell at altitude with parallax and ground shadows; alpha from VIIRS 2015 with ice and glint masked; procedural sub-km detail.
-- **Stars and Moon.** BSC5 point stars at true flux, precessed from J2000 to the model date (13′ in 1984). Milky Way: SVS `milkyway_2020_4k` as an 8-bit texture with a scale factor. Moon: `lroc_color_2k.jpg` plus normals from `ldem_4.tif`, scaled so the full Moon gives 0.327 lx.
-- **`src/render/exposure.ts`.** `SUN_ILLUMINANCE = 128000` → `132600`. Add `sunIlluminance(au) = 132600 / au²`.
-- **`src/render/engine.ts`.**
-  - Line 248: replace `0.3*0.9*max(0,cos z)` with ρ(under station)·E_sun·g(z), using the g(z) table in §6.4; it has a tail to z ≈ 100°.
-  - Lines 77–78 and 254: replace the 0.15 ambient with a ground-only hemisphere term, b = 0.59·E_nadir, plus a nadir directional light, a = 0.39·E_nadir, or adopt dossier 07's Earth-cap environment.
-  - Line 81: keep `ev100 = 14.7` for day. Night targets: 0 (cities), −3 (aurora), −5.5 (stars and airglow).
-- **`src/render/post.ts`.** Keep `LUMINANCE_LIMIT = 1e4`, and also apply the clamp after `aerialPerspective`. Draw Sun glare as a separate camera-model term driven by the true 132,600 lx·exposure, not by bloom of the clamped disc.
-- **Build-time only.** Fetch every asset with build scripts and ship it from the site; rule 8 forbids runtime fetches. Credit lines are in §1.10.
+- **Stars and Moon.**
+  - BSC5 point stars at true flux, precessed from J2000 to the model date (13′ in 1984).
+  - Milky Way: SVS `milkyway_2020_4k` as an 8-bit texture with a scale factor. Its credit includes "Gaia DR2: ESA/Gaia/DPAC", so it also needs the owner's rule-2 decision; without it, ship no diffuse Milky Way.
+  - Moon: `lroc_color_2k.jpg` plus normals from `ldem_4.tif`, scaled so the full Moon gives 0.327 lx.
+- **`src/render/exposure.ts`.** `SUN_ILLUMINANCE = 128000` (line 30) → `132600`. Add `sunIlluminance(au) = 132600 / au²`.
+- **`src/render/engine.ts`** (line numbers as of 2026-12-07; other agents are editing this file).
+  - Earthshine: adopt dossier 07's analytic Earth-cap `environmentNode`, which matches PMREM; dossier 07 measured a plain `HemisphereLight` as inaccurate. Set its uniform cap radiance to L = ρ(under station)·E_sun·(g(z)/F)/π, with F = (R/(R+h))² (0.9012 at 340 km) and g(z) from the §6.4 table, which has a tail to z ≈ 105°. This replaces `0.3*0.9*max(0, cos z)` in the `earthE` assignment (line 252).
+  - Remove `earthLight` and `ambient` (fields at lines 83–84, intensities at lines 253 and 258) once the cap environment is in. If no environment is possible on a tier, use this fallback (fit error up to 0.042 of the nadir value; too bright on surfaces facing away from the Earth): a `HemisphereLight` (sky black, ground = earthshine colour) of b·E_nadir, plus a DirectionalLight from nadir of a·E_nadir, with a = 0.39 and b = 0.59.
+  - `ev100 = 14.7` (line 87): keep for day. Night targets: 0 (cities), −3 (aurora), −5.5 (stars and airglow).
+- **`src/render/post.ts`.** Keep `LUMINANCE_LIMIT = 1e4` (line 33), and also apply the clamp after `aerialPerspective`. The Sun disc must be clamped in its own shader before it is written to a half-float target. Draw Sun glare as a separate camera-model term driven by the true 132,600 lx·exposure, not by bloom of the clamped disc.
+- **Build-time only.** Fetch every asset with build scripts and ship it from the site; PROMPT rule 8 forbids runtime fetches. Credit lines are in §1.10.
 
 ---
 
@@ -92,7 +95,7 @@ The GIBS tile pyramid in EPSG:4326 [M]: tile 512², level L spans 288/2^L degree
 | `.../144898/BlackMarble_2016_01deg.jpg`, `.../144898/BlackMarble_2016_A1.jpg` | 200 [M] | 779,638; 30,825,698 | (A1: 500 m tile) | |
 | `.../144000/144875/BlackMarble_2012_3km.jpg` | 200 [M] | 8,044,288 | | 2012 epoch |
 | `.../79000/79765/dnb_land_ocean_ice.2012.13500x6750.jpg` | 200 [M] | 7,813,537 | | 2012 composite with surface |
-| `.../55000/55167/earth_lights_lrg.jpg` | 200 [M] | 547,269 | not downloaded | older DMSP-era "Earth's City Lights" (epoch about the 1990s [L]) |
+| `.../55000/55167/earth_lights_lrg.jpg` | HEAD 200 [M] | 547,269 | not downloaded | older DMSP-era "Earth's City Lights" (epoch about the 1990s [L]) |
 | GIBS `VIIRS_Black_Marble` (2012, 2016; PNG RGB), `VIIRS_Night_Lights` (2012, 2016; PNG RGBA), `VIIRS_CityLights_2012` (JPEG); 500m set | 200 [M] | L7 tiles 13.8–336 KB | 512² | WMS `VIIRS_Night_Lights` 4096×2048: 651,287 B [M][V] |
 | NOAA DMSP 1992 (`F101992.v4.tar`) | 404 at ngdc; login at eogdata [M] | | | closest epoch to 1982–86 but unavailable here |
 
@@ -100,7 +103,7 @@ The GIBS tile pyramid in EPSG:4326 [M]: tile 512², level L spans 288/2^L degree
 
 | Source | HTTP | Size B | Pixels | Verdict |
 |---|---|---|---|---|
-| `https://assets.science.nasa.gov/content/dam/science/esd/eo/content-feature/bluemarble/images/cloud_combined_2048.jpg` | 200, downloaded [M][V] | 829,367 | 2048×1024 | clean cloud-only map (2001). Too coarse except for the Low tier |
+| `https://assets.science.nasa.gov/content/dam/science/esd/eo/content-feature/bluemarble/images/cloud_combined_2048.jpg` | 200, downloaded [M][V] | 829,367 | 2048×1024 | clean cloud-only map (2001 MODIS data [L]). Too coarse except for the Low tier |
 | `.../bluemarble/images/cloud_combined_8192.{tif,jpg}`, `.../imagerecords/57000/57747/cloud_combined_8192.tif`, `cloud.{E,W}.2001210.21600x21600.png` | 404 [M] | | | the clean high-resolution cloud map is not available here |
 | SVS 30763 "Blue Marble 2015" (VIIRS, 14 October 2015): `https://svs.gsfc.nasa.gov/vis/a030000/a030700/a030763/global_vir_2015287_mosaic_sm.tif` | 200, downloaded [M][V] | 93,668,452 | 10800×5400 RGB | clouds over the surface; alpha must be derived (§5, cloud row). `_750m.png` is 1,525,932,772 B and `_750m_scale.75.tif` is 1,056,255,736 B (HEAD only) [M] |
 | SVS 3723 GEOS-5 5-km model clouds, `.../a003723/frames/8192x4096_2x1_30p/geos5_snow_storm2010.0400.tif` | 200, downloaded [M][V] | 42,300,693 | 8192×4096 RGB | realistic simulated clouds composited over a BMNG-like, art-directed globe; 30-min steps, 2–22 Feb 2010 [S]. Needs alpha extraction; usable for animated clouds |
@@ -119,7 +122,9 @@ The GIBS tile pyramid in EPSG:4326 [M]: tile 512², level L spans 288/2^L degree
 | GIBS `MODIS_Terra_L3_Land_Water_Mask` (250 m, annual 2000–2015, paletted PNG) | 200 [M] | L8 tiles 2–4 KB | alternative mask (NASA) |
 | GIBS `OSM_Land_Water_Map` | 200 [M] | | OpenStreetMap (ODbL): not NASA, excluded by rule 2 |
 | GIBS `ASTER_GDEM_*`, `SRTM_Color_Index` (31.25 m) | capabilities [S] | | shaded or colour-coded, not raw heights |
-| `s3.amazonaws.com/elevation-tiles-prod/terrarium/0/0/0.png` | 200 [M] | 106,274 | not NASA: excluded |
+| `s3.amazonaws.com/elevation-tiles-prod/terrarium/0/0/0.png` | HEAD 200 [M] | 106,274 | not NASA: excluded by rule 2 |
+
+Rule 2 (PROMPT §3) allows only "данные NASA о Земле, Луне и звёздах" [S]. GEBCO_08 is served by NASA Earth Observatory inside the BMNG collection, but it was produced by GEBCO, and GEBCO's own terms were not read here. Using it is therefore an owner decision. The NASA-made alternative for the mask is the MODIS land-water mask: its GIBS tiles were tested, but a WMS GetMap for that layer was not. No NASA raw-height map was found that downloads here; GIBS ASTER and SRTM layers are shaded or colour-coded.
 
 ### 1.6 High-resolution regional imagery (GIBS)
 
@@ -138,7 +143,7 @@ Verdict: WELD 1985 is historically right but too patchy to be a global layer. At
 | `https://heasarc.gsfc.nasa.gov/FTP/heasarc/dbase/tdat_files/heasarc_bsc5p.tdat.gz` | 200, parsed [M] | 913,895 | Yale BSC5, 9,110 rows, 9,096 with V (−1.46…7.96), 8,404 with V ≤ 6.5. Fields include ra/dec (J2000), ra_1950/dec_1950, vmag, bv_color, spect_type, pmra/pmdec, parallax, name. `table_security = public` [M][S] |
 | `https://raw.githubusercontent.com/astronexus/HYG-Database/main/hyg/CURRENT/hygdata_v40.csv.gz` | 200, parsed [M] | 13,636,420 | 119,626 rows including the Sun; licence CC BY-SA 4.0 [S], so not NASA. Used here only for the physics check (§6.3). v41 and v42 paths 404 [M] |
 | CDS `cdsarc.cds.unistra.fr/ftp/V/50/catalog.gz`, `/I/239/hip_main.dat` | 404 [M] | | |
-| SVS 4851 "Deep Star Maps 2020" (`https://svs.gsfc.nasa.gov/vis/a000000/a004800/a004851/`) | 200 [M] | `milkyway_2020_4k.exr` 36,436,668 and `hiptyc_2020_4k.exr` 21,251,204 downloaded [M]. Page sizes [S]: milkyway 4k/8k/16k/32k/64k = 34.7 MB / 130.9 MB / 413.9 MB / 1.4 GB / 3.7 GB; hiptyc 20.3 / 48.2 / 68.0 / 132.1 / 236.5 MB; starmap (both combined) 34.3 / 124.5 / 422.9 MB / 1.4 / 3.8 GB | ICRF/J2000 plate carrée, centred on 0h, RA increasing to the left; half-float linear EXR [S]. "milkyway" = map without Hipparcos/Tycho stars; "hiptyc" = bright-star foreground [S]. Maps are clipped at 1.0: Sirius sums to 4.70e-5 units·sr, Vega to 4.42e-5 [M], so bright stars are not photometric. Near the poles stars are smeared ovals [S][V] |
+| SVS 4851 "Deep Star Maps 2020" (`https://svs.gsfc.nasa.gov/vis/a000000/a004800/a004851/`) | 200 [M] | `milkyway_2020_4k.exr` 36,436,668 and `hiptyc_2020_4k.exr` 21,251,204 downloaded [M]. Page sizes [S]: milkyway 4k/8k/16k/32k/64k = 34.7 MB / 130.9 MB / 413.9 MB / 1.4 GB / 3.7 GB; hiptyc 20.3 / 48.2 / 68.0 / 132.1 / 236.5 MB; starmap (both combined) 34.3 / 124.5 / 422.9 MB / 1.4 / 3.8 GB | ICRF/J2000 plate carrée, centred on 0h, RA increasing to the left; half-float linear EXR [S]. "milkyway" = map without Hipparcos/Tycho stars; "hiptyc" = bright-star foreground [S]. Maps are clipped at 1.0: Sirius sums to 4.70e-5 units·sr and Vega to 4.42e-5, and every star down to Altair peaks at 1.0 [M], so bright stars are not photometric |
 | takram `three-atmosphere/assets/stars.bin` (npm) | in package [M] | 90,960 | 9,096 stars × 10 B: int16×3 direction, uint8 magnitude over [−2, 8], uint8 RGB [S]. The count equals the BSC5 count |
 
 ### 1.8 Moon: SVS 4720 "CGI Moon Kit"
@@ -172,11 +177,11 @@ takram's `MoonNode` expects exactly this uint16 DEM convention (`displacementSca
 | BMNG | "Anyone using or republishing Blue Marble: Next Generation please credit 'NASA Earth Observatory'". Produced by Reto Stöckli, NASA Earth Observatory (NASA GSFC) | [S] science.nasa.gov BMNG page |
 | GIBS imagery (if used at build time) | "We acknowledge the use of imagery provided by services from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS)." | [S] nasa-gibs.github.io/gibs-api-docs |
 | Black Marble 2016 | SVS 30876 credits: Miguel Román (NASA GSFC, scientist), Joshua Stevens (SSAI, image processing); NASA Earth Observatory. Exact EO credit sentence not verified | [S] |
-| VIIRS Blue Marble 2015 | SVS 30763: Amy Moran (GST), Jesse Allen (SSAI); Suomi NPP VIIRS | [S] |
-| GEBCO_08 (served in the NASA BMNG collection) | GEBCO's own terms not read | [S] / unverified |
+| VIIRS Blue Marble 2015 | SVS 30763: "Please give credit for this item to: NASA's Goddard Space Flight Center"; animator Amy Moran (Global Science and Technology, Inc.), visualizer Jesse Allen (SSAI); mission Suomi NPP | [S] |
+| GEBCO_08 (served in the NASA BMNG collection) | GEBCO's own terms not read; not NASA-made (rule 2 decision) | [S] / unverified |
 | SVS Deep Star Maps 2020 | "Please give credit for this item to: NASA/Goddard Space Flight Center Scientific Visualization Studio. Gaia DR2: ESA/Gaia/DPAC. Constellation figures based on those developed for the IAU by Alan MacRobert of Sky and Telescope magazine (Roger Sinnott and Rick Fienberg)." | [S] |
-| SVS CGI Moon Kit | "Please give credit for this item to: NASA's Scientific Visualization Studio" (Ernie Wright; scientist Noah Petro; LRO LROC WAC Hapke-normalized mosaic by ASU; LOLA DEM) | [S] |
-| BSC5 (HEASARC) | NASA HEASARC table `heasarc_bsc5p`, public | [S] |
+| SVS CGI Moon Kit | "Please give credit for this item to: NASA's Scientific Visualization Studio" (visualizer Ernie Wright; scientist Noah Petro; colour from the LRO LROC WAC Hapke-normalized mosaic; heights from LRO LOLA) | [S] |
+| BSC5 (HEASARC) | NASA HEASARC table `heasarc_bsc5p`, `table_security = public`. The catalogue itself was compiled at Yale University Observatory (Hoffleit and Warren) [L] | [S] |
 | HYG | CC BY-SA 4.0 (v3: CC BY-SA 2.5): not NASA, do not ship | [S] |
 | @takram/three-atmosphere, three-geospatial | MIT [M] (package.json) | |
 | Basis Universal transcoder (three/examples/jsm/libs/basis, 57,529 B js + 527,333 B wasm) | Apache-2.0 [S] README | |
@@ -229,7 +234,7 @@ At nadir, 300 km gives 241 m / 112 m and 350 km gives 281 m / 130 m. The horizon
 | 60° off-nadir, 60° FOV (across / along) | 8.2× / 3.4× | 3.1× / 1.3× | 0.8× / 0.3× |
 | 70° off-nadir, 60° FOV | 4.4× / 0.6× | 1.7× / 0.24× | minified |
 
-Anything above about 2× reads as blur. Conclusion: no single global texture can be sharp under the station, while 500 m data is sharp beyond about 45° off-nadir and only mildly soft at nadir.
+Anything above about 2× reads as blur (rule of thumb [L]). Conclusion: no single global texture can be sharp under the station, while 500 m data is sharp beyond about 45° off-nadir and only mildly soft at nadir.
 
 ### 2.4 Streaming numbers [C] `tools/tiles_glint.py` → `out/tiles_glint.txt`
 
@@ -243,7 +248,7 @@ Tiles are counted as containing land if any GEBCO-5400 land pixel falls inside.
 | L8 (1.125°, 245 m/px) | 12,109 | 15,159 | 21,745 | — | — |
 
 - **Why 650 km.** Ground radius 650 km ≈ 60° off-nadir, where 500 m texels stop being minified (§2.3).
-- **Motion.** The nadir point moves 7.31 km/s, so a new L7 row (250 km) is needed every 34 s, or a new column every 21 s at 51.6°. That is about 0.4 tiles/s, roughly 12 KB/s of JPEG [C].
+- **Motion.** The nadir point moves 7.31 km/s, so a new L7 row (250 km) is needed every 34 s. Near the 51.6° turning latitude the track runs east at about 7.0 km/s over 156 km wide columns: a new column every 22 s. Rough load: about 0.2–0.4 tiles/s, roughly 12 KB/s of JPEG [C].
 - **Time warp.** At ×1000 (`MAX_RATE` in `src/sim/world.ts:25`) the nadir point moves 7,300 km/s. Drop near-field tiles above about ×10 [C].
 - **On-screen motion.** The nadir ground moves 1.185°/s on screen, which is 25.8 px/s (0.43 px per frame at 60 fps) with a 60° FOV and 55.6 px/s with 30° [C]. The 393 km footprint of a 60° FOV is crossed in 56 s [C].
 
@@ -276,7 +281,7 @@ Encoder: npm `ktx2-encoder` 0.6.0. Inputs:
 - **Files.** KTX2 vkFormat 0, 12–13 mip levels; supercompression 1 (BasisLZ) for ETC1S and 2 (zstd) for UASTC [M].
 - **Transcode targets here** (SwiftShader, WebGPURenderer on the WebGL2 backend): ETC1S → `RGB_ETC2` (37492), UASTC → `RGBA_ASTC_4x4` (37808) [M]. Desktop BC7 targets were not observed.
 - **Orientation.** KTX2 textures are not flipped: row 0 is at v = 0. TextureLoader images are flipped [M].
-- **Encode time.** About 27 s per 8 MP image on this 4-core VM, so a full 21600×10800 UASTC encode is roughly 12–14 min [C extrapolation].
+- **Encode time.** UASTC+zstd took 26.5 s for 2048² (4.2 MP) and 29 s for 4096×2048 (8.4 MP) on this 4-core VM [M]. Time grew much less than the pixel count, so a fixed overhead dominates and the cost of a 21600×10800 encode cannot be extrapolated from these two points; it was not measured.
 
 ### 3.2 Size estimates from the measured bits per texel [C]
 
@@ -307,7 +312,7 @@ PROMPT §14 budgets: Ultra 3 GB, High 1.5 GB, Medium 700 MB, Low 300 MB, VR 1 GB
 | Medium / VR | 8192 ETC1S without alpha, 2 × 22.4 MB | 4096 R8 11.2 | 4096 R8 11.2 | 4096 R8 11.2 | L6: 18–36 × 1.40 MB = 25–50 MB | 105–130 MB |
 | Low | 4096 ETC1S, 2 × 5.6 MB | 4096 ETC1S 5.6 | 2048 R8 2.8 | none | none | about 20 MB |
 
-Download for the full set is roughly 27–53 MB (12 months ETC1S) + about 100 MB (one month of L7 JPEG land tiles) + a few MB each for night, clouds and height. That is about 140–180 MB, inside the 1 GB site and 100 MB per-file limits of PROMPT line 495 if the near field stays as tiles [C].
+Download for the full set is roughly 27–53 MB (12 months ETC1S) + about 100 MB (one month of L7 JPEG land tiles) + a few MB each for night, clouds and height. That is about 140–180 MB, inside the 1 GB site and 100 MB per-file limits of PROMPT §18 (line 495 on 2026-12-07) if the near field stays as tiles [C].
 
 ### 3.4 Build pipeline (no runtime fetches, rule 8)
 
@@ -326,9 +331,9 @@ Download for the full set is roughly 27–53 MB (12 months ETC1S) + about 100 MB
 | Option | State | Verdict |
 |---|---|---|
 | three r187 built-ins | `examples/jsm/objects/Sky.js` / SkyMesh = Preetham analytic skydome [S] | ground-only model; unusable from orbit |
-| Bruneton 2017 (precomputed 4D scattering) | works from any altitude including space [L]; LUT precompute cost at start | core of takram |
+| Bruneton "Precomputed Atmospheric Scattering" (Bruneton and Neyret 2008; Bruneton's 2017 reimplementation) [L] | 4D scattering LUT; works from any altitude including space [L]; LUT precompute cost at start | core of takram |
 | Hillaire 2020 (EGSR) | small per-frame LUTs (transmittance, multiple scattering, sky-view, aerial-perspective froxels) built for ground and flight views; space views need per-pixel raymarching [L] | its multiple-scattering LUT is inside takram; an own implementation was not prototyped |
-| @takram/three-atmosphere `/webgpu` 0.19.1 | "Bruneton's Precomputed Atmospheric Scattering … uses the 4D scattering LUT … higher-order scattering is computed using the multiple scattering LUT proposed in Sébastien Hillaire's … It also performs raymarching of scattered light between the camera and scene objects by default" [S] takram WEBGPU.md | **use, with patches** |
+| @takram/three-atmosphere `/webgpu` 0.19.1 | "Bruneton's Precomputed Atmospheric Scattering … uses the 4D scattering LUT … higher-order scattering is computed using the multiple scattering LUT proposed in Sébastien Hillaire's … It also performs raymarching of scattered light between the camera and scene objects by default, which completely eliminates artifacts due to floating-point precision" [S] takram WEBGPU.md | **use, with patches** |
 
 ### 4.2 takram package state [M][S]
 
@@ -336,7 +341,7 @@ Download for the full set is roughly 27–53 MB (12 months ETC1S) + about 100 MB
 |---|---|
 | Versions (npm `latest`, 2026-12-07) | three-atmosphere 0.19.1 (published 2026-05-06), three-geospatial 0.9.1, three-clouds 0.7.6 [M] |
 | Licence | MIT, all three [M] |
-| Declared peer dependencies | three ≥0.170, react ≥19, @react-three/fiber, @react-three/drei, @react-three/postprocessing, postprocessing [M]. Docs say the `/webgpu` entry needs `three ≥0.182.0` [S]. `npm i` needed `--legacy-peer-deps` [M] |
+| Declared peer dependencies | three-atmosphere: `three >=0.170.0`, `react >=19.0`, `@react-three/fiber >=9.0.4`, `@react-three/drei >=10.0.2`, `@react-three/postprocessing >=3.0.4`, `postprocessing >=6.36.7`. three-geospatial: `three >=0.170.0`, `react >=19.0`, `@react-three/fiber >=9.0.4` [M] (package.json). CHANGELOG 0.18.0 and the WebGPU docs say the `/webgpu` entry needs `three >= 0.182.0` [S]. Installed here with `npm install --legacy-peer-deps` [M] |
 | Real imports of the WebGPU entry | `three`, `three/webgpu`, `three/tsl`, `three/src/nodes/core/NodeUtils.js`, `three/examples/jsm/csm/CSMShadowNode.js`, `three/addons/loaders/EXRLoader.js`, plus its own files. No React, no postprocessing, no float16, no tiny-invariant [M] |
 | Files to vendor | three-atmosphere `build/webgpu.js` 115,815 B + `build/shared2.js` 1,584 B; three-geospatial `build/webgpu.js` 57,664, `index.js` 41,893, `shared.js` 305, `shared2.js` 1,333, `shared3.js` 8,139 [M] |
 | Exports used | `AtmosphereContext`, `AtmosphereLight`, `AtmosphereLightNode`, `aerialPerspective`, `skyBackground`, `SkyNode`, `SunNode`, `MoonNode`, `StarsNode`, `skyEnvironment`, `getSolarLuminance`, … (29 exports); three-geospatial `/webgpu`: `TemporalAntialiasNode`, `LensFlareNode`, `stbnTexture`, … (69 exports) [M] |
@@ -347,12 +352,12 @@ Download for the full set is roughly 27–53 MB (12 months ETC1S) + about 100 MB
 
 ### 4.3 What breaks on r187 and the patches (as applied here)
 
-- **Struct layout.** From three r185, TSL `struct()` returns a Proxy without `.layout`. takram ≤0.19.1 then fails at import with `Cannot read properties of undefined (reading 'name')` and, after that, `Unsupported layout type` [M]. Fixed by the struct patch below; afterwards Node loads 29 exports and both browser backends render [M].
+- **Struct layout.** From three r185, TSL `struct()` returns a Proxy without `.layout`. takram ≤0.19.1 then fails at import with `Cannot read properties of undefined (reading 'name')`. Shimming only that gives the next error, `Unsupported layout type: [object Function]` [M]. The struct patch below fixes both; on three 0.184.0 the unpatched entry loads [M].
 - **luminanceScale** is compiled in as a constant (`P(T)`, 1.3207e-5 ≈ pre-exposure at EV100 15.95) [M]. Patching it to `uniform` lets the app's exposure drive the sky at runtime. Checked: `ls=3, exp=1` against `ls=1, exp=3` gives mean abs 1.98/255, which is grain; `ls=1, exp=1` against `exp=3` gives 32.9/255 [M].
 - **Local assets.** Change the two default URLs, then confirm with `tools/netlog.cjs` that "(no non-local requests)" is reported [M]. With `raymarchScattering = false`, `stbn.bin` is not requested at all [M].
 - **Light registration.** `renderer.library.addLight(AtmosphereLightNode, AtmosphereLight)` still works in r187 but warns. It now just calls `AtmosphereLight.registerNode(AtmosphereLightNode)` [S] (`NodeLibrary.js:139–143`). `TempNode` deprecation warnings appear too [S].
 
-Patch as run (`out/takram-r187-struct+lumscale.patch`):
+Patch as run (`out/takram-r187-struct+lumscale.patch`; hunk headers, timestamps and unchanged context lines trimmed, changed lines verbatim). After it, Node imports the `/webgpu` entry on three 0.187.0 with 29 exports [M]:
 
 ```diff
 --- three-atmosphere/build/webgpu.js.orig
@@ -403,40 +408,70 @@ In the app, use `import.meta.env.BASE_URL` paths (the site lives under a sub-pat
 
 The lab used ECEF world axes with translation only; the rotation step below follows takram's docs [S] and has not been run in the app.
 
+Excerpt of `pages/takram-leo.js` as run (three 0.187.0, both backends; lines 56–57, 64–69, 77–78, 91, 96–101, 106–110, 113–116 and 123–139 verbatim, other lines omitted where marked `// …`):
+
 ```js
-// as run in pages/takram-leo.js (three r187, both backends)
-const renderer = new WebGPURenderer({ canvas, antialias: false, forceWebGL: q.get('r') === 'webgl', reversedDepthBuffer: q.get('rev') !== '0' })
-const camera = new PerspectiveCamera(num('fov', 60), W / H, 100, 2e7)
-const atmosphereContext = new AtmosphereContext()
-atmosphereContext.camera = camera
-if (q.has('rm')) atmosphereContext.raymarchScattering = q.get('rm') === '1'
-renderer.contextNode = context({ ...renderer.contextNode.value, getAtmosphere: () => atmosphereContext })
-renderer.library.addLight(AtmosphereLightNode, AtmosphereLight)
-const camECEF = up.clone().multiplyScalar(A + alt)            // metres; world origin at the camera
-atmosphereContext.matrixWorldToECEF.value.makeTranslation(camECEF.x, camECEF.y, camECEF.z)
-atmosphereContext.sunDirectionECEF.value.copy(sun)
-const scene = new Scene()
-if (q.get('bg') === '1') { const bg = skyBackground(); /* ... */ scene.backgroundNode = bg }
-// Earth: WGS84 ellipsoid mesh (720×360 segments), MeshStandardNodeMaterial with the BMNG map, earth.position = -camECEF
-const light = new AtmosphereLight()
-scene.add(light, light.target)
-const passNode = pass(scene, camera, { samples: 0 })
-const pipeline = new RenderPipeline(renderer)
-pipeline.outputNode = aerialPerspective(passNode.getTextureNode('output'), passNode.getTextureNode('depth'))
-let lutUpdates = 0
-atmosphereContext.lutNode.addEventListener('update', () => { lutUpdates++ })
-draw()
-while ((lutUpdates < 4 || atmosphereContext.lutNode.updating) && performance.now() - tl < num('lutwait', 120000)) {
-  await new Promise((r) => setTimeout(r, 50))
-}
-if (q.has('ls')) { const u = atmosphereContext.luminanceScaleUniform; u.value = u.value * Number(q.get('ls')) }
+  const renderer = new WebGPURenderer({ canvas, antialias: false, forceWebGL: q.get('r') === 'webgl', reversedDepthBuffer: q.get('rev') !== '0' })
+  await renderer.init()
+  // …
+  const camera = new PerspectiveCamera(num('fov', 60), W / H, 100, 2e7)
+  const atmosphereContext = new AtmosphereContext()
+  atmosphereContext.camera = camera
+  if (q.has('rm')) atmosphereContext.raymarchScattering = q.get('rm') === '1'
+  renderer.contextNode = context({ ...renderer.contextNode.value, getAtmosphere: () => atmosphereContext })
+  renderer.library.addLight(AtmosphereLightNode, AtmosphereLight)
+  // …
+  const camECEF = up.clone().multiplyScalar(A + alt) // spherical approximation of the geodetic position is enough here
+  atmosphereContext.matrixWorldToECEF.value.makeTranslation(camECEF.x, camECEF.y, camECEF.z)
+  // …
+  atmosphereContext.sunDirectionECEF.value.copy(sun)
+  // …
+  const scene = new Scene()
+  if (q.get('bg') === '1') {
+    const bg = skyBackground()
+    if (local) bg.starsNode.data = '/atm/node_modules/@takram/three-atmosphere/assets/stars.bin'
+    scene.backgroundNode = bg
+  }
+  // …
+  const earth = new Mesh(ellipsoidGeometry(num('seg', 720), num('seg', 720) / 2), (q.get('unlit') === '1' ? new MeshBasicNodeMaterial({ map: tex }) : new MeshStandardNodeMaterial({ map: tex, roughness: 1, metalness: 0 })))
+  earth.position.copy(camECEF).negate()
+  scene.add(earth)
+  const light = new AtmosphereLight()
+  scene.add(light, light.target)
+  // …
+  const passNode = pass(scene, camera, { samples: 0 })
+  const pipeline = new RenderPipeline(renderer)
+  if (mode === 'pass') pipeline.outputNode = passNode
+  else pipeline.outputNode = aerialPerspective(passNode.getTextureNode('output'), passNode.getTextureNode('depth'))
+  // …
+  let lutUpdates = 0
+  atmosphereContext.lutNode.addEventListener('update', () => { lutUpdates++ })
+  if (mode !== 'plain' || q.get('unlit') !== '1') {
+    draw()
+    const tl = performance.now()
+    while ((lutUpdates < 4 || atmosphereContext.lutNode.updating) && performance.now() - tl < num('lutwait', 120000)) {
+      await new Promise((r) => setTimeout(r, 50))
+    }
+    window.__lut = { updates: lutUpdates, ms: Math.round(performance.now() - tl) }
+  }
+  // Runtime exposure through takram's luminanceScale (needs the lab patch that turns it into a uniform)
+  if (q.has('ls')) {
+    const u = atmosphereContext.luminanceScaleUniform
+    if (!u) throw new Error('luminanceScaleUniform missing: lab patch not applied')
+    window.__ls0 = u.value
+    u.value = u.value * Number(q.get('ls'))
+  }
 ```
 
-App mapping (LIF axes are parallel to ECI, in metres; `src/sim/frames.ts`):
+Notes on this excerpt:
+- The `bg.starsNode.data` line had no effect: the remote file was still requested until the constants were patched (§4.3).
+- `window.__lut.ms` was 325, 548 and 601 ms in three runs [M].
 
-1. Each frame, `matrixWorldToECEF = M4(eciToEcefMatrix(jd)) · translation(world.station.position + rig.lifPosition)`. World units are metres; the lab confirmed metres work [M].
-2. `sunDirectionECEF = eciToEcef(world.sunDirection)`. Set `matrixECIToECEF` from `eciToEcefMatrix(jd)` for the stars and `moonDirectionECEF` for the Moon.
-3. `luminanceScaleUniform.value = exposureFromEv100(ev100)` with `toneMappingExposure = 1`. This gives the sky the same pre-exposure as the app's lights. In the lab the ground lit by AtmosphereLight and the sky stayed mutually consistent at any scale [V].
+App mapping. The app renders camera-relative: `engine.ts` places the station root at `−stationCom − rig.lifPosition` (line 231) and the sky's Earth centre at `−(world.station.position + rig.lifPosition)` (line 262). So the world origin is the camera, world axes are LIF = ECI axes, and units are metres (`R_EARTH_EQ = 6378137.0` in `src/core/constants.ts`) [S].
+
+1. Each frame, `matrixWorldToECEF = M4(eciToEcefMatrix(jd)) · translation(world.station.position + rig.lifPosition)`. The lab confirmed takram works in metres [M]; the rotation part is untested.
+2. `sunDirectionECEF = eciToEcef(world.sunDirection, jd)`. Set `matrixECIToECEF` from `eciToEcefMatrix(jd)` for the stars, and `moonDirectionECEF = eciToEcef(world.moonDirection, jd)` for the Moon.
+3. `luminanceScaleUniform.value = exposureFromEv100(ev100)` with `toneMappingExposure = 1`. This gives the sky the same pre-exposure as the app's lights. Evidence that sky and AtmosphereLight-lit ground scale together: `ls=3, exp=1` against `ls=1, exp=3` differs by mean abs 1.98/255, which is STBN grain [M].
 4. Far pass: Earth mesh, cloud shell, stars, Moon and `skyBackground()`, all with AP. Near pass: the station, without AP. Clamp to `LUMINANCE_LIMIT` after AP.
 5. Hide the first frames until the 4th LUT `update` event, or render a black limb for the first 0.3–0.6 s.
 6. `AtmosphereLight.indirect` must be off when an environment map is used (takram docs) [S]. Earthshine on the station should come from the app's own model (§6.4), not from takram.
@@ -450,7 +485,7 @@ App mapping (LIF axes are parallel to ECI, in metres; `src/sim/frames.ts`):
 | Earth's shadow on the atmosphere (sunset band in eclipse) | sky LUTs | Sun −19° gives a thin red/blue band [V] |
 | Aerial perspective haze over the day side | `aerialPerspective()` | a strong blue-white veil at low sun [V]; tune against photos at EV ≈ 14.7 |
 | Orbital sunrise and sunset timing | geometry | disc 8–27 s; tangent ray 50 → 0 km in 21–69 s (§6.7) |
-| Refraction flattening of the setting Sun | not in takram (not found in source) | not modelled; optional |
+| Refraction flattening of the setting Sun | not in takram: no "refract" in its builds or README [M] | not modelled; optional |
 
 ---
 
@@ -458,7 +493,7 @@ App mapping (LIF axes are parallel to ECI, in metres; `src/sim/frames.ts`):
 
 | Element | Numbers | Technique |
 |---|---|---|
-| Ocean sun glint | Cox–Munk isotropic σ² = 0.003 + 0.00512·U [L]; water Fresnel at normal incidence 0.0205. Sun and view at zenith, peak luminance at the surface [C] `out/tiles_glint.txt`: U 0.5 m/s 38,865 cd/m²; 2 → 16,321; 5 → 7,556; 7 → 5,564; 10 → 3,987; 15 → 2,708. At the top of the atmosphere about ×0.74 (assumed τ = 0.15 both ways). The 1/e radius on the ground from 340 km is 51–209 km. ISS "Sunglint" photo at EV100 16.26 [M] | Specular lobe only where the GEBCO mask says water: Beckmann with m² = σ². In three's GGX use α ≈ σ, i.e. roughness ≈ √σ ≈ 0.44 at U = 7 (approximate mapping) [C]. Optional wind map |
+| Ocean sun glint | Cox–Munk isotropic σ² = 0.003 + 0.00512·U [L]; water Fresnel at normal incidence 0.0205. Sun and view at zenith, peak luminance at the surface [C] `out/tiles_glint.txt`: U 0.5 m/s 38,865 cd/m²; 2 → 16,321; 5 → 7,556; 7 → 5,564; 10 → 3,987; 15 → 2,708. At the top of the atmosphere about ×0.74 (assumed τ = 0.15 both ways). The 1/e radius on the ground from 340 km is 51–209 km. ISS "Sunglint" photo at EV100 16.26 [M] | Specular lobe only where the water mask says water: Beckmann with m² = σ². In three's GGX use α ≈ σ, i.e. roughness ≈ √σ ≈ 0.44 at U = 7 (approximate mapping) [C]. Optional wind map |
 | Cloud parallax | apparent shift = h·tan(emission). 10 km cloud at 30° / 45° / 60° / 65° / 70° off-nadir: 6.2 / 11.2 / 22.3 / 32.1 / 69.6 km; 2 km cloud: 1.2…13.9 km [C]. At 60° off-nadir 22 km is about 15 px | Clouds on a separate shell (2–8 km) intersected per pixel, not painted on the ground. Optional relief from cloud brightness |
 | Cloud shadows | offset = h·tan(z_sun). 10 km cloud at z 30° / 60° / 75° / 85°: 5.8 / 17.3 / 37.3 / 114 km [C] | Sample cloud alpha where the ground point's sun ray crosses the shell |
 | Volumetric vs layered clouds | takram three-clouds does not do WebGPU or space views [S] | Layered shell(s) plus parallax and shadow; volumetric only for close-up storm tops (out of scope) |
@@ -467,9 +502,9 @@ App mapping (LIF axes are parallel to ECI, in metres; `src/sim/frames.ts`):
 | Lightning | global about 44 flashes/s [L]. The visible disc is 2.53% of Earth, so about 1 flash/s in view, mostly tropical land in the evening [C from L]; flashes 0.2–0.5 s with several strokes [L] | Random emissive blobs inside cloud alpha on the night side, 10–20 km wide, flickering |
 | Airglow | zenith 557.7 nm about 100–250 R [L]. 1 R at 557.7 nm = 1.933e-7 cd/m² [C] `out/physics2.txt`. Limb path through a 90–100 km shell ×51 gives 9.8e-4 to 2.5e-3 cd/m² [C]. That is 4–11% of clip at EV100 −5.7 (ISS airglow photo median [M]) and 0.2% at EV100 0 [C] | Thin emissive shell at 90–100 km (green) seen tangentially. Optional faint red 630 nm layer higher up (1 R = 4.54e-8 cd/m²) [C][L] |
 | Aurora | IBC I–IV = 1, 10, 100, 1000 kR at 557.7 nm [L] → 1.9e-4 … 0.19 cd/m² [C]. ISS aurora photo median EV100 −3.1 (clip 0.14 cd/m²) [M][C]. Curtains from about 100 km (green) to 200–400 km (red) [L]; a 51.6° orbit reaches about 60° geomagnetic latitude in the southern Indian Ocean [L] | Emissive curtains (2–3 noise-animated sheets) along a geomagnetic band; the station can fly through the red tops |
-| Sun disc | 0.5329° at 1 AU = 12.8 px at 60° FOV (25.6 at 30°). Mean 1.952e9 cd/m², centre 2.440e9 with linear limb darkening u = 0.6 [C]. Pre-exposed: 61,116 (mean) / 76,395 (centre) at EV 14.7; exceeds half float (65,504) below EV ≈ 14.6 [C] | Analytic disc in the far pass, clamped. Glare and flare as a separate camera term scaled by 132,600 lx × exposure × visibility. takram `SunNode.angularRadius` default 0.004675 rad (1 AU value is 0.004650) [S] |
+| Sun disc | 0.5329° at 1 AU = 12.8 px at 60° FOV (25.6 at 30°). Mean 1.952e9 cd/m², centre 2.440e9 with linear limb darkening u = 0.6 [C]. Pre-exposed: 61,116 (mean) / 76,395 (centre) at EV 14.7; half float (65,504) is exceeded by the centre below EV100 14.92 and by the mean below 14.60 [C] | Analytic disc in the far pass, clamped. Glare and flare as a separate camera term scaled by 132,600 lx × exposure × visibility. takram `SunNode.angularRadius` default 0.004675 rad (1 AU value is 0.004650) [S] |
 | Moon | 0.5° disc; full Moon 0.327 lx; disc 5,095 cd/m² [C]. Photos of the Moon over the limb, median EV100 13.3 [M] | Sphere with LROC colour (Hapke-normalized), normals from `ldem_4`, Lommel–Seeliger/Hapke shading scaled so phase 0 gives V = −12.74 |
-| Stars | at EV ≥ 10 none visible; at EV 0 V ≤ 2; at EV −6 V ≤ 6 (§6.3) | BSC5 points with flux conservation. takram `StarsNode` maps magnitude to luminance as `10^(−0.4(m + 2.5·log10(Ω_px·4.25e10)))·108000` cd/m², i.e. physical when `intensity = 1` (default 1000) [S] |
+| Stars | Faintest V reaching ≥1% / ≥50% of the clip luminance (one star, pointSize 1, 60° FOV on 1440p) [C] `tools/star_visibility.py`: EV 15: −5.0 / −9.2 (none); EV 13: −3.5 / −7.7 (none); EV 10: −1.2 / −5.5 (Sirius only, faint); EV 6: 1.8 / −2.4; EV 3: 4.1 / −0.2; EV 0: 6.3 / 2.1; EV −3: 8.6 / 4.3; EV −6: 10.8 / 6.6. pointSize 2 makes every limit 1.5 mag brighter; 30° FOV makes it 1.7 mag fainter. Whether 1% of clip is visible depends on the tone curve and display (not checked) | BSC5 points with flux conservation. takram `StarsNode` sets luminance = `10^(−0.4(m + 2.5·log10(Ω·4.25e10)))·108000` cd/m² × `luminanceScale` × colour × `intensity`, where Ω = (pointSize · 2/(viewport height · projection[1][1]))² is the solid angle of the point's square [S] (`build/webgpu.js`). That is physical when `intensity = 1` (default 1000) |
 | Milky Way | SVS milkyway map scaled with the star calibration (assumption): sky mean 21.3 mag/arcsec² (3.3e-4 cd/m²), median 22.1, p99 19.2 (2.4e-3 cd/m²) [C]. The p99 is 9% of clip at EV −5.5 and invisible at EV 0 [C] | 4096×2048 8-bit texture with scale K; tune K against EV −5.5 photos |
 
 ---
@@ -500,32 +535,32 @@ Full Moon (V = −12.74): 0.327 lx; mean disc luminance 5,095 cd/m².
 
 ### 6.3 Stars and diffuse sky [C]
 
-- **Total starlight.** All HYG stars give 4.109e-4 lx, equal to a single star of V −5.49. Sirius alone gives 9.88e-6 lx. The magnitude bins that contribute most are 5–7.
+- **Total starlight.** All HYG stars give 4.109e-4 lx, equal to a single star of V −5.49. Sirius alone gives 9.88e-6 lx. The integer-magnitude bins 6 and 7 contribute most (6.56e-5 lx each), then 5 (5.39e-5) and 8 (4.51e-5); bins 10–12 together add 0.4% (`out/physics.txt`).
 - **SVS map calibration** (`tools/starmap_calib2.py`). 2,971 isolated unsaturated stars with 4.5 ≤ V ≤ 7 and |dec| < 60° give U0 = 2.162e-4 map units·sr per V = 0 star (16–84%: 1.34e-4…2.8e-4), so K = 0.01213 cd/m² per map unit. hiptyc total: 3.73e-4 lx (V −5.38, consistent with HYG). The milkyway map at the same K gives 4.17e-3 lx; whether both maps share one scale is an assumption.
 - **Point-star luminance when all flux lands in one pixel** (`out/physics2.txt`). Pixel solid angle is 6.43e-7 sr at 60° FOV and 1.385e-7 sr at 30°. Clip luminance = 1.2·2^EV100.
 
 | V | L_eq 60° FOV cd/m² | % of clip at EV 15 | EV 3 | EV 0 | EV −3 | EV −6 |
 |---|---|---|---|---|---|---|
-| −1.44 (Sirius) | 15.4 | 0.039 | 160 | 1,280 | — | — |
-| 0 | 4.08 | 0.010 | 42.5 | 340 | 2,720 | — |
-| 2 | 0.646 | 0.0016 | 6.7 | 53.9 | 431 | — |
-| 4 | 0.102 | — | 1.07 | 8.5 | 68.3 | 546 |
-| 6 | 0.0162 | — | 0.17 | 1.35 | 10.8 | 86.6 |
+| −1.44 (Sirius) | 15.4 | 0.039 | 160 | 1,280 | 10,200 | 81,900 |
+| 0 | 4.08 | 0.010 | 42.5 | 340 | 2,720 | 21,700 |
+| 2 | 0.646 | 0.0016 | 6.7 | 53.9 | 431 | 3,450 |
+| 4 | 0.102 | 0.00026 | 1.07 | 8.5 | 68.3 | 546 |
+| 6 | 0.0162 | 0.00004 | 0.17 | 1.35 | 10.8 | 86.6 |
 
-At 30° FOV every value is ×4.64. Sun-lit exposures hide all stars, which matches PROMPT line 220. Stars appear progressively as the exposure adapts in Earth's shadow.
+At 30° FOV every value is ×4.64. Sun-lit exposures (EV ≥ 13) keep every star below 0.04% of clip, which matches PROMPT §7.3 ("при экспозиции под освещённую Солнцем станцию звёзд не видно"). Stars appear progressively as the exposure adapts in Earth's shadow; limiting magnitudes per EV are in the §5 table (`out/star_visibility.txt`).
 
 ### 6.4 Earthshine [C] `tools/earthshine.py`, `tools/earthshine_tilt.py`
 
 The Earth is treated as a Lambertian sphere with uniform top-of-atmosphere reflectance ρ, integrated over the visible cap.
 
-Nadir-facing plate with the Sun overhead: view factor F = (R/(R+h))² = 0.9121 / 0.9012 / 0.8986 at 300 / 340 / 350 km.
+Nadir-facing plate with the Sun overhead: view factor F = (R/(R+h))² = 0.9121 / 0.9012 / 0.8986 at 300 / 340 / 350 km. The table below assumes uniform cap radiance ρ·E_sun/π (`out/physics.txt`); the cap quadrature further down gives 0.3% less.
 
 | ρ (scene) | 0.06 ocean | 0.15 land | 0.30 global | 0.35 desert | 0.6 thick cloud | 0.8 bright cloud or snow |
 |---|---|---|---|---|---|---|
 | E at 340 km, lx | 7,170 | 17,926 | 35,852 | 41,828 | 71,705 | 95,606 |
-| Ground luminance seen from orbit (ρE/π), cd/m² | 2,533 | 6,331 | 12,663 | 14,773 | 25,325 | 33,767 |
+| Ground luminance seen from orbit (ρ·E_sun/π), cd/m² | 2,533 | 6,331 | 12,663 | 14,773 | 25,325 | 33,767 |
 
-Normalized nadir illuminance g(z) = E/(ρ·E_sun) at 340 km against the solar zenith angle at the sub-satellite point. This is the table to use in `engine.ts`:
+Normalized nadir illuminance g(z) = E/(ρ·E_sun) at 340 km against the solar zenith angle at the sub-satellite point, from cap quadrature in `tools/earthshine.py` (`out/earthshine.txt`; each cap element lit by its own local solar zenith). g(0) = 0.8984 is 0.3% below the uniform-radiance view factor F = (R/(R+h))² = 0.9012, because even with the Sun at the sub-satellite zenith the cap edge is lit at up to 18.3° solar zenith. This is the table to use in `engine.ts`:
 
 | z | 0 | 30 | 60 | 75 | 85 | 90 | 95 | 100 | 105 | ≥108 |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -542,7 +577,8 @@ Illuminance against surface orientation θ (angle between the surface normal and
 | Current app (directional + 0.15 ambient) | 1.150 | 1.016 | 0.650 | 0.150 | 0.150 | 0.150 | 0.150 |
 
 - **Simple fit.** E(θ) ≈ a·max(0, cos θ) + b·(1 + cos θ)/2, with a = 0.388 and b = 0.588 at z = 0, and a = 0.310 and b = 0.691 at z = 60.
-- **Mapping to three.js.** The b term is a `HemisphereLight` with a black sky and ground colour = earthshine; the a term is a DirectionalLight from nadir. This agrees with dossier 07's cap model (33% at 90°, 11% at 120°).
+- **Agreement with dossier 07.** Dossier 07's closed-form cap gives 33% of the facing value at 90° and 11% at 120° (0.301 and 0.102 of 0.8985), matching this table. Dossier 07 measured the analytic cap `environmentNode` equal to a PMREM reference and a plain `HemisphereLight` as wrong, so the cap environment is the primary method.
+- **Fallback mapping to three.js.** At z = 0 the fit error is at most 0.042 of the nadir value (at θ = 90°). Surfaces facing away from the Earth get too much: at 150° the fit gives 0.039 where the cap gives 0.007. The b term is a `HemisphereLight` with a black sky and ground colour = earthshine; the a term is a DirectionalLight from nadir.
 - **Orientation of the sunward and anti-sun sides.** For a vertical surface facing the sunward or anti-sun horizon at z = 60, E is 6,757 / 5,236 lx (ρ = 0.3) [C].
 
 ### 6.5 Luminance and EV100 targets
@@ -562,7 +598,7 @@ Formula: EV100 = log2(L·100/12.5) for mid-grey average luminance; pre-exposure 
 | Earth under full Moon (ρ = 0.3) | 0.031 | −2.00 | aurora n=42, median −3.1 (−6.4…0) |
 | Airglow limb / dark sky (22 mag/arcsec²) | 2e-4 | −9.29 | airglow n=42, median −5.7 (−8.6…−0.7); Milky Way n=4, median −5.5 |
 
-EV100 of a photo = log2(N²/t) − log2(ISO/100) (e.g. Nikon D5, f/13, 1/640 s, ISO 400 → 14.72) [M]. These are 2010s ISS photos at about 400 km; the photographer's choice adds ±1–2 EV.
+EV100 of a photo = log2(N²/t) − log2(ISO/100). Example from the list: "ISS-62 City lights at the intersection of Europe and Asia.jpg", Nikon D5, 1 s, f/1.4, ISO 6400 → −5.03 [M]. These are 2010s ISS photos at about 400 km; the photographer's choice adds ±1–2 EV.
 
 ### 6.6 Dynamic range [C]
 
@@ -593,14 +629,15 @@ Eclipse length in minutes against β (maximum β for i = 51.6° is 75.04°):
 
 Eclipse-free above |β| = 72.75° / 71.68° / 71.43°. There are 15–16 sunrises per day.
 
-Orbital sunset at 340 km (the 300 and 350 km values differ by at most 0.5 s), by β:
+Orbital sunset by β [C] `tools/sunset.py` → `out/sunset.txt`. First value: seconds for the disc to disappear behind the solid limb. Second: seconds for the Sun-centre ray's tangent height to fall from 50 to 0 km (reddening).
 
 | β | 0 | 30 | 50 | 60 | 65 |
 |---|---|---|---|---|---|
-| Disc disappears behind the solid limb, s | 8.1 | 9.5 | 13.7 | 19.8 | 27.2 |
-| Sun-centre ray tangent height 50 → 0 km (reddening), s | 21.4 | 25.2 | 36.0 | 51.4 | 69.3 |
+| 300 km | 8.0 / 22.8 | 9.4 / 26.7 | 13.4 / 37.9 | 19.0 / 53.1 | 25.5 / 69.8 |
+| 340 km | 8.1 / 21.4 | 9.5 / 25.2 | 13.7 / 36.0 | 19.8 / 51.4 | 27.2 / 69.3 |
+| 350 km | 8.1 / 21.1 | 9.6 / 24.9 | 13.8 / 35.6 | 20.0 / 51.0 | 27.7 / 69.4 |
 
-- **Ground motion.** Nadir angular rate 1.185°/s at 340 km. An inertially fixed camera sees the nadir direction turn at 0.0657°/s.
+- **Ground motion** (`out/physics.txt`). Nadir angular rate 1.356 / 1.185 / 1.149 °/s at 300 / 340 / 350 km. An inertially fixed camera sees the nadir direction turn at 0.0663 / 0.0657 / 0.0655 °/s (orbit rate).
 
 ---
 
@@ -612,9 +649,9 @@ Orbital sunset at 340 km (the 300 and 350 km values differ by at most 0.5 s), by
 | E2 | Earth near field, 500 m, one month (July) | `.../bmng-base/july/world.200407.3x21600x21600.{A1..D2}.jpg` | 350.9 MB | 2.25° tiles resampled to 512², land and coast, \|lat\|<60° = 3,475 tiles, JPEG q≈85 | about 35–140 MB | same |
 | E3 | Night lights | `.../imagerecords/144000/144897/BlackMarble_2016_3km_gray.jpg` | 3,064,569 B | 8192×4096 R8 (or ETC1S grey) | about 1–4 MB | NASA Earth Observatory / Suomi NPP VIIRS (Black Marble 2016) |
 | E4 | Cloud alpha | `https://svs.gsfc.nasa.gov/vis/a030000/a030700/a030763/global_vir_2015287_mosaic_sm.tif` + E1 July 21600 → `tools/cloud_alpha.py`, ice mask | 93.7 MB + 21.1 MB | 8192×4096 R8 (ETC1S grey). Low tier: `cloud_combined_2048.jpg` (829,367 B) | about 2–5 MB | NASA SVS / Suomi NPP VIIRS (Blue Marble 2015) |
-| E5 | Height and water mask | `.../bmng/topography/gebco_08_rev_elev_21600x10800.jpg`, `.../bmng/bathymetry/gebco_08_rev_bath_21600x10800.jpg` | 14.1 MB + 23.1 MB | height 8192×4096 R8 (normals in shader); mask `bath<255` packed into E1 alpha | about 2–5 MB | GEBCO_08 via NASA BMNG (terms unverified) |
+| E5 | Height and water mask | `.../bmng/topography/gebco_08_rev_elev_21600x10800.jpg`, `.../bmng/bathymetry/gebco_08_rev_bath_21600x10800.jpg` | 14.1 MB + 23.1 MB | height 8192×4096 R8 (normals in shader); mask `bath<255` packed into E1 alpha | about 2–5 MB | GEBCO_08 via NASA BMNG (terms unverified; rule-2 owner decision, NASA fallback for the mask: GIBS `MODIS_Terra_L3_Land_Water_Mask`) |
 | S1 | Point stars | `https://heasarc.gsfc.nasa.gov/FTP/heasarc/dbase/tdat_files/heasarc_bsc5p.tdat.gz` | 913,895 B | 9,096 stars → 10-byte records (takram StarsNode layout): J2000 unit vector int16×3, magnitude uint8 over [−2, 8], RGB from B−V. Precess to the model date in the shader or per session | 91 KB | NASA HEASARC (Yale BSC5) |
-| S2 | Milky Way diffuse | `https://svs.gsfc.nasa.gov/vis/a000000/a004800/a004851/milkyway_2020_4k.exr` | 36.4 MB | 4096×2048 8-bit sRGB (about 5 stops of range), scale K = 0.01213 cd/m² per unit | about 1–3 MB | NASA/GSFC SVS; Gaia DR2: ESA/Gaia/DPAC (licence question, see Gotchas) |
+| S2 | Milky Way diffuse | `https://svs.gsfc.nasa.gov/vis/a000000/a004800/a004851/milkyway_2020_4k.exr` | 36.4 MB | 4096×2048 8-bit sRGB (about 5 stops of range), scale K = 0.01213 cd/m² per unit | about 1–3 MB | NASA/GSFC SVS; Gaia DR2: ESA/Gaia/DPAC (rule-2 question: owner decision, see Recommendation) |
 | M1 | Moon colour | `https://svs.gsfc.nasa.gov/vis/a000000/a004700/a004720/lroc_color_2k.jpg` (`_16bit_srgb_4k.tif` for telephoto) | 457,942 B | as is, or KTX2 | 0.46 MB | NASA's Scientific Visualization Studio |
 | M2 | Moon relief | `.../a004720/ldem_4.tif` (float km) or `ldem_4_uint.tif` | 4.15 MB / 2.08 MB | normal map 2048×1024 | about 0.5–1 MB | same (LRO LOLA) |
 | A1 | Atmosphere code | npm @takram/three-atmosphere 0.19.1, @takram/three-geospatial 0.9.1, with the 3 patches of §4.3 | 226 KB of build JS | vendored | 226 KB | MIT |
@@ -634,8 +671,8 @@ Orbital sunset at 340 km (the 300 and 350 km values differ by at most 0.5 s), by
 | Night side | Black Marble emission (fade with ground sun elevation), lightning blobs, airglow shell at 90–100 km, aurora curtains | E3 |
 | Sun | analytic disc (limb darkening), clamp, separate glare and flare | constants §6.1 |
 | Moon | lit sphere at the true direction and size, phase from geometry | M1, M2 |
-| Stars | BSC5 points (true flux, `intensity = 1`), precessed; Milky Way texture | S1, S2 |
-| Earthshine on the station | ρ under the station × E_sun × g(z), angular split a/b (§6.4) or 07's cap environment | E1, E4 low-resolution copies on the CPU |
+| Stars | BSC5 points (true flux, `intensity = 1`, `pointSize` 1–2), precessed; Milky Way texture. Stars of V 8–11.5 are in neither layer (Gotcha 13) | S1, S2 |
+| Earthshine on the station | dossier 07's analytic cap environment with uniform radiance ρ(under station)·E_sun·(g(z)/F)/π (primary); a/b hemisphere-plus-directional split of §6.4 as fallback | E1, E4 low-resolution copies on the CPU |
 | Exposure | EV100 targets of §6.5 through the app's adapter; takram luminanceScale = exposure | — |
 
 ---
@@ -644,44 +681,57 @@ Orbital sunset at 340 km (the 300 and 350 km values differ by at most 0.5 s), by
 
 | File | Change | Evidence |
 |---|---|---|
-| `src/render/exposure.ts:30` | `SUN_ILLUMINANCE = 128000` → `132600`. Add `sunIlluminanceAU(d) = 132600 / d²` for the seasonal ±3.4% | §6.1 [C] |
-| `src/render/engine.ts:248` | `earthE = ρ_under · E_sun · g(z)` with the g(z) table (tail to about 105°) instead of `0.3*0.9*max(0,cos)` | §6.4 [C] |
-| `src/render/engine.ts:77–78, 249–254` | replace AmbientLight(0.15) with a HemisphereLight (sky black, ground = earthshine colour, b·E) plus the nadir DirectionalLight (a·E), or 07's cap environment. Take the colour and ρ from a low-resolution E1/E4 sample under the station | §6.4 [C] |
-| `src/render/engine.ts:81` | keep `ev100 = 14.7` (day). Add night targets 0 / −3 / −5.5 to the adapter | §6.5 [M][C] |
-| `src/render/engine.ts:258–261` | feed AtmosphereContext (matrixWorldToECEF, sunDirectionECEF, matrixECIToECEF, luminanceScaleUniform) instead of the SkyPlaceholder uniforms | §4.5 |
-| `src/space/skyPlaceholder.ts` | replace with the far-pass module (§4.5). Its `SUN_ANGULAR_RADIUS = 0.004652` is right (1 AU: 0.004650 rad); its glow `vec3(0.2,0.4,0.95)·exp(alt/−9)` has no physical basis | §4 [M][V] |
-| `src/render/post.ts:33,50` | keep `LUMINANCE_LIMIT = 1e4`; apply it after AP as well; glare from a separate term | §5 [C] |
+| `src/render/exposure.ts:30` | `SUN_ILLUMINANCE = 128000` → `132600`. Add `sunIlluminance(au) = 132600 / au²` for the seasonal +3.4% / −3.3% (137,149 lx in early January, 128,281 lx in early July) | §6.1 [C] |
+| `src/render/engine.ts`, `earthE` (line 252 on 2026-12-07) | E_nadir = ρ(under station)·E_sun·g(z) with the §6.4 table (tail to about 105°) instead of `SUN_ILLUMINANCE * 0.3 * 0.9 * Math.max(0, up.dot(world.sunDirection))` | §6.4 [C] |
+| `src/render/engine.ts`, fields `earthLight` / `ambient` (lines 83–84) and their intensities (lines 253, 258) | primary: dossier 07's analytic Earth-cap `environmentNode` with uniform radiance ρ·E_sun·(g(z)/F)/π. Fallback: a HemisphereLight (sky black, ground = earthshine colour) of b·E_nadir plus the nadir DirectionalLight of a·E_nadir (a = 0.39, b = 0.59), no AmbientLight. Take the colour and ρ from a low-resolution E1/E4 sample under the station | §6.4 [C]; dossier 07 |
+| `src/render/engine.ts`, `ev100 = 14.7` (line 87) | keep for day. Add night targets 0 / −3 / −5.5 to the adapter | §6.5 [M][C] |
+| `src/render/engine.ts`, sky block (lines 260–265) | feed AtmosphereContext (`matrixWorldToECEF` = R(jd)·T(`world.station.position + rig.lifPosition`), `sunDirectionECEF`, `matrixECIToECEF`, `moonDirectionECEF`, `luminanceScaleUniform` = exposure) instead of the SkyPlaceholder uniforms | §4.5 |
+| `src/space/skyPlaceholder.ts` | replace with the far-pass module (§4.5). Its `SUN_ANGULAR_RADIUS = 0.004652` is right (1 AU: 0.004650 rad); its glow `vec3(0.2,0.4,0.95)·exp(alt/−9)` has no physical basis | §4; source read [S] |
+| `src/render/post.ts:33,50` | keep `LUMINANCE_LIMIT = 1e4`; apply it after AP as well. The Sun disc must be clamped in its own shader, because at EV100 < 14.92 its centre exceeds half float before `post.ts` runs. Glare from a separate term | §5, `out/star_visibility.txt` [C] |
 | `CREDITS.md` | add the credit lines of §1.10 and §7 | [S] |
 
 ---
 
 ## 10. Code run here (excerpts)
 
-Request log, unpatched → patched (`tools/netlog.cjs` output):
+Request logs from `tools/netlog.cjs` (lists every request not to localhost; with the `all` argument it also lists local `.bin` requests).
+
+Unpatched build:
 
 ```
 200	fetch	https://media.githubusercontent.com/media/takram-design-engineering/three-geospatial/eac103980f20c0956f2d3215833e73514be08462/packages/atmosphere/assets/stars.bin
 200	fetch	https://media.githubusercontent.com/media/takram-design-engineering/three-geospatial/9627216cc50057994c98a2118f3c4a23765d43b9/packages/core/assets/stbn.bin
--- after the local-asset patch:
+```
+
+After the local-asset patch:
+
+```
 (no non-local requests)
--- patched, rm=1 / rm=0 (local .bin requests listed):
+```
+
+After the patch, with `all`: `rm=1` requested both local files; `rm=0` requested only `stars.bin`:
+
+```
 200	fetch	http://localhost:5847/atm/node_modules/@takram/three-atmosphere/assets/stars.bin
 200	fetch	http://localhost:5847/cache/takram/stbn.bin
+```
+
+```
 200	fetch	http://localhost:5847/atm/node_modules/@takram/three-atmosphere/assets/stars.bin
 ```
 
-KTX2 encode options (`lab/ktx/encode.mjs`):
+KTX2 encode options (`lab/ktx/encode.mjs`, lines 8–9):
 
 ```js
-etc1s_q128: { isUASTC: false, qualityLevel: 128, compressionLevel: 2, generateMipmap: true, isKTX2SRGBTransferFunc: true },
-uastc_zstd: { isUASTC: true, needSupercompression: true, generateMipmap: true, isKTX2SRGBTransferFunc: true },
+  etc1s_q128: { isUASTC: false, qualityLevel: 128, compressionLevel: 2, generateMipmap: true, isKTX2SRGBTransferFunc: true },
+  uastc_zstd: { isUASTC: true, needSupercompression: true, generateMipmap: true, isKTX2SRGBTransferFunc: true },
 ```
 
-KTX2 load under WebGPURenderer (`pages/ktx-check.html`):
+KTX2 load under WebGPURenderer (`pages/ktx-check.html`, lines 31–32; `KTX2Loader` imported from `three/addons/loaders/KTX2Loader.js` at line 21):
 
 ```js
-const loader = new KTX2Loader().setTranscoderPath('/atm/node_modules/three/examples/jsm/libs/basis/').detectSupport(renderer)
-tex = await loader.loadAsync(src)
+  const loader = new KTX2Loader().setTranscoderPath('/atm/node_modules/three/examples/jsm/libs/basis/').detectSupport(renderer)
+  tex = await loader.loadAsync(src)
 ```
 
 ---
@@ -694,6 +744,7 @@ tex = await loader.loadAsync(src)
 | `.../tools/physics2.py` → `out/physics2.txt` | Rayleigh → cd/m², Sun disc pre-exposure, point-star clip table, airglow limb |
 | `.../tools/earthshine.py`, `earthshine_tilt.py` → `out/earthshine*.txt` | cap integration, angular distribution |
 | `.../tools/gsd.py` → `out/gsd.txt` | pixel footprints |
+| `.../tools/star_visibility.py` → `out/star_visibility.txt` | limiting star magnitude per EV100, Sun-disc half-float limits |
 | `.../tools/sunset.py` → `out/sunset.txt` | orbital sunset durations |
 | `.../tools/tiles_glint.py` → `out/tiles_glint.txt` | land tile counts, resident sets, glint, parallax, shadows |
 | `.../tools/exif_ev.py` → `out/exif_ev.txt` | ISS photo EV100 (cache `assets-cache/exif/`) |
@@ -720,11 +771,14 @@ tex = await loader.loadAsync(src)
 - The rotation step of `matrixWorldToECEF`, which follows the docs but was not run.
 - An own Hillaire 2020 implementation was not prototyped.
 - KTX2 with an alpha water mask, single-channel KTX2 (BC4), normal maps in KTX2, and WebP/AVIF tiles were not encoded or measured.
-- Licences:
-  - GEBCO_08 terms;
+- Licences and rule 2 (PROMPT §3 allows NASA Earth, Moon and star data only):
+  - GEBCO_08 terms, and whether NASA-hosted but GEBCO-made relief and bathymetry count as NASA data;
   - the exact Earth Observatory credit sentence for Black Marble;
   - the licence of `stbn.bin`;
-  - whether Gaia-derived SVS maps carry ESA's share-alike terms.
+  - whether the Gaia-derived SVS star maps carry ESA terms, and whether they count as NASA data.
+- A NASA-only water mask at 8192×4096: the MODIS land-water mask tiles were fetched, but a WMS GetMap for that layer was not.
+- A faint-star source for V 8–11.5 (HEASARC Tycho-2 table not probed).
+- Whether a star at 1% of the clip luminance is visible after ACES and sRGB on a real display; the §5 limits use 1% and 50% as stated criteria.
 - Which BMNG month GIBS serves (no time dimension).
 - BMNG months other than 01, 04, 07 and 10 (URL pattern inferred).
 - Bit depth of the GEBCO `_grey_geo.tif`.
@@ -739,21 +793,22 @@ tex = await loader.loadAsync(src)
 2. Unpatched takram downloads `stars.bin` and `stbn.bin` from media.githubusercontent.com at runtime, which breaks rule 8. Setting `stbnTexture.url` does not help, because clones reset it. Patch the constants. With `raymarchScattering = false`, STBN is not loaded at all.
 3. takram LUTs are built asynchronously: the first frames are black until 4 `update` events have fired (0.3–0.6 s here).
 4. `aerialPerspective()` alone leaves space above the limb black; add `scene.backgroundNode = skyBackground()`.
-5. `luminanceScale` is a compile-time constant unless patched. Without the patch, night exposures need `toneMappingExposure` around 1e5 and half-float underflow risks.
+5. `luminanceScale` is a compile-time constant (1.3207e-5, the pre-exposure of EV100 15.95) unless patched. Without the patch, night exposures need `toneMappingExposure` from 6e4 (EV 0) to 4e6 (EV −6), and a dark sky of 1e-4 cd/m² becomes 1.3e-9 in the render target, below the smallest half-float value (6e-8), i.e. 0 [C].
 6. STBN grain is visible in single frames with raymarching on; it needs TRAA, or use `raymarchScattering = false`.
 7. takram stars default to `intensity = 1000` (×1000 too bright at night exposures) and `pointSize = 1`. SkyNode also shows the Moon and stars by default (`showMoon`, `showStars`).
 8. `renderer.library.addLight()` warns in r187. The equivalent call is `AtmosphereLight.registerNode(AtmosphereLightNode)`.
 9. `eoimages.gsfc.nasa.gov` is blocked; use `assets.science.nasa.gov` (same file names). The 8192 BMNG cloud map is 404 there.
 10. The BMNG "topo" and "topo.bathy" maps have fixed-direction relief shading and visible sea floor; use "base" plus normals.
 11. The Black Marble colour JPEG contains a dim blue surface; use the grey version for emission. Its cores are clipped at 255, and the epoch is 2016.
-12. SVS star maps clip bright stars (Sirius ≈ Vega) and smear stars into ovals near the poles. Use catalogue points for stars brighter than about V 7.
-13. HYG is CC BY-SA, not NASA. BSC5 from HEASARC is the NASA-hosted catalogue.
-14. Positions are J2000 (BSC5, SVS maps) while the model date is 1982–86. Precession is about 13′ (0.22°, 5 px at 60° FOV on 1440p) and must be applied for horizon-relative star positions.
-15. The 8192 maximum texture size (dossier 06) means 13500 and 21600 sources must be downsampled or tiled.
-16. ETC1S at 1:1 is blocky (34 dB) with muted greens; UASTC is 48 dB but 8× larger. Choose per tier.
-17. KTX2 textures are not flipped (row 0 at v = 0), unlike TextureLoader images.
-18. The VIIRS-derived cloud alpha reads snow and sea ice as cloud, and shows glint and swath stripes in the tropics; mask them.
-19. Above EV100 ≈ 14.6 the Sun disc fits in half float only on average; the limb-darkened centre and any EV ≤ 14.6 overflow. Clamp before bloom.
-20. GIBS tiles are 512² in EPSG:4326 with level-0 tiles of 288° (2×1, the last column half empty). Row and column come from 288/2^L degrees, not 360.
-21. Near-field tiles cannot stream at high time warp (nadir moves about 7,300 km/s at ×1000); switch to the global maps above about ×10.
-22. Earthshine is not "up to a quarter of sunlight" (PROMPT line 205). Under the station over bright cloud it reaches 0.72 × E_sun on nadir-facing surfaces, and 0.054 over ocean.
+12. SVS star maps clip bright stars: every star down to Altair (V 0.76) peaks at 1.0, and Sirius sums about the same as Vega. Use catalogue points for bright stars.
+13. BSC5 stops at V ≈ 8, and the SVS `milkyway` map omits all Hipparcos and Tycho stars (to V ≈ 11.5). Stars of V 8–11.5 are therefore in neither layer. HYG bins 8–10 carry 5.8e-5 lx, at least 14% of all starlight, and such stars reach ≥1% of clip at EV ≤ −3 (§5). Either accept the gap and record it in `docs/accuracy.md`, or add a faint-star source; HEASARC's Tycho-2 table was not probed.
+14. HYG is CC BY-SA, not NASA. BSC5 from HEASARC is the NASA-hosted catalogue.
+15. Positions are J2000 (BSC5, SVS maps) while the model date is 1982–86. Precession is about 13′ (0.22°, 5 px at 60° FOV on 1440p) and must be applied for horizon-relative star positions.
+16. Dossier 06 measured an 8192 texture limit in the sandbox, and there `WebGPURenderer` draws black for an oversized texture instead of downscaling it. Author for an 8192 maximum edge: 13500 and 21600 sources must be downsampled or tiled at build time.
+17. ETC1S at 1:1 is blocky (34 dB) with muted greens; UASTC is 48 dB but 8× larger. Choose per tier.
+18. KTX2 textures are not flipped (row 0 at v = 0), unlike TextureLoader images.
+19. The VIIRS-derived cloud alpha reads snow and sea ice as cloud, and shows glint and swath stripes in the tropics; mask them.
+20. The pre-exposed Sun disc overflows half float (65,504): the limb-darkened centre at EV100 < 14.92, the disc mean at EV100 < 14.60 (`out/star_visibility.txt`). The app's day EV 14.7 already overflows the centre to Inf before `post.ts` clamps it, so clamp in the Sun shader.
+21. GIBS EPSG:4326 tiles are 512², and a level-L tile spans 288/2^L degrees, not 360/2^L. The grid is therefore padded at coarse levels. L0 is 2×1 tiles; its second column holds only 72° of longitude, and the bottom 37.5% of each L0 tile is empty. L2 is 5×3 tiles with the last row half empty. From L3 (36°) on, the grid is exact. Row r = floor((90 − lat)/d), column c = floor((lon + 180)/d).
+22. Near-field tiles cannot stream at high time warp (nadir moves about 7,300 km/s at ×1000); switch to the global maps above about ×10.
+23. PROMPT §7.2 (line 205) says earthshine reaches "до четверти солнечной" (up to a quarter of sunlight). That holds only at the global-mean albedo: 0.27·E_sun on a nadir-facing surface with the Sun overhead. Under the station it ranges from 0.054·E_sun over ocean to 0.72·E_sun over bright cloud, so ρ must come from the map under the station.
