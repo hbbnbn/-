@@ -7,6 +7,7 @@
  */
 
 import { App, type ShotResult } from './app/app'
+import type { CheckReport } from './checks'
 import { parseUrlState } from './app/urlState'
 import { setLang, t } from './ui/i18n'
 import './ui/style.css'
@@ -14,7 +15,7 @@ import './ui/style.css'
 declare global {
   interface Window {
     __done?: boolean
-    __result?: ShotResult | null
+    __result?: ShotResult | CheckReport | null
     __error?: string
     __app?: App
   }
@@ -52,6 +53,15 @@ async function main(): Promise<void> {
 
   const canvas = document.getElementById('view')
   if (!(canvas instanceof HTMLCanvasElement)) throw new Error('Не найден холст #view')
+
+  if (state.test !== '') {
+    // Проверочная страница рендера: своя сцена, отчёт вместо кадра приложения.
+    const { runCheck } = await import('./checks')
+    document.getElementById('loading')?.remove()
+    window.__result = await runCheck(state.test, canvas, state)
+    window.__done = true
+    return
+  }
 
   const app = await App.create(canvas, state)
   window.__app = app

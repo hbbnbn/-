@@ -239,6 +239,20 @@ export class Engine {
     return this.picker.pick(this.camera, x, y, canvas.clientWidth || canvas.width, canvas.clientHeight || canvas.height)
   }
 
+  /**
+   * Линейные значения буфера сцены (после предэкспозиции, до ореола и тональной кривой)
+   * в прямоугольнике от левого верхнего угла кадра, в пикселях буфера. Для численных проверок.
+   */
+  readSceneLinear(x: number, yTop: number, width = 1, height = 1): Promise<Float32Array> {
+    return this.post.readLinear(this.renderer, x, yTop, width, height)
+  }
+
+  /** Размер буфера сцены в пикселях. */
+  get sceneBufferSize(): { width: number; height: number } {
+    const t = this.post.scenePass.renderTarget
+    return { width: t.width, height: t.height }
+  }
+
   /** Дожидается, пока видеокарта выполнит всё отправленное (нужно для съёмки кадров). */
   async finish(): Promise<void> {
     const backend = this.renderer.backend as {

@@ -15,6 +15,9 @@
  * Страница сообщает о готовности кадра через window.__done, сведения о кадре кладёт в
  * window.__result, ошибку — в window.__error (см. src/main.ts).
  *
+ * Ракурсы с параметром test=<имя> — численные проверки рендера (src/checks): страница сама
+ * сравнивает буфер кадра с расчётом и отдаёт отчёт; проваленная проверка считается ошибкой.
+ *
  * В песочнице нет видеокарты: оба бэкенда работают на программном рендере (SwiftShader).
  * Флаги запуска для WebGPU подобраны опытом, см. docs/research/06-threejs-platform.md.
  * Браузеры запускаются строго по одному: программный рендер занимает все ядра.
@@ -173,11 +176,23 @@ async function shootBackend(backend, views, base, o, report) {
         entry.console.push(`[harness] запрошен ${backend}, работает ${entry.result.backend}`)
         entry.backendMismatch = true
       }
+      if (entry.result && entry.result.check && entry.result.pass !== true) entry.checkFailed = true
       report.shots.push(entry)
-      const bad = entry.error || entry.timeout || entry.crashed || entry.backendMismatch || entry.console.length > 0
+      const bad = entry.error || entry.timeout || entry.crashed || entry.backendMismatch || entry.checkFailed || entry.console.length > 0
       if (!o.quiet) {
-        const stats = entry.result ? `${Math.round((entry.result.triangles || 0) / 1000)}k tri, ${entry.result.drawCalls} calls` : 'нет данных'
+        const r = entry.result
+        const stats = !r
+          ? 'нет данных'
+          : r.check
+            ? `проверка ${r.check}: ${r.items.filter((i) => i.pass).length}/${r.items.length}`
+            : `${Math.round((r.triangles || 0) / 1000)}k tri, ${r.drawCalls} calls`
         console.log(`${bad ? '✗' : '✓'} ${backend.padEnd(6)} ${view.name.padEnd(28)} ${String(entry.ms).padStart(6)} мс  ${stats}`)
+        if (r && r.check) {
+          for (const i of r.items) {
+            const tol = i.relative ? `±${+(i.tolerance * 100).toFixed(2)} %` : `±${i.tolerance}`
+            console.log(`    ${i.pass ? '✓' : '✗'} ${i.name.padEnd(14)} ожидалось ${i.expected.toPrecision(5)}, получено ${Number(i.measured).toPrecision(5)} (${tol})  ${i.about}`)
+          }
+        }
         for (const line of entry.console) console.log(`    ${line}`)
         if (entry.error) console.log(`    [error] ${String(entry.error).slice(0, 800)}`)
       }
@@ -280,7 +295,7 @@ async function main() {
 
   fs.mkdirSync(o.out, { recursive: true })
   fs.writeFileSync(path.join(o.out, 'report.json'), JSON.stringify(report, null, 1))
-  const failed = report.shots.filter((s) => s.error || s.timeout || s.crashed || s.backendMismatch || s.console.length > 0)
+  const failed = report.shots.filter((s) => s.error || s.timeout || s.crashed || s.backendMismatch || s.checkFailed || s.console.length > 0)
   if (!o.quiet) console.log(`Кадров: ${report.shots.length}, с замечаниями: ${failed.length}. Отчёт: ${path.relative(ROOT, path.join(o.out, 'report.json'))}`)
   process.exit(failed.length > 0 ? 2 : 0)
 }
