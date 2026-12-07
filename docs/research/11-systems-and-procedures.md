@@ -2,7 +2,7 @@
 
 Topic key `systems`. Compiled 2026-12-07. Units: metres, degrees, kg, s, N; pressure also in mm Hg where the instruments and sources use it (1 mm Hg = 133.32 Pa). Confidence tags: [A] two or more independent sources agree; [B] one credible source; [C] measured or computed by me (object and method named); [D] my estimate or inference. Times are UTC unless marked ДМВ (декретное московское время, UTC+3, the time base of Savinykh's diary) or МСК (Moscow civil time: UTC+4 in summer time, 31 Mar – 29 Sep 1985; UTC+3 otherwise). Source keys are in §13, lab scripts at the end. Every Russian quotation was checked word for word against a local copy of its source.
 
-Fact-check pass (topic key `systems-verify`, 2026-12-07): 36 claims were re-checked against evidence independent of the original citation: other publications, my own SGP4 runs (python-sgp4 with my own Sun and shadow code, not the project's satellite.js scripts), my own 300–600 dpi readings of the SOYCOM drawings, the Soyuz T-13 element sets, and arithmetic. Errors are corrected in place and marked "(corrected, §16)"; evidence and verdicts are in §16 Verification log. Biggest changes:
+Fact-check pass (topic key `systems-verify`, 2026-12-07): 43 claims were re-checked against evidence independent of the original citation: other publications, my own SGP4 runs (python-sgp4 with my own Sun and shadow code, not the project's satellite.js scripts), my own 300–600 dpi readings of the SOYCOM drawings, the Soyuz T-13 element sets, and arithmetic. Errors are corrected in place and marked "(corrected, §16)"; evidence and verdicts are in §16 Verification log. Biggest changes:
 - Fig. 8-9: Ω_ЛВ max is ≈1.45× higher than first read (0.17 °/s at 1 km, 0.35 °/s inside 0.4 km); ρ'min is −3 m/s, not −1.5; the 25-min isochrone starts at 3.4 km.
 - Thrusters: ДПО-Б 21/22/25/26 are radial (K2 resolved). The direction of the aft ДПО-Б cant is disputed and no longer fixes the CoM.
 - The ССВП limits rest on SOYCOM alone, so they are [B].
@@ -97,7 +97,7 @@ Numbers and planes are from SOYCOM КДУ Fig. 1 (p. 122; the same drawing as ko
 | Lateral ±Y (parallel pair) / ±Z (splayed pair) | 270 N / 263 N → 0.041 / 0.040 m/s² | |
 | One aft ДПО-Б alone | ≈280 N·m (lever ≈2.1 m) → ≈0.65 °/s² if the nozzles point toward the axis as printed; ≈10–50 N·m if they point outward | [D], K19 |
 | КТДУ | 3 089 N → 0.47 m/s² | |
-| Pitch or yaw, one ДПО-М | 26 N × 2.9 m = 75 N·m → 0.17 °/s² (pair 0.34 °/s²) | |
+| Pitch or yaw, one ДПО-М | 26 N × 2.8–2.9 m ≈ 75 N·m → 0.17 °/s² (pair 0.34 °/s²) | |
 | Roll, one ДПО-М at r ≈ 1.1 m | 29 N·m → 0.37 °/s² | |
 | Time to reach 0.8 °/s | ≈2.5–5 s | |
 | Minimum impulse bit | ≈0.05–0.1 s per firing | [D] not published |
@@ -923,7 +923,7 @@ A single-set SGP4 run with a low-precision Sun gives ±10–20 s on these events
 - **E50**: «Ракетно-космическая корпорация «Энергия» имени С. П. Королёва 1946–1996» (RKK Energia, 1996), online at testpilot.ru/espace/bibl/energia-50 (as cited in dossier 03); local text `refs/systems/energia50`. Igla's pointing requirement; 1970s docking practice; the T-13 method (anti-missile radars, crew inputs to the БЦВМ, 7 km manual start, 0.7–0.8 odds); Soyuz T radio and life support; the DOS-1 heritage list; the chronology (Progress-24 21 June – 16 July; T-13 6 June – 26 Sept 1985). Calls the T-13 target system «Курс» in error.
 
 **Secondary accounts of the 1985 rescue**
-- **KON**: И. Конюхов, «Подлинная история «Салюта-7»», VK, 16 Dec 2023, https://vk.ru/@6045331-salyut-7. Careful popular article. The spare С-190 frame and the operator restart; ЛПР-1 «Каралон» (1Д13), ВП-1 and the "crab" approach; Б3-36 and Velcro; 35th orbit; 200 m hover; ЦУП «Заря»; work in turns; the spit test and dew risk; the Dzhanibekov effect; T-6 and T-8 Igla failures; the fallback deorbit plan; the 500 km boost. Says 10 battery blocks.
+- **KON**: И. Конюхов, «Подлинная история «Салюта-7»», VK, 16 Dec 2023, https://vk.ru/@6045331-salyut-7. Careful popular article. The spare С-190 frame and the operator restart; ЛПР-1 «Каралон» (1Д13), ВП-1 and the "crab" approach; Б3-36 and Velcro; 35th orbit (off by two: the element sets give the 33rd, K17); 200 m hover; ЦУП «Заря»; work in turns; the spit test and dew risk; the Dzhanibekov effect; T-6 and T-8 Igla failures; the fallback deorbit plan; the 500 km boost (wrong: 474 km, K20). Says 10 battery blocks.
 - **HB1**: habr 401989, «Как на самом деле сближались со станцией «Салют-7»». ЛПР-1 rather than a tank rangefinder; equipment at the right window; change to the standard handles at ≈50 m; cites A. Kostin's interview.
 - **HB2**: habr 215627, «Советская операция по спасению мертвой космической станции», a translation of an article by Nickolai Belakovski. Failure sequence and 13:20:51 МСК; Igla link at 20–25 km; night-vision devices; 7 + 1 batteries and the battery-4 sensor; 16 wires; transcripts (frozen «Родник» valve, one regenerator).
 - **HB3**: habr 216973, «Салют-7. Ремонт на орбите». Station first seen ≈10 km away; automatic approach to 2.5 km; "медленно вращалась".
@@ -962,7 +962,7 @@ A single-set SGP4 run with a low-precision Sun gives ±10–20 s on these events
 |---|---|---|---|---|
 | R1 | https://commons.wikimedia.org/wiki/File:Igla_docking_system_antennas.jpg | CC BY-SA 2.0 (MarcRic, Flickr) | Igla antenna layout on target and ship | Line drawing titled "Igla System — Diagram of antennas position". Colour legend at upper left: red transmit, blue receive, green transmit/receive. Lower left, "Passive Spacecraft": a Salyut seen from the front quarter (forward section with round portholes), with two red transmit antennas A on long booms, two blue receive antennas B on booms and a red transmit dish C on a lattice mast over the forward section. Upper right, "Active Spacecraft": a Soyuz with a green transmit/receive dish D on a lattice mast over the БО, blue receive antennas B on booms at the БО front and at the aft skirt, and a small red transmit antenna E on a short boom below the hull |
 | R2 | CrewManual1999.pdf, printed p. 108 (drawings) and p. 109 (Fig. 6 caption) | NASA contract deliverable, no licence stated; reference only | РУО law and the ГВЦ cycle | Top, Fig. 5: Q_руо (°/с) against «откл. РУО»: flat dead zone, linear rise to 0,8 at МУ, steeper to 2,4 at ЖУ, flat beyond; mirror-symmetric; legend «МУ-мягкий упор, ЖУ-жесткий упор». Bottom, Fig. 6: Earth at the centre («центр Земли») with dashed local-vertical lines «МВ»; «Солнце» at upper right with sun rays; the ship drawn at eight numbered orbit positions with X and Y arrows; labels ω_закр = 2,2 °/с, ω'z = 0,75 °/с, ω''z = 0,067 °/с, ω_РО АК; an «НП» arrow for the flight direction. Right-hand legend «Положения ТК на орбите» lists the eight steps of §2.5 |
-| R3 | same PDF, printed p. 184 (PDF 182), Figs 8-8 and 8-9 | as R2 | manual approach criteria | Fig. 8-9: x axis ρ in metres (labels "10 00" … "40 00", grid 200 m); y axis ρ' in m/s (0–8, grid 1) with ω_лв; lower half Ω_лв in °/s with a "0,2" tick. Bold curves: ρ'max (0 → 5 at 1 km → 8 at 2.8 km, flat); a second bold curve (0 → 3.4 at 1 km → 5 at 2.4 km, flat); in the lower half a bold Ω_лв curve and a bold horizontal line labelled "ρ'min". Thin S-curves are the isochrones "15", "20", "25". Caption «Рис. 8-9: Критерии перехода в режим ручного управления и потребное время на ручное сближение до зависания» |
+| R3 | same PDF, printed p. 184 (PDF 182), Figs 8-8 and 8-9 | as R2 | manual approach criteria | Fig. 8-9: x axis ρ in metres (labels "10 00" … "40 00", grid 200 m); y axis ρ' in m/s (0–8, grid 1) with ω_лв; lower half Ω_лв in °/s with a "0,2" tick, its label box centred on the second grid line below the ρ axis (0.1 °/s per cell). Bold curves: ρ'max (0 → 5 at 1 km → 8 at 2.8 km, flat); a second bold curve (0 → 3.5 at 1 km → 5 at 2.3 km, flat); in the lower half a bold Ω_лв curve (0.35 °/s near the origin, 0.08 at 5 km) and a bold horizontal line labelled "ρ'min", 3 cells below the axis (−3 m/s). Thin S-curves are the isochrones "15", "20", "25". Caption «Рис. 8-9: Критерии перехода в режим ручного управления и потребное время на ручное сближение до зависания» |
 | R4 | same PDF, printed p. 86, Fig. 4 | as R2 | ЛПР-1 | Plan view of the binocular-like body with two eyecups at the bottom; a «ВЫКЛ/ВКЛ» switch at left, a small gauge window in the middle, a «ПОДСВ.» «ВЫКЛ/ВКЛ» switch at lower right; arrow "А". "Вид А": side view with the «ИЗМЕРЕНИЕ» buttons 1 and 2 above an eyecup. Below, «ОКУЛЯР ИНДИКАТОРА (ЛЕВЫЙ)»: a circle with a row of 5 range digits and three small lamps, with leader lines to «индикатор дальности», «индикатор наличия цели ближе установленной минимальной дальности», «индикатор отсутствия зондирующего импульса (при этом во всех разрядах высвечиваются нули)», «индикатор готовности к измерению (зеленый)», «индикатор разрядки аккумулятора (красный)», «индикатор наличия нескольких целей» |
 | R5 | same PDF, printed p. 64, Fig. 1 | as R2 | СКГС leak-check plumbing | Station «ОС» at left and ship «ТК» at right: drogue cone with the probe head inside; «Резиновое уплотнение» at the ring; «КВД СУ-ОБ» with its valve and «Заглушка КСД СУ» on the station side at top left; «Заглушка ручного выравнивания давления» on the station side at mid-left; «БП» and «МП» marked at the bottom of the joint. A dashed «Блок клапанов» on the ship holds ККС, ККТ and КВД БО-СУ; «КСД СУ» at the top; lines to «МДДА (КЭИ)» and «МДДА (РТС)» and to the «МВ» dial. Above the drawing, the limits table (МВ 1–960 mm Hg, < 2; КЭИ 1–1000, "<95"; БП 250 l; МП 2,5 l; feed < 1 min from the БО, < 30 min from the ОБ). Legend items 1–16 below |
 | R6 | same PDF, printed p. 122, КДУ Fig. 1; also https://www.kosmonavtika.com/vaisseaux/soyouz/tech/kdu/fig3-2-6.jpg | as R2; kosmonavtika © | thruster numbering | side and end views of the ПАО with ДПО-Б 13–26 and ДПО-М 1–12 by plane; basis of §2.3 |
@@ -1002,3 +1002,99 @@ Scripts in `/tmp/claude-0/s/134213740655/scratchpad/refs-tools/systems/` (scratc
 - `h2t.py`, `get.sh`, `wikitext.sh`, `pdfpages.py`, `tx_dump.py`: fetch and text helpers.
 
 Downloads are in `/tmp/claude-0/s/134213740655/scratchpad/refs/systems/` (CrewManual1999.pdf, S13138.txt, energia50/, igla_antennas_800.jpg, globus-w600.jpg, wiki and HTML sources). Rendered manual pages are in `scratchpad/work/soycom_pages/` and `scratchpad/work/crops11/`.
+
+Fact-check files (scratch; may be wiped):
+- Scripts in `/tmp/claude-0/s/134213740655/scratchpad/refs-tools/systems-verify/`:
+  - `orb.py`: python-sgp4 with my own low-precision Sun, conical shadow, GMST, geodetic and elevation code; commands for elements, light, β, sub-point, НИП passes and height trends.
+  - `t13nodes.py`: ascending-node count for Soyuz T-13.
+  - `t13h.py`: T-13 mean heights.
+  - `wt.sh`, `h2t.py`: fetch and text helpers.
+- Downloads in `/tmp/claude-0/s/134213740655/scratchpad/refs/systems-verify/`: S13138, S15804, GCAT satcat, CrewManual1999.pdf, wiki pages, kosmonavtika figures.
+- Derived texts and 300–600 dpi page renders in `/tmp/claude-0/s/134213740655/scratchpad/work/systems-verify/`.
+
+## 16. Verification log (fact-check pass `systems-verify`, 2026-12-07)
+
+Method:
+- Each claim was checked against evidence that does not depend on the source the dossier cites: another publication, my own reading of a drawing at higher resolution, my own computation with different code, or arithmetic.
+- Orbit events were recomputed with python-sgp4 (the Vallado port) and my own Sun, shadow and elevation code. The dossier's [C] values came from the project's satellite.js scripts, so the two computations share only the element sets.
+- Verdicts:
+  - confirmed: the independent evidence agrees;
+  - corrected: changed in place, marked "(corrected, §16)";
+  - disputed: sources or readings conflict; both are kept, with a recommendation;
+  - unverifiable: no independent evidence was reachable.
+
+| # | Claim as it stood (section) | Independent evidence | Verdict |
+|---|---|---|---|
+| 1 | Soyuz T launch mass 6 850 kg [A] (§2.1) | GCAT: total 6 850 kg, descent module 2 850 kg; ru.wiki «Союз Т-13»: 6.85 t | confirmed |
+| 2 | КТДУ-426 3 089 N at Isp 292 s → ≈1.07 kg/s; ДПО Isp ≈245 s (§2.2) | arithmetic: 3 089/(292 × 9.807) = 1.079 kg/s; ДПО-Б 130–137 N at 55 g/s → 241–254 s; ДПО-М 26.5 N at 11 g/s → 246 s | confirmed (internal consistency; no new source for the thrust, K1 stays) |
+| 3 | Derived accelerations: 0.077, 0.041, 0.47 m/s²; 0.17 °/s² pitch, 0.37 °/s² roll per ДПО-М (§2.4) | recomputed with 6 600 kg, I_yy 2.5 × 10⁴, I_xx 4.5 × 10³ | confirmed; ±Z pair refined to 263 N (0.040 m/s²) for the 13° splay |
+| 4 | 2.3 kg of propellant per m/s on the КТДУ, 2.7 on the ДПО-Б (§2.1) | m/(Isp·g0): 6 600/2 864 = 2.30; ДПО-Б at 245 s 2.75, or 2.9 for the canted aft set | confirmed |
+| 5 | ДПО-Б 21/22/25/26 "radial by my reading, tangential per dossier 02" (K2) | SOYCOM КДУ Fig. 1, section B-B, at 300 and 600 dpi: radial nozzles, each pair splayed ≈±13° about its plane, construction lines through the centre; 9–12 tangential; 19/20 and 23/24 radial and parallel. Kosmonavtika photo fig3-2-9 (Soyuz TM-33) labels 25, 26, 17, 10, 12 on plane IV | corrected: K2 resolved as radial |
+| 6 | Aft ДПО-Б 13–16 "canted 20° outward; lines of action cross the axis near x ≈ 3.9, i.e. near the CoM" [C] (§2.3) | Same figure at 600 dpi, plus the separately drawn kosmonavtika redraw fig3-2-8. The 20° lies between the ship axis and a nozzle axis that runs aft and toward the axis: 13, at the top, slopes down; 15, at the bottom, slopes up, less clearly. The KOS text gives only "un angle de 20° avec l'axe longitudinal"; the aft-bulkhead photo fig3-2-7 is inconclusive | disputed (K19). Both readings kept; default as printed. The closing force 4F cos 20° is the same either way |
+| 7 | Soyuz CoM x ≈ 3.9–4.2 m, partly inferred from the cant (§2.4) | module build-up (dossier 02 masses and stations, wings 2 × 60 kg): 4.17 m at launch, 4.10 m at 6.6 t | corrected: 4.1–4.2 m [D], cant inference removed |
+| 8 | I_yy ≈ I_zz 2.5–3 × 10⁴, I_xx 4–5 × 10³ kg·m² [D] (§2.4) | same build-up: I_yy 2.4–2.5 × 10⁴, I_zz 2.3 × 10⁴, I_xx 4.6–5 × 10³ | confirmed; range widened to 2.3–3 × 10⁴ |
+| 9 | РУО law: dead zone 15–20 %, 0.8 °/s at МУ, 2.4 °/s at ЖУ reached at 1.4–1.45 × the МУ travel (§2.5) | my own measurement on SOYCOM Fig. 5: dead zone ≈16 %, ЖУ at 1.41–1.44 × | confirmed |
+| 10 | ОСК ≤ 15 min, 1.5°, < 1 kg; ИСКТ ≤ 1.1 °/h; turns at 3.5 and 0.3 °/s, ≤ 120 s (§2.5) | word-for-word re-read of SOYCOM p. 109 | confirmed (transcription only; still a single source) |
+| 11 | ЛПР-1: 145–6000 m, ±10 m, 6.7°, 5 s, 4 ± 1 s, 300 shots, 5 h; military spec 145 m – 20 km, ±3.5 m, ×7, 2.5 kg (§3.4) | SOYCOM pp. 86–87 re-read; ru.wiki «ЛПР-1» (citing military encyclopaedias) re-read; the two specs are compatible | confirmed |
+| 12 | Fig. 8-9 ρ'max: 8 m/s beyond 2.8 km, 5 at 1 km, ≈2.5 at 0.5 km (§3.4) | my 400 dpi digitisation on the 200 m × 1 m/s grid: 2.57, 5.05, 5.92, 6.75, 7.62, 8.0 m/s at 0.5, 1.0, 1.5, 2.0, 2.5, 2.8 km | confirmed (±0.15 m/s) |
+| 13 | Second bold curve 5 → 3.4 → 1.7 m/s, "probably the lower bound" (§3.4) | same digitisation: 1.80, 3.47, 4.71 m/s at 0.5, 1.0, 2.0 km, 5.0 from 2.3 km. The «ρ'min» label belongs to a different line | values confirmed; interpretation withdrawn, meaning open |
+| 14 | Ω_ЛВ max 0.05–0.25 °/s (§3.4) | The "0,2" label box is centred on the second grid line below the ρ axis, so 0.1 °/s per cell. Readings: 0.35 (ρ ≤ 0.38 km), 0.30 (0.5), 0.23 (0.75), 0.17 (1.0), 0.12 (1.5), 0.10 (2.0), 0.09 (2.5–3.5), 0.08 (5 km). SOYCOM's Kurs criterion, \|Ω\| < 0.3 °/s at ρ < 400 m, fits | corrected (≈1.45× higher) |
+| 15 | ρ'min ≈ −1.5 m/s [C, ambiguous] (§3.4) | the bold line lies 3.0 cells below the axis from ρ = 0 to 2.76 km, and the 20- and 25-min isochrones end on it | corrected: −3 m/s |
+| 16 | Isochrones cross ρ' = 0 at 1.0, 2.1 and 3.2 km (summary, §3.4) | digitised crossings 1.00, 2.12, 3.40 km | corrected: 3.4 km for 25 min |
+| 17 | ССВП contact limits [A SOYCOM, KOS] (§3.6) | KOS's ССВП pages credit SoyCOM for their figures; no other primary found (the NTRS ISS-mechanism paper has no Soyuz limits). Values re-read on SOYCOM pp. 60 and 144 | corrected tag: [B], values unchanged |
+| 18 | T-13 launch 06:39:52, docking 08:50 UTC, 50.17 h (§3.2) | ru.wiki «Союз Т-13»; GCAT (separation 06:48:40, docking 08:50) | confirmed |
+| 19 | "Station seen on the 35th orbit" (§3.2, from KON) | S15804 element sets: revolution field 5 at 6 June 13:51, 31 at 8 June 05:14. My node count from separation gives 33 ascending nodes before docking, the 33rd at 08:16:10 | corrected: sighting on the 33rd orbit, docking on the 34th (K17) |
+| 20 | 8 June sunrise 08:09:10 at 22.1°S 43.9°W; shadow 09:06:00; 08:50 over 35.8°N 109.8°E; 14:36 over the eastern USA (§4, §8.3, §11.4) | re-run: 08:09:05 at 22.3°S 44.1°W; penumbra 09:05:43; 35.75°N 109.79°E; 37.9°N 85.9°W | confirmed |
+| 21 | Docking pass 08:30:30–08:49:30 (el ≥ 5°); contact "at the end of" it (summary, §4.1) | re-run: 08:30:29–08:49:29. Улан-Удэ stays above 0° until 08:50:59 | confirmed; annotated: contact ≈30 s after the 5° loss of signal |
+| 22 | 8 June pass table: 12 passes, ≈176 min, silent ≈15:00–22:14 (§8.4) | re-run with all 20 sites of §8.2: 12 passes, 177.5 min, every start and end within ±0.5 min. The table itself sums to 176.2 min | confirmed |
+| 23 | β and day/night per date (§11.1, §5.3) | re-run: 1982-05-13 −3.62°; 1984-07-25 +47.38°; 1985-06-08 −28.43°; 06-10 −28.35°; 06-14 −21.99°; 06-18 −9.46°; 06-23 +9.63°; 1985-09-25 −19.33°; 1986-05-28 −30.13°. 1983-06-28: day 54.8, night 36.1 min | confirmed |
+| 24 | 1983-06-28 β −12.5°, listed against the 06-27 20:47 set (§11.1) | −12.5° holds only at 12:00 on 28 June, with the next set; −10.7° at 00:00, −12.3° at the T-9 docking (10:46) | corrected: time base added |
+| 25 | Element table, raw lines, periods and mean heights (§11.1, §11.2) | parsed the same S13138 file independently: epochs, elements and periods (1440/n) match; heights within 0.5 km (μ convention) | confirmed |
+| 26 | Decay trends −234, −281, −67, −45…−60, −132, −76 m/day; ndot ≈290 m/day (§5.7) | own regression on mean heights: −238, −281, −68, −41…−59, −140, −74; ndot-implied 286 m/day | confirmed |
+| 27 | Archive manoeuvres: 1983 +10 km; 1984 +14.5 and +13.3 km; Sept 1985 +0.8 km (§5.7) | +10.1 (06-23 04:27–12:01), +14.5, +13.3 (in the gap), +0.7 km | confirmed |
+| 28 | Aug 1986: MHH 475 km and KON "до 500 км", tagged [A] together (§5.7) | archive: 331.8 → 358.6 → 465.3 → 472.1 → 474.4 km mean from 17 to 23 Aug, e ≈ 0.00001 | corrected: 474.4 km; KON is wrong (K20) |
+| 29 | 2 Aug 1985 light and Evpatoria passes; 23 June sunrise 02:47:00 (§9.2, §11.4) | re-run: sunrise 07:16:14; shadows 08:12:38–08:47:53, 09:44:19–10:19:33, 11:15:59–11:51:12; Evpatoria 07:40:19–07:45:19, 09:13:59–09:21:39, 10:49:49–10:56:59, 12:25:49–12:32:49; 09:12:30 over 32.7°N 13.7°E; 23 June sunrise 02:46:58 with docking at 49.9°N 32.5°E | confirmed |
+| 30 | Salyut-7 19 824 kg [A] (summary, §5.1) | GCAT, MHH and ru.wiki quote it, but dossier 01 (Spaceflight 1987 on Glushko's tables) shows it is the Salyut-6 figure; ≈19 920 kg is implied for Salyut-7 | disputed: [B]; use 19.9 ± 0.1 t |
+| 31 | Complex masses ≈33.6 t and 43–47 t (sum 46.7) (§5.1) | GCAT: Progress-24 7 250 kg (flagged uncertain), Kosmos-1686 19 000 kg, Soyuz T-14 6 850 kg; sums 33.7 and 45.7 t | corrected: 45.7 t |
+| 32 | Array panels 2.75 × 6.3 m, "≈52 m² measured" (§6.1, K8) | dossier 01's own fact-check measured the 1985 top view: 2.95 × 6.55 m from R 1.7, so 3 × 2.95 × 6.55 ≈ 58 m² outline | corrected |
+| 33 | Bus voltage "not found", model 27–28.5 V (§6.1, §6.4) | ru.wiki «Союз Т-13» (citing tainy.info): the failed sensor cut the arrays off "при достижении номинального напряжения 34 вольта"; SOYCOM p. 55: Soyuz TM network 23–34 V | gap filled: 23–34 V window, 34 V charge cut-off |
+| 34 | "18 НИП ground stations" (summary) | the §8.2 table lists 19 НИП plus the ЦКП | corrected |
+| 35 | Call signs T-5 to T-15 [B SF] (§8.5) | ru.wiki mission infoboxes give the same eleven call signs | confirmed: [A] |
+| 36 | Orlan-Д/ДМ 400 hPa, 73.5/88 kg, 5/6 h (§9.1) | ru.wiki (Zvezda data: 0.4 +0.01/−0.05 kgf/cm²) and en.wiki give the same masses and autonomy | confirmed; pressure refined to 0.40 kgf/cm² = 392 hPa |
+| 37 | Orlan reduced-pressure mode ≈0.27 kgf/cm² [D] (§9.1) | a targeted search found only the 0.4 kgf/cm² main mode | unverifiable; stays [D] |
+| 38 | Delivery of the Orlan-ДМ: Progress-24 or Kosmos-1669 (K16) | McDowell's Orlan table says "Kosmos-1669?" but dates the row "1985 Jun 21?", the Progress-24 launch date; ru.wiki «Салют-7» names Kosmos-1669 | disputed: still open, leans Kosmos-1669 |
+| 39 | Manual approach from 4.4 km (SAV) vs 7 km (E50) (K3) | LOZ (habr 2022): ballistics delivered T-13 "на 5 км" | disputed (unchanged); 4.4 km for manual control |
+| 40 | T-13 refit: rangefinder at the window, night-vision devices [A] (§2.1) | KZC (Roscosmos text): "прибор ночного видения и лазерный дальномер" on the window | confirmed |
+| 41 | Station dynamics arithmetic (§5.2, §5.4, §5.6) | Recomputed: 0.17 / 0.34 / 0.66 °/s² for the bare station; 0.15 and 0.018 °/s² for the complex; 0.1–0.5 kg to spin it up to 0.3 °/s; gravity-gradient torque 1.5 n² ΔI = 0.35 N·m; aerodynamic torque 0.01–0.04 N·m; 1 km ≈ 0.57 m/s. Complex with Progress: my build-up gives 2.0 × 10⁶ kg·m² against the dossier's 2.5 × 10⁶ | confirmed (within [D]) |
+| 42 | T-13 example state (§4.1) | recomputed: ρ 7.17 km, ρ' −12.81 m/s, 2.68 m/s across the line of sight (0.021 °/s), straight-line miss 1.47 km | confirmed |
+| 43 | Globus: a 0.01 min period error → 4–5 km along track per orbit (§10.1) | 0.01/91.7 × 40 000 km = 4.4 km | confirmed |
+
+**Internal consistency** (step 3 of the check):
+- Arithmetic that holds:
+  - the §8.4 durations sum to 176.2 min;
+  - every period in §11.1 equals 1440/n;
+  - every epoch in §11.2 converts to the §11.1 date and time;
+  - ДМВ/МСК/UTC conversions in §4.2 agree (11:50 ДМВ = 12:50 МСК = 08:50 UTC);
+  - the 1985 summer-time dates are right;
+  - the §4.1 example state reproduces its stated range, rate and miss;
+  - 4.4 km to contact took 36 min (08:14 → 08:50).
+- Fixed:
+  - the summary's 18 НИП (19 + ЦКП in the table);
+  - array axis x 5.3 (dossier 01 now 5.4);
+  - panel 2.75 × 6.3 (dossier 01 now 2.95 × 6.55);
+  - CoM inferred from a disputed cant;
+  - the Kosmos-1686 complex sum.
+- Flagged, not changed: OFF's РО length of 9.1 m against its own sections (7.4 m), per dossier 01.
+
+**Coverage against the brief** (items 1–10):
+- Item 1, Soyuz dynamics: CoM and inertia were rebuilt from module masses; thruster directions settled except the aft cant.
+- Item 2, rendezvous: the БПС fallback was added; the Fig. 8-9 criteria were corrected.
+- Item 3, T-13 scenario: added the phasing orbit (298 × 334 km), the orbit count and the low-elevation contact.
+- Item 4, station dynamics: the Aug 1986 boost profile was added.
+- Item 5, power: added the 34 V cut-off, the Soyuz 23–34 V bus and the TM battery capacities for scale.
+- Items 6 and 9, atmosphere and instruments: unchanged; spot-checked arithmetic only.
+- Item 7, communications: station count fixed; passes confirmed; call signs raised to [A].
+- Item 8, Orlan: pressure refined; suit numbers added.
+- Item 10, orbit: every [C] value was reproduced with independent code.
+
+Remaining gaps are listed in §15 (items 2, 4–7, 12 and 15 above all).
