@@ -200,6 +200,7 @@ export class App {
     const engine = await Engine.create({
       canvas,
       backend: state.backend,
+      depth: state.depth,
       quality: QUALITY[state.q],
       studio: state.sky === 'studio',
       trackTimestamp: options.trackTimestamp === true,

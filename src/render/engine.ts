@@ -30,6 +30,7 @@ import { SUN_ILLUMINANCE, exposureFromEv100 } from './exposure'
 import { type PickHit, Picker } from './picker'
 import { FramePipeline } from './post'
 import type { QualityPreset } from './quality'
+import { SunShadowNode } from './sunShadow'
 
 export type BackendKind = 'webgpu' | 'webgl2'
 
@@ -49,6 +50,11 @@ export interface EngineOptions {
   studio: boolean
   /** Замерять время проходов на видеокарте (запросы меток времени); только для диагностики. */
   trackTimestamp?: boolean
+  /**
+   * Схема глубины: `auto` — обратная, где доступна, иначе логарифмическая; `log` — только
+   * логарифмическая (проверка запасного пути на машине, где обратная есть).
+   */
+  depth?: 'auto' | 'log'
 }
 
 export interface FrameStats {
@@ -80,8 +86,11 @@ export class Engine {
   /** Экспозиция кадра, EV100. */
   ev100 = 14.7
 
-  /** Радиус области вокруг центра станции, накрываемой теневой картой Солнца, м. */
+  /** Радиус области вокруг центра станции, накрываемой картой теней всего комплекса, м. */
   shadowRadius = 18
+
+  /** Тени от Солнца: каскады у камеры и карта всего комплекса (src/render/sunShadow.ts). */
+  readonly sunShadow: SunShadowNode
 
   readonly stats: FrameStats = { triangles: 0, drawCalls: 0, frameMs: 0 }
 
@@ -107,6 +116,7 @@ export class Engine {
     renderer.toneMappingExposure = 1
     renderer.outputColorSpace = SRGBColorSpace
     renderer.shadowMap.enabled = true
+    // Фильтр у теней Солнца свой (полутень от диска); тип карты влияет только на запасной фильтр.
     renderer.shadowMap.type = PCFShadowMap
 
     this.studio = options.studio
@@ -118,9 +128,11 @@ export class Engine {
 
     const sun = this.sunLight
     sun.castShadow = true
-    sun.shadow.mapSize.set(options.quality.shadowMapSize, options.quality.shadowMapSize)
-    sun.shadow.bias = -0.0002
-    sun.shadow.normalBias = 0.01
+    // Собственная карта у источника не заводится: тень строит узел с картами уровней.
+    this.sunShadow = new SunShadowNode(sun, options.quality.shadow)
+    this.sunShadow.camera = this.camera
+    this.sunShadow.radius = this.shadowRadius
+    ;(sun.shadow as unknown as { shadowNode: SunShadowNode }).shadowNode = this.sunShadow
     this.scene.add(sun, sun.target)
     this.scene.add(this.earthLight, this.earthLight.target, this.ambient)
 
@@ -157,8 +169,9 @@ export class Engine {
       forceWebGL: !wantWebGpu,
       // Запрашиваются обе схемы (досье 06, раздел 3): обратная глубина с плавающим буфером выигрывает
       // там, где доступна; на WebGL2 без расширения EXT_clip_control рендерер переходит на
-      // логарифмическую, а не на обычную, которая на таких расстояниях непригодна.
-      reversedDepthBuffer: true,
+      // логарифмическую, а не на обычную, которая на таких расстояниях непригодна. `depth=log`
+      // запрашивает только логарифмическую.
+      reversedDepthBuffer: options.depth !== 'log',
       logarithmicDepthBuffer: true,
     })
     await renderer.init()
@@ -225,22 +238,13 @@ export class Engine {
     const sun = this.sunLight
     // Свет не выключается (`visible`), а гаснет яркостью: переключение видимости пересобирает все
     // материалы — 1–1,5 с на каждом восходе и заходе (досье 07, раздел 8.3). В тени Земли не
-    // перерисовывается и теневая карта: она там не нужна.
+    // перерисовываются и карты теней (`autoUpdate` читает узел теней): они там не нужны.
     sun.intensity = sunE * exposure
     sun.shadow.autoUpdate = sunE > 0
     sun.target.position.copy(centre)
     sun.position.copy(centre).addScaledVector(sunDirection, this.shadowRadius * 3)
-    const sc = sun.shadow.camera
-    const r = this.shadowRadius
-    if (sc.right !== r) {
-      sc.left = -r
-      sc.right = r
-      sc.top = r
-      sc.bottom = -r
-      sc.near = r
-      sc.far = r * 5
-      sc.updateProjectionMatrix()
-    }
+    this.sunShadow.anchor.copy(centre)
+    this.sunShadow.radius = this.shadowRadius
 
     // Грубая оценка света от Земли: альбедо 0,3, коэффициент видимости диска 0,9,
     // косинус зенитного угла Солнца в подспутниковой точке.
@@ -296,6 +300,7 @@ export class Engine {
   dispose(): void {
     this.post.dispose()
     this.picker.dispose()
+    this.sunShadow.dispose()
     this.renderer.dispose()
   }
 

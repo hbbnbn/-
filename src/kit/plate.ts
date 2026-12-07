@@ -41,7 +41,7 @@ export type Contour = ContourPoint[]
 export type ContourLike = readonly (readonly [number, number])[]
 
 function positive(value: number, what: string): void {
-  if (!(value > 0) || !Number.isFinite(value)) throw new Error(`${what} должен быть положительным числом`)
+  if (!(value > 0) || !Number.isFinite(value)) throw new Error(`${what}: нужно положительное число, получено ${value}`)
 }
 
 /** Убрать совпадающие соседние точки и повтор первой точки в конце. */
@@ -578,7 +578,77 @@ function triangulate(outer: Float64Array, holes: readonly Float64Array[]): Trian
     }
   }
   repairSlivers(tris, xy)
+  repairTJunctions(tris, xy)
   return { xy, tris }
+}
+
+/**
+ * Убрать T-образные стыки: если на стороне треугольника лежит чужая вершина (у отверстий, стороны
+ * которых лежат на одной прямой, earcut иногда проводит одну длинную сторону поверх нескольких
+ * коротких), треугольник делится веером в этих вершинах.
+ */
+function repairTJunctions(tris: number[], xy: Float64Array): void {
+  const n = xy.length / 2
+  const box = loopBox(xy)
+  const size = Math.max(box.x1 - box.x0, box.y1 - box.y0, 1e-9)
+  const tol = 1e-9 * Math.max(1, size)
+  // Равномерная сетка вершин.
+  const cells = Math.max(1, Math.min(1024, Math.ceil(Math.sqrt(n) / 2)))
+  const cellSize = size / cells
+  const grid = new Map<number, number[]>()
+  const cellOf = (x: number, y: number): [number, number] => [
+    Math.min(cells - 1, Math.max(0, Math.floor((x - box.x0) / cellSize))),
+    Math.min(cells - 1, Math.max(0, Math.floor((y - box.y0) / cellSize))),
+  ]
+  for (let i = 0; i < n; i++) {
+    const [cx, cy] = cellOf(xy[2 * i]!, xy[2 * i + 1]!)
+    const key = cx + cy * cells
+    const list = grid.get(key)
+    if (list) list.push(i)
+    else grid.set(key, [i])
+  }
+  const found: { v: number; s: number }[] = []
+  for (let t = 0; t < tris.length; t += 3) {
+    for (let e = 0; e < 3; e++) {
+      const a = tris[t + e]!
+      const b = tris[t + ((e + 1) % 3)]!
+      const c = tris[t + ((e + 2) % 3)]!
+      const ax = xy[2 * a]!
+      const ay = xy[2 * a + 1]!
+      const dx = xy[2 * b]! - ax
+      const dy = xy[2 * b + 1]! - ay
+      const len2 = dx * dx + dy * dy
+      if (len2 === 0) continue
+      const len = Math.sqrt(len2)
+      const [c0x, c0y] = cellOf(Math.min(ax, ax + dx) - tol, Math.min(ay, ay + dy) - tol)
+      const [c1x, c1y] = cellOf(Math.max(ax, ax + dx) + tol, Math.max(ay, ay + dy) + tol)
+      found.length = 0
+      for (let gy = c0y; gy <= c1y; gy++) {
+        for (let gx = c0x; gx <= c1x; gx++) {
+          const list = grid.get(gx + gy * cells)
+          if (!list) continue
+          for (const v of list) {
+            if (v === a || v === b || v === c) continue
+            const px = xy[2 * v]! - ax
+            const py = xy[2 * v + 1]! - ay
+            const along = (px * dx + py * dy) / len
+            if (along <= tol || along >= len - tol) continue
+            if (Math.abs(px * dy - py * dx) / len > tol) continue
+            found.push({ v, s: along })
+          }
+        }
+      }
+      if (found.length === 0) continue
+      found.sort((p, q) => p.s - q.s)
+      const chain = [a, ...found.map((f) => f.v), b]
+      tris[t] = chain[0]!
+      tris[t + 1] = chain[1]!
+      tris[t + 2] = c
+      for (let k = 1; k < chain.length - 1; k++) tris.push(chain[k]!, chain[k + 1]!, c)
+      // Треугольник заменён: проверяем его заново с первой стороны.
+      e = -1
+    }
+  }
 }
 
 /** Убрать треугольники нулевой высоты делением соседа за их длинной стороной. */
@@ -1165,7 +1235,10 @@ export function ribbedPanel(builder: MeshBuilder, o: RibbedPanelOptions): void {
     const side = (2 * ht) / Math.sqrt(3)
     const inset = o.ribThickness / 2
     // Вписанная окружность ячейки (ht/3), уменьшенная на половину ребра, должна вмещать фрезу.
-    if (!(ht / 3 - inset > minPocket / 2)) throw new Error('Рёбра слишком толстые для такого шага: ячейки не помещаются')
+    const inradius = ht / 3 - inset
+    if (!(inradius > minPocket / 2)) throw new Error('Рёбра слишком толстые для такого шага: ячейки не помещаются')
+    // Обрезки ячеек у окантовки, в которые не вписывается круг в треть полного, остаются сплошными.
+    const minInradius = Math.max(minPocket / 2, inradius / 3)
     const pr = o.pocketRadius ?? Math.min(0.006, 0.15 * ht)
     const rows = Math.ceil(innerW / ht) + 2
     const cols = Math.ceil(innerL / side) + 3
@@ -1191,8 +1264,8 @@ export function ribbedPanel(builder: MeshBuilder, o: RibbedPanelOptions): void {
         for (const tri of [up, down]) {
           const clipped = clipToBox(tri, clipBox)
           if (clipped.length < 3) continue
-          // Ячейка слишком мала, чтобы в неё вошла фреза со скруглением, — остаётся сплошной.
-          const shrunk = offsetContour(clipped, -minPocket / 2)
+          // Слишком малый обрезок ячейки остаётся сплошным.
+          const shrunk = offsetContour(clipped, -minInradius)
           if (!shrunk || Math.abs(contourArea(shrunk)) < 1e-10) continue
           pockets.push({ contour: filletContour(clipped, Math.max(pr, floorRadius), lod), depth: o.ribHeight, floorRadius })
         }

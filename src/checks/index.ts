@@ -23,6 +23,11 @@ export interface CheckItem {
   /** Допуск: доля от ожидаемого (`relative`) либо абсолютная величина. */
   tolerance: number
   relative: boolean
+  /**
+   * Нижняя граница вместо допуска: пункт проходит, если измеренное не меньше её (ожидаемое —
+   * справочное физическое значение). Тогда `tolerance` не используется.
+   */
+  minimum?: number
   pass: boolean
   /** Справочный пункт: выводится в отчёт, но в итог проверки не входит (возможность ещё не сделана). */
   informational?: boolean
@@ -45,6 +50,11 @@ export function compare(name: string, about: string, expected: number, measured:
   const error = Math.abs(measured - expected)
   const limit = relative ? tolerance * Math.abs(expected) : tolerance
   return { name, about, expected, measured, tolerance, relative, pass: Number.isFinite(measured) && error <= limit }
+}
+
+/** Пункт с нижней границей: измеренное должно быть не меньше `minimum`; `expected` — справочное значение. */
+export function atLeast(name: string, about: string, expected: number, measured: number, minimum: number): CheckItem {
+  return { name, about, expected, measured, tolerance: 0, relative: false, minimum, pass: Number.isFinite(measured) && measured >= minimum }
 }
 
 const CHECKS: Record<string, (canvas: HTMLCanvasElement, state: UrlState) => Promise<CheckReport>> = {

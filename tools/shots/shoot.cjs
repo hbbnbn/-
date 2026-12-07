@@ -205,7 +205,12 @@ async function shootBackend(backend, views, base, o, report) {
         console.log(`${bad ? '✗' : '✓'} ${backend.padEnd(6)} ${view.name.padEnd(28)} ${String(entry.ms).padStart(6)} мс  ${stats}`)
         if (r && r.check) {
           for (const i of r.items) {
-            const tol = i.relative ? `±${+(i.tolerance * 100).toFixed(2)} %` : `±${i.tolerance}`
+            const tol =
+              typeof i.minimum === 'number'
+                ? `не меньше ${i.minimum}`
+                : i.relative
+                  ? `±${+(i.tolerance * 100).toFixed(2)} %`
+                  : `±${+i.tolerance.toPrecision(4)}`
             const mark = i.pass ? '✓' : i.informational ? 'i' : '✗'
             console.log(`    ${mark} ${i.name.padEnd(16)} ожидалось ${i.expected.toPrecision(5)}, получено ${Number(i.measured).toPrecision(5)} (${tol})  ${i.about}`)
           }

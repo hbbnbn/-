@@ -10,7 +10,10 @@
  *  - в изломе кольцо сечения лежит в биссекторной плоскости, поэтому толщина на прямых участках точная;
  *  - на замкнутом пути остаточный поворот сечения (голономия параллельного переноса) распределяется
  *    равномерно по длине, так что шов не перекручен;
- *  - скругления изломов строит filletPath() из sweep.ts.
+ *  - изломы скругляются дугами, как в filletPath() из sweep.ts, но дуга разбивается так, чтобы
+ *    внутренняя сторона изгиба не выворачивалась и при радиусе изгиба, близком к радиусу трубы;
+ *  - если путь изогнут круче радиуса сечения (кольца соседних точек сходятся внутри сечения),
+ *    генератор не строит вывернутую сетку, а сообщает об ошибке.
  *
  * Развёртка в метрах: u — по окружности сечения (угол × радиус), v — вдоль оси пути;
  * на плоских торцах — координаты в плоскости торца.
@@ -18,7 +21,6 @@
 import { Matrix4, Quaternion, Vector3 } from 'three'
 import type { GrabSegment } from '../craft/part'
 import type { MeshBuilder } from './mesh'
-import { filletPath } from './sweep'
 import { type Lod, arcSegments, chordTolerance, circleSegments } from './tess'
 
 const EPS = 1e-9
@@ -204,36 +206,133 @@ function densify(pts: readonly Vector3[], maxStep: number, closed: boolean): Vec
 }
 
 /**
- * Скругление изломов с радиусом, своим для каждой вершины (повторно использует filletPath()).
- * Проверяет, что фактический радиус (filletPath уменьшает его на коротких отрезках) не меньше minRadius.
+ * Запас по сходу колец сечения радиуса radius на отрезках ломаной. Кольцо в точке пути лежит
+ * в биссекторной плоскости излома, и его точка в направлении o (поперёк отрезка) смещена вдоль
+ * отрезка на −R·(o·a), где a = t/(d·t), t — биссектриса излома, d — направление отрезка. Поэтому на
+ * отрезке длины l кольца сходятся не ближе l − R·|a₁ − a₀|. Возвращает наименьшее отношение
+ * l / (R·|a₁ − a₀|) (меньше единицы — стенка с внутренней стороны изгиба вывернется, треугольники
+ * перевернутся), наименьший зазор l − R·|a₁ − a₀|, м, и номера этих отрезков.
+ * Совпадающих соседних точек в пути быть не должно.
+ */
+function bendClearance(pts: readonly Vector3[], closed: boolean, radius: number): { ratio: number; segment: number; gap: number; gapSegment: number } {
+  const n = pts.length
+  const segs = closed ? n : n - 1
+  const d = new Float64Array(3 * segs)
+  const len = new Float64Array(segs)
+  for (let i = 0; i < segs; i++) {
+    const a = pts[i]!
+    const b = pts[(i + 1) % n]!
+    const l = a.distanceTo(b)
+    len[i] = l
+    d[3 * i] = (b.x - a.x) / l
+    d[3 * i + 1] = (b.y - a.y) / l
+    d[3 * i + 2] = (b.z - a.z) / l
+  }
+  const a0 = [0, 0, 0]
+  const a1 = [0, 0, 0]
+  /** Биссектриса в точке k, делённая на её проекцию на отрезок i; false — излом на 180°. */
+  const scaled = (k: number, i: number, out: number[]): boolean => {
+    const si = closed ? (k - 1 + segs) % segs : Math.max(0, k - 1)
+    const so = closed ? k % segs : Math.min(k, segs - 1)
+    const tx = d[3 * si]! + d[3 * so]!
+    const ty = d[3 * si + 1]! + d[3 * so + 1]!
+    const tz = d[3 * si + 2]! + d[3 * so + 2]!
+    const dot = tx * d[3 * i]! + ty * d[3 * i + 1]! + tz * d[3 * i + 2]!
+    if (!(dot > 1e-12)) return false
+    out[0] = tx / dot
+    out[1] = ty / dot
+    out[2] = tz / dot
+    return true
+  }
+  let ratio = Infinity
+  let segment = -1
+  let gap = Infinity
+  let gapSegment = -1
+  for (let i = 0; i < segs; i++) {
+    if (!scaled(i, i, a0) || !scaled((i + 1) % n, i, a1)) return { ratio: 0, segment: i, gap: -Infinity, gapSegment: i }
+    const shift = radius * Math.hypot(a1[0]! - a0[0]!, a1[1]! - a0[1]!, a1[2]! - a0[2]!)
+    if (!(shift > 0)) continue
+    const r = len[i]! / shift
+    if (r < ratio) {
+      ratio = r
+      segment = i
+    }
+    if (len[i]! - shift < gap) {
+      gap = len[i]! - shift
+      gapSegment = i
+    }
+  }
+  return { ratio, segment, gap, gapSegment }
+}
+
+/**
+ * Сплайн через точки с допуском уровня детализации. Если грубая ломаная сплайна изломится круче
+ * радиуса сечения radius (кольца соседних точек сойдутся), допуск уменьшается, пока излом не станет
+ * допустимым; если не помогает и это (круче радиуса изогнута сама кривая), ошибку выдаст sweepRound().
+ */
+function smoothPath(points: readonly Vector3[], closed: boolean, alpha: number | undefined, lod: Lod, radius: number): Vector3[] {
+  let tolerance = chordTolerance(lod)
+  let path = catmullRom(points, { closed, alpha, tolerance })
+  while (tolerance > 1e-5 && bendClearance(cleanPath(path, closed), closed, radius).ratio <= 1.01) {
+    tolerance /= 4
+    path = catmullRom(points, { closed, alpha, tolerance })
+  }
+  return path
+}
+
+/**
+ * Скругление изломов дугами радиуса radiusAt(i), как в filletPath() из sweep.ts. Радиус уменьшается,
+ * если касательные не помещаются в половины соседних отрезков; если и тогда он не больше minRadius
+ * (радиуса сечения), — ошибка. Радиус меньше 1,05 minRadius увеличивается до этого значения, а дуга
+ * разбивается так, чтобы ломаная не подходила к центру изгиба ближе (r + minRadius)/2: внутренняя
+ * сторона трубы на изгибе не сжимается в складку и не выворачивается.
  */
 function roundCorners(pts: Vector3[], radiusAt: (i: number) => number, closed: boolean, lod: Lod, minRadius: number): Vector3[] {
   const n = pts.length
   if (n < 3) return pts
   const out: Vector3[] = []
   if (!closed) out.push(pts[0]!)
+  const d1 = new Vector3()
+  const d2 = new Vector3()
+  const axis = new Vector3()
+  const center = new Vector3()
+  const radial = new Vector3()
+  const q = new Quaternion()
+  const rMin = minRadius * 1.05
   for (let i = closed ? 0 : 1; i < (closed ? n : n - 1); i++) {
     const prev = pts[(i - 1 + n) % n]!
     const p = pts[i]!
     const next = pts[(i + 1) % n]!
     const r = radiusAt(i)
-    _a.subVectors(p, prev)
-    _b.subVectors(next, p)
-    const l1 = _a.length()
-    const l2 = _b.length()
-    const turn = Math.acos(Math.max(-1, Math.min(1, _a.dot(_b) / (l1 * l2))))
+    d1.subVectors(p, prev)
+    d2.subVectors(next, p)
+    const l1 = d1.length()
+    const l2 = d2.length()
+    d1.divideScalar(l1)
+    d2.divideScalar(l2)
+    const turn = Math.acos(Math.max(-1, Math.min(1, d1.dot(d2))))
     if (r <= 0 || turn < 1e-6) {
       out.push(p)
       continue
     }
-    const effective = Math.min(r, (Math.min(l1, l2) * 0.5) / Math.tan(turn / 2))
-    if (effective < minRadius * (1 - 1e-9)) {
+    const fit = (Math.min(l1, l2) * 0.5) / Math.tan(turn / 2)
+    const rr = Math.min(Math.max(r, rMin), fit)
+    if (rr < rMin * (1 - 1e-12)) {
       throw new Error(
-        `Излом в точке ${i}: отрезки слишком коротки для изгиба радиусом ${r} м (помещается ${effective.toPrecision(3)} м, нужно не меньше ${minRadius} м)`,
+        `Излом в точке ${i}: отрезки слишком коротки для изгиба радиусом ${r} м (помещается ${fit.toPrecision(3)} м, нужно больше ${minRadius} м)`,
       )
     }
-    const arc = filletPath([prev, p, next], r, lod)
-    for (let k = 1; k < arc.length - 1; k++) out.push(arc[k]!)
+    // Шаг дуги — по допуску прогиба и так, чтобы апофема ломаной была не меньше (rr + minRadius)/2.
+    const maxStep = 2 * Math.acos(Math.min(1, (rr + minRadius) / (2 * rr)))
+    const steps = Math.max(arcSegments(rr, turn, lod, 2), Math.ceil(turn / maxStep - 1e-9))
+    const start = p.clone().addScaledVector(d1, -rr * Math.tan(turn / 2))
+    axis.crossVectors(d1, d2).normalize()
+    center.crossVectors(axis, d1).normalize().multiplyScalar(rr).add(start)
+    radial.subVectors(start, center)
+    for (let k = 0; k <= steps; k++) {
+      q.setFromAxisAngle(axis, (turn * k) / steps)
+      out.push(radial.clone().applyQuaternion(q).add(center))
+    }
   }
   if (!closed) out.push(pts[n - 1]!)
   return out
@@ -678,6 +777,16 @@ function sweepRound(builder: MeshBuilder, path: readonly Vector3[], spec: RoundS
   }
   const f = transportFrames(pts, closed, spec.up)
   const n = pts.length
+  // Кольца соседних точек должны расходиться и в худшем месте не ближе нескольких микрометров:
+  // иначе внутренняя стенка изгиба вывернется или сожмётся в складку из вырожденных треугольников.
+  const clearance = bendClearance(pts, closed, R)
+  if (clearance.ratio <= 1 + 1e-4 || clearance.gap < 5e-6) {
+    const k = clearance.ratio <= 1 + 1e-4 ? clearance.segment : clearance.gapSegment
+    const a = pts[k]!
+    const c = pts[(k + 1) % n]!
+    const at = [(a.x + c.x) / 2, (a.y + c.y) / 2, (a.z + c.z) / 2].map((x) => x.toFixed(3)).join('; ')
+    throw new Error(`Путь изогнут круче радиуса сечения ${R} м около точки (${at}): стенка с внутренней стороны изгиба вывернется`)
+  }
   const segCount = closed ? n : n - 1
   const bStart = spec.capStart ? b : 0
   const bEnd = spec.capEnd ? b : 0
@@ -921,7 +1030,7 @@ function sweepRound(builder: MeshBuilder, path: readonly Vector3[], spec: RoundS
 }
 
 function checkRadius(radius: number, what = 'Радиус'): void {
-  if (!(radius > 0) || !Number.isFinite(radius)) throw new Error(`${what} должен быть положительным числом`)
+  if (!(radius > 0) || !Number.isFinite(radius)) throw new Error(`${what}: нужно положительное число, получено ${radius}`)
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -971,7 +1080,11 @@ export interface PathTubeOptions {
   lod?: Lod
   /**
    * Радиус изгиба по оси трубы в изломах пути, м. Ноль (по умолчанию) — излом срезан «на ус», как
-   * у сварного угла. Не может быть меньше радиуса трубы; если отрезки пути коротки для изгиба, — ошибка.
+   * у сварного угла. Не может быть меньше радиуса трубы; радиус меньше 1,05 радиуса трубы
+   * увеличивается до этого значения (иначе внутренняя сторона изгиба сжимается в складку). Если
+   * касательные изгиба не помещаются в половины соседних отрезков, радиус в этом изломе уменьшается
+   * до помещающегося; если и он меньше 1,05 радиуса трубы — ошибка. Излом «на ус» на отрезке, короче
+   * которого кольца соседних изломов сходятся внутри сечения, тоже даёт ошибку.
    */
   bendRadius?: number
   /** Радиус канала, м. Если задан, труба полая: канал виден с открытых концов, торец — кольцо. */
@@ -1000,7 +1113,7 @@ export interface PathTubeOptions {
 
 /**
  * Труба круглого сечения вдоль ломаной: трубопровод, поручень, кабелепровод.
- * Изломы скругляются радиусом bendRadius (filletPath), сечение переносится без закручивания.
+ * Изломы скругляются радиусом bendRadius, сечение переносится без закручивания.
  */
 export function tube(builder: MeshBuilder, points: readonly Vector3[], radius: number, options: PathTubeOptions = {}): void {
   checkRadius(radius, 'Радиус трубы')
@@ -1058,13 +1171,15 @@ export interface CableOptions {
 
 /**
  * Кабель: гладкий сплайн Катмулла — Рома через опорные точки и круглая оболочка вдоль него.
+ * Если на грубом уровне детализации ломаная сплайна изламывается круче радиуса кабеля, сплайн
+ * разбивается мельче; если круче радиуса изогнута сама кривая (резкий поворот у близких точек), — ошибка.
  * Для уже готовой плотной ломаной (например, из sagged()) дешевле вызвать tube() с creaseAngle = π.
  */
 export function cable(builder: MeshBuilder, points: readonly Vector3[], radius: number, options: CableOptions = {}): void {
   checkRadius(radius, 'Радиус кабеля')
   const lod = options.lod ?? 0
   const closed = options.closed ?? false
-  const path = catmullRom(points, { closed, alpha: options.alpha, lod })
+  const path = smoothPath(points, closed, options.alpha, lod, radius)
   sweepRound(
     builder,
     path,
@@ -1230,7 +1345,7 @@ export function cableBundle(builder: MeshBuilder, points: readonly Vector3[], ra
     envelope = Math.max(envelope, d + radii[i]!)
     maxOffset = Math.max(maxOffset, d)
   }
-  let axis = catmullRom(points, { closed, alpha: options.alpha, lod })
+  let axis = smoothPath(points, closed, options.alpha, lod, envelope)
   const axisLength = pathLength(axis, closed)
   if (closed && twist !== 0) twist = Math.round(twist * axisLength) / axisLength
   if (twist !== 0 && maxOffset > 0) {
@@ -1337,8 +1452,12 @@ export function coiledCable(builder: MeshBuilder, points: readonly Vector3[], o:
   if (!(o.pitch > 2 * o.wireRadius)) throw new Error('Шаг витков должен быть больше диаметра провода, иначе витки пересекутся')
   if (!(o.coilRadius > o.wireRadius)) throw new Error('Радиус витков должен быть больше радиуса провода')
   const lod = o.lod ?? 0
-  const axis0 = catmullRom(points, { alpha: o.alpha, lod })
-  const perTurn = Math.max(6, circleSegments(o.coilRadius, lod))
+  const axis0 = smoothPath(points, false, o.alpha, lod, o.coilRadius + o.wireRadius)
+  // Виток — винтовая линия с радиусом кривизны rc = (r² + (шаг/2π)²)/r. Точек на виток столько, чтобы
+  // ломаная не подходила к центру кривизны ближе середины между rc и радиусом провода.
+  const c = o.pitch / TWO_PI
+  const rc = (o.coilRadius * o.coilRadius + c * c) / o.coilRadius
+  const perTurn = Math.max(6, circleSegments(o.coilRadius, lod), Math.ceil(Math.PI / Math.acos((rc + o.wireRadius) / (2 * rc)) - 1e-9))
   const axis = densify(axis0, o.pitch / perTurn, false)
   const f = transportFrames(axis, false, o.up)
   const t = new Vector3()

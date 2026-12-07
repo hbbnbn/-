@@ -83,6 +83,9 @@ function checkLattice(o: { length: number; bays: number; chordRadius: number; br
   if (o.pattern !== undefined && o.pattern !== 'warren' && o.pattern !== 'pratt' && o.pattern !== 'x') throw new Error(`Неизвестная схема решётки: ${o.pattern}`)
 }
 
+/** Золотой угол, рад: последовательные повороты на него не повторяются. */
+const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5))
+
 /** Общая решётка: пояса вдоль X, грани с раскосами по схеме, узловые шары. */
 function lattice(builder: MeshBuilder, s: LatticeSpec): TrussResult {
   const { bays } = s
@@ -150,7 +153,10 @@ function lattice(builder: MeshBuilder, s: LatticeSpec): TrussResult {
   // Раскосы и стойки: концы — внутри узловых шаров (или на оси пояса, если шаров нет).
   const trim = rn > 0 ? Math.sqrt(Math.max(0, 0.9 * rn * rn - rb * rb)) : 0
   const dir = new Vector3()
+  const seam = new Vector3()
+  const helper = new Vector3()
   const seen = new Set<string>()
+  let count = 0
   for (let k = 0; k < links.length; k += 4) {
     const ca = links[k]!
     const ia = links[k + 1]!
@@ -169,8 +175,16 @@ function lattice(builder: MeshBuilder, s: LatticeSpec): TrussResult {
     if (trim > 0) {
       a.addScaledVector(dir, trim)
       b.addScaledVector(dir, -trim)
+      strut(builder, a, b, rb, { lod })
+    } else {
+      // Без шаров торцы стержней сходятся в одной точке на оси пояса. Швы сечений поворачиваются
+      // на «золотой» угол от стержня к стержню, чтобы вершины торцов разных стержней не совпадали
+      // (иначе у общих рёбер торцов оказалось бы по четыре треугольника).
+      helper.set(Math.abs(dir.x) < 0.9 ? 1 : 0, Math.abs(dir.x) < 0.9 ? 0 : 1, 0)
+      seam.crossVectors(dir, helper).normalize()
+      seam.applyAxisAngle(dir, GOLDEN_ANGLE * count++)
+      strut(builder, a, b, rb, { lod, up: seam })
     }
-    strut(builder, a, b, rb, { lod })
   }
   // Узлы.
   const m = new Matrix4()

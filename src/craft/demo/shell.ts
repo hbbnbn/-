@@ -10,7 +10,11 @@
  */
 
 import { Matrix4, Quaternion, Vector3 } from 'three'
-import { cylinder, hollowCylinder } from '../../kit/primitives'
+import { bendMesh } from '../../kit/deform'
+import { lathe } from '../../kit/lathe'
+import { buildMesh } from '../../kit/mesh'
+import { cylinder, hollowCylinder, roundedBox } from '../../kit/primitives'
+import { outline } from '../../kit/profile'
 import {
   type Generatrix,
   type UnrolledSurface,
@@ -19,6 +23,7 @@ import {
   boltCircle,
   capsule,
   circleContour,
+  curveVertices,
   dish,
   frustum,
   nozzle,
@@ -33,13 +38,14 @@ const MOUNT = 'demo.shell'
 /** Начала образцов по оси X, м. */
 const X = {
   frustum: 0,
-  capsule: 0.85,
-  dish: 2.45,
-  nozzle: 3.25,
-  radiator: 4.1,
-  hullPanel: 5.75,
-  blanketCylinder: 7.4,
-  blanketCone: 8.9,
+  ogive: 0.85,
+  capsule: 2.0,
+  dish: 3.6,
+  nozzle: 4.4,
+  radiator: 5.25,
+  hullPanel: 6.9,
+  blanketCylinder: 8.55,
+  blanketCone: 10.05,
 } as const
 
 /** Поворот, переводящий +X в направление dir. */
@@ -75,16 +81,40 @@ export const parts: PartDef[] = [
     })
   }),
 
-  sample('capsule', 'Газовый баллон', 'Gas bottle', (out, ctx) => {
+  sample('ogive', 'Обтекатель: касательная оживала', 'Fairing: tangent ogive', (out, ctx) => {
+    // Оживала основанием Ø0,5 м и длиной 0,6 м по curveVertices, с цилиндрической юбкой 0,12 м.
+    const R = 0.25
+    const L = 0.6
+    const rho = (R * R + L * L) / (2 * R)
+    const nose = curveVertices((x) => [x, Math.sqrt(Math.max(0, rho * rho - (L - x) ** 2)) + R - rho], 0, L, { lod: ctx.lod, smoothEnd: true })
+    nose[0] = { x: 0, y: 0 }
+    const b = out.surface('composite.terracotta')
+    b.withTransform(at(X.ogive, 0, 0), () => {
+      lathe(b, outline([...nose, { x: L + 0.12, y: R, fillet: 0.006 }, { x: L + 0.12, y: 0 }], { lod: ctx.lod }), { lod: ctx.lod })
+    })
+  }),
+
+  sample('capsule', 'Газовый баллон на хомутах', 'Gas bottle with strap bands', (out, ctx) => {
+    const r = 0.2
     const b = out.surface('paint.grey.light')
     b.withTransform(at(X.capsule, 0, 0), () => {
-      capsule(b, { radius: 0.2, length: 0.95, lod: ctx.lod })
+      capsule(b, { radius: r, length: 0.95, lod: ctx.lod })
     })
     // Горловина с вентилем.
     const m = out.surface('metal.steel')
     m.withTransform(at(X.capsule + 0.95 - 0.004, 0, 0), () => {
       frustum(m, { radiusStart: 0.032, radiusEnd: 0.026, length: 0.04, bevel: 0.003, lod: ctx.lod })
     })
+    // Хомуты: плоская полоса 30 × 1,5 мм, согнутая по баллону (bendMesh), с разрывом под замок внизу.
+    const t = 0.0015
+    const strap = bendMesh(
+      buildMesh((s) =>
+        s.withTransform(at(0, t / 2, 0), () => roundedBox(s, { size: [0.03, t, 2 * Math.PI * r * 0.94], radius: 0.0006, lod: ctx.lod })),
+      ),
+      { radius: r, lod: ctx.lod },
+    )
+    const a = out.surface('metal.aluminium')
+    for (const x of [0.3, 0.65]) a.append(strap, at(X.capsule + x, 0, 0))
   }),
 
   sample('dish', 'Рефлектор антенны', 'Antenna reflector', (out, ctx) => {

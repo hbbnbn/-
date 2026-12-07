@@ -47,7 +47,7 @@ export async function runPhotometry(canvas: HTMLCanvasElement, state: UrlState):
   canvas.style.width = `${width}px`
   canvas.style.height = `${height}px`
 
-  const engine = await Engine.create({ canvas, backend: state.backend, quality: QUALITY[state.q], studio: true })
+  const engine = await Engine.create({ canvas, backend: state.backend, depth: state.depth, quality: QUALITY[state.q], studio: true })
   engine.setSize(width, height, 1)
   const { scene, camera, sunLight: sun } = engine
   scene.background = new Color(0, 0, 0)

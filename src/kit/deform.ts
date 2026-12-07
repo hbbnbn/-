@@ -1,7 +1,7 @@
 /**
  * Деформации готовых сеток и служебные измерения.
  *
- * Все функции принимают MeshData и возвращают новую MeshData, не меняя входную. Сетка может
+ * Деформации принимают MeshData и возвращают новую MeshData, не меняя входную. Сетка может
  * содержать совпадающие по положению вершины с разными нормалями или развёрткой (жёсткие рёбра,
  * швы развёртки): функции, которым важна связность, склеивают вершины по положению с допуском.
  *
@@ -9,6 +9,12 @@
  *   meshArea   — площадь поверхности, м²;
  *   meshVolume — объём со знаком по теореме о дивергенции, м³ (положителен для замкнутой сетки
  *                с нормалями наружу; для незамкнутой — величина без геометрического смысла).
+ *
+ * Измельчение (сетка остаётся согласованной, без Т-образных стыков):
+ *   refineMesh     — деление рёбер пополам по условию на концы ребра;
+ *   sliceTriangles — разрез треугольников (троек номеров вершин) по линиям уровня поля; работает
+ *                    со своими массивами вершин генератора, так bendMesh режет деталь поперёк изгиба;
+ *   splitTriangle  — один шаг деления треугольника по серединам рёбер (общий для refineMesh и bentPlate).
  */
 import type { MeshData } from './mesh'
 import { type Lod, chordTolerance } from './tess'
@@ -416,6 +422,10 @@ export type SplitTest = (ax: number, ay: number, az: number, bx: number, by: num
  * поэтому соседние треугольники делят общее ребро одинаково — сетка остаётся согласованной, без
  * Т-образных стыков (в том числе через швы развёртки, где вершины совпадают по положению).
  * Атрибуты середины — среднее концов (нормаль нормируется).
+ *
+ * Деление анизотропно (делятся только рёбра, которым это нужно), но у длинной узкой полосы число
+ * треугольников растёт как (длина / шаг)^1,58: если направление измельчения известно заранее,
+ * дешевле сначала разрезать сетку линиями уровня (sliceTriangles), как это делает bendMesh.
  */
 export function refineMesh(mesh: MeshData, needsSplit: SplitTest, maxPasses = 16): MeshData {
   const pos: number[] = Array.from(mesh.positions)
@@ -423,11 +433,10 @@ export function refineMesh(mesh: MeshData, needsSplit: SplitTest, maxPasses = 16
   const uv: number[] = Array.from(mesh.uvs)
   let tris: number[] = Array.from(mesh.indices)
   const mid = new Map<number, number>()
-  const STRIDE = 67108864
   const midpoint = (a: number, b: number): number => {
     const lo = a < b ? a : b
     const hi = a < b ? b : a
-    const key = lo * STRIDE + hi
+    const key = lo * EDGE_STRIDE + hi
     const cached = mid.get(key)
     if (cached !== undefined) return cached
     const ax = pos[a * 3]!
@@ -441,23 +450,9 @@ export function refineMesh(mesh: MeshData, needsSplit: SplitTest, maxPasses = 16
       return -1
     }
     const m = pos.length / 3
-    if (m >= STRIDE) throw new Error('Измельчение сетки: слишком много вершин')
+    if (m >= EDGE_STRIDE) throw new Error('Измельчение сетки: слишком много вершин')
     pos.push((ax + bx) / 2, (ay + by) / 2, (az + bz) / 2)
-    let nx = nrm[a * 3]! + nrm[b * 3]!
-    let ny = nrm[a * 3 + 1]! + nrm[b * 3 + 1]!
-    let nz = nrm[a * 3 + 2]! + nrm[b * 3 + 2]!
-    const len = Math.sqrt(nx * nx + ny * ny + nz * nz)
-    if (len > 1e-12) {
-      nx /= len
-      ny /= len
-      nz /= len
-    } else {
-      nx = nrm[a * 3]!
-      ny = nrm[a * 3 + 1]!
-      nz = nrm[a * 3 + 2]!
-    }
-    nrm.push(nx, ny, nz)
-    uv.push((uv[a * 2]! + uv[b * 2]!) / 2, (uv[a * 2 + 1]! + uv[b * 2 + 1]!) / 2)
+    pushAverage(nrm, uv, a, b, 0.5)
     mid.set(key, m)
     return m
   }
@@ -471,8 +466,7 @@ export function refineMesh(mesh: MeshData, needsSplit: SplitTest, maxPasses = 16
       const ab = midpoint(a, b)
       const bc = midpoint(b, c)
       const ca = midpoint(c, a)
-      const split = (ab >= 0 ? 1 : 0) + (bc >= 0 ? 1 : 0) + (ca >= 0 ? 1 : 0)
-      if (split === 0) {
+      if (ab < 0 && bc < 0 && ca < 0) {
         next.push(a, b, c)
         continue
       }
@@ -488,6 +482,28 @@ export function refineMesh(mesh: MeshData, needsSplit: SplitTest, maxPasses = 16
     uvs: new Float32Array(uv),
     indices: new Uint32Array(tris),
   }
+}
+
+/** Множитель ключа ребра: номера вершин меньше 2²⁶, ключ lo·2²⁶ + hi точен в double. */
+const EDGE_STRIDE = 67108864
+
+/** Дописать нормаль (нормированную) и развёртку точки a + t·(b − a). */
+function pushAverage(nrm: number[], uv: number[], a: number, b: number, t: number): void {
+  let nx = nrm[a * 3]! + (nrm[b * 3]! - nrm[a * 3]!) * t
+  let ny = nrm[a * 3 + 1]! + (nrm[b * 3 + 1]! - nrm[a * 3 + 1]!) * t
+  let nz = nrm[a * 3 + 2]! + (nrm[b * 3 + 2]! - nrm[a * 3 + 2]!) * t
+  const len = Math.sqrt(nx * nx + ny * ny + nz * nz)
+  if (len > 1e-12) {
+    nx /= len
+    ny /= len
+    nz /= len
+  } else {
+    nx = nrm[a * 3]!
+    ny = nrm[a * 3 + 1]!
+    nz = nrm[a * 3 + 2]!
+  }
+  nrm.push(nx, ny, nz)
+  uv.push(uv[a * 2]! + (uv[b * 2]! - uv[a * 2]!) * t, uv[a * 2 + 1]! + (uv[b * 2 + 1]! - uv[a * 2 + 1]!) * t)
 }
 
 /**
@@ -539,6 +555,142 @@ export function splitTriangle(out: number[], a: number, b: number, c: number, ab
   }
 }
 
+/**
+ * Разрезать треугольники линиями уровня скалярного поля f = k·step (k целое), проходящими строго
+ * внутри треугольника. Поле задано в вершинах и считается линейным вдоль рёбер; каждая часть —
+ * выпуклый многоугольник между соседними уровнями — режется веером на треугольники с тем же обходом.
+ *
+ * Так измельчают сетку поперёк одного направления: полоса длиной L при шаге h даёт O(L/h)
+ * треугольников, тогда как деление рёбер пополам (refineMesh) — O((L/h)^1,58). Новые вершины
+ * появляются только на исходных рёбрах; точка разреза зависит лишь от концов ребра (упорядоченных
+ * по значению поля) и уровня, поэтому соседние треугольники режут общее ребро в одной точке, а по
+ * обе стороны шва, где вершины продублированы с разными нормалями, точки совпадают по положению.
+ * Вершины ближе 0,01·step к уровню считаются лежащими на нём: игл у вершин не бывает, а часть
+ * может оказаться шире шага не больше чем на 1 %.
+ *
+ * @param tris тройки номеров вершин
+ * @param f значения поля в вершинах; дополняется значениями в новых вершинах
+ * @param step шаг уровней, больше нуля
+ * @param cut создать вершину на ребре lo–hi в доле t ∈ (0, 1) от lo (f[lo] < f[hi]) и вернуть её
+ *   номер; вызывается один раз на ребро и уровень
+ * @returns новые тройки номеров вершин
+ */
+export function sliceTriangles(tris: ArrayLike<number>, f: number[], step: number, cut: (lo: number, hi: number, t: number) => number): number[] {
+  if (!(step > 0) || !Number.isFinite(step)) throw new Error('Разрез сетки: шаг уровней должен быть положительным')
+  if (f.length >= EDGE_STRIDE) throw new Error('Разрез сетки: слишком много вершин')
+  const snap = 0.01 * step
+  // Первый уровень строго выше value и последний строго ниже — с тем же допуском, что и в разборе сторон.
+  const firstAbove = (value: number): number => {
+    let k = Math.floor((value + snap) / step) - 1
+    while (!(value - k * step < -snap)) k++
+    return k
+  }
+  const lastBelow = (value: number): number => {
+    let k = Math.ceil((value - snap) / step) + 1
+    while (!(value - k * step > snap)) k--
+    return k
+  }
+  // Точки разреза ребра на всех его уровнях создаются разом и лежат подряд в cuts;
+  // base.get(ребро) + k — место точки уровня k.
+  const base = new Map<number, number>()
+  const cuts: number[] = []
+  const cutPoint = (p: number, q: number, k: number): number => {
+    const lo = f[p]! <= f[q]! ? p : q
+    const hi = lo === p ? q : p
+    const key = lo * EDGE_STRIDE + hi
+    let b = base.get(key)
+    if (b === undefined) {
+      const fl = f[lo]!
+      const fh = f[hi]!
+      const first = firstAbove(fl)
+      const last = lastBelow(fh)
+      b = cuts.length - first
+      base.set(key, b)
+      for (let j = first; j <= last; j++) {
+        const level = j * step
+        const v = cut(lo, hi, (level - fl) / (fh - fl))
+        f[v] = level
+        cuts.push(v)
+      }
+    }
+    const v = cuts[b + k]
+    if (v === undefined) throw new Error('Разрез сетки: внутренняя ошибка — уровень вне ребра')
+    return v
+  }
+  const out: number[] = []
+  // Текущий многоугольник: вершины V и для каждой стороны V[i] → V[i+1] — исходное ребро EP[i]–EQ[i]
+  // (у сторон по линии разреза метка не используется: следующие уровни их не пересекают).
+  let V = new Int32Array(8)
+  let EP = new Int32Array(8)
+  let EQ = new Int32Array(8)
+  let Va = new Int32Array(8)
+  let EPa = new Int32Array(8)
+  let EQa = new Int32Array(8)
+  const Vb = new Int32Array(8)
+  for (let t = 0; t < tris.length; t += 3) {
+    const a = tris[t]!
+    const b = tris[t + 1]!
+    const c = tris[t + 2]!
+    const k0 = firstAbove(Math.min(f[a]!, f[b]!, f[c]!))
+    const k1 = lastBelow(Math.max(f[a]!, f[b]!, f[c]!))
+    if (k0 > k1) {
+      out.push(a, b, c)
+      continue
+    }
+    V[0] = a
+    V[1] = b
+    V[2] = c
+    EP[0] = a
+    EQ[0] = b
+    EP[1] = b
+    EQ[1] = c
+    EP[2] = c
+    EQ[2] = a
+    let n = 3
+    for (let k = k0; k <= k1; k++) {
+      const level = k * step
+      let nb = 0
+      let na = 0
+      for (let i = 0; i < n; i++) {
+        const v = V[i]!
+        const w = V[i + 1 < n ? i + 1 : 0]!
+        const sv = f[v]! - level
+        const sw = f[w]! - level
+        const cv = sv < -snap ? -1 : sv > snap ? 1 : 0
+        const cw = sw < -snap ? -1 : sw > snap ? 1 : 0
+        if (cv <= 0) Vb[nb++] = v
+        if (cv >= 0) {
+          Va[na] = v
+          EPa[na] = EP[i]!
+          EQa[na] = EQ[i]!
+          na++
+        }
+        if (cv * cw < 0) {
+          const x = cutPoint(EP[i]!, EQ[i]!, k)
+          Vb[nb++] = x
+          Va[na] = x
+          EPa[na] = cv < 0 ? EP[i]! : -1
+          EQa[na] = cv < 0 ? EQ[i]! : -1
+          na++
+        }
+      }
+      for (let i = 1; i < nb - 1; i++) out.push(Vb[0]!, Vb[i]!, Vb[i + 1]!)
+      let swap = V
+      V = Va
+      Va = swap
+      swap = EP
+      EP = EPa
+      EPa = swap
+      swap = EQ
+      EQ = EQa
+      EQa = swap
+      n = na
+    }
+    for (let i = 1; i < n - 1; i++) out.push(V[0]!, V[i]!, V[i + 1]!)
+  }
+  return out
+}
+
 export interface BendOptions {
   /**
    * Радиус цилиндра, на который ложится плоскость y = 0, м. Ось цилиндра — ось X станции.
@@ -547,17 +699,20 @@ export interface BendOptions {
    * на азимуте φ = z / radius и радиусе radius + y, то есть (x, (R + y)·cos φ, (R + y)·sin φ).
    */
   radius: number
-  /** Уровень детализации: длинные рёбра делятся, пока хорда отклоняется от дуги больше допуска. */
+  /** Уровень детализации: деталь режется поперёк изгиба, пока хорда отходит от дуги больше допуска. */
   lod?: Lod
   /** Допуск отклонения хорды, м; по умолчанию — допуск уровня детализации. */
   tolerance?: number
 }
 
 /**
- * Изгиб плоской детали вокруг оси X: плоская заготовка (кронштейн, накладка, ребро) ложится на
- * цилиндр корпуса. Рёбра, которые после изгиба отходят от дуги больше допуска, предварительно
- * делятся пополам (refineMesh). Длины вдоль z сохраняются на радиусе `radius`, толщины по y —
- * точно; нормали переносятся по якобиану отображения.
+ * Изгиб плоской детали вокруг оси X: плоская заготовка (кронштейн, накладка, ребро, хомут) ложится
+ * на цилиндр корпуса. Сначала деталь разрезается плоскостями z = const (sliceTriangles) с шагом, при
+ * котором дуга на наибольшем радиусе отходит от хорды не больше 0,8 допуска, — длинная полоса даёт
+ * число треугольников, пропорциональное длине; затем рёбра, которые всё ещё отходят от своего образа
+ * больше допуска (наклонные к радиусу грани толстых деталей), делятся пополам (refineMesh).
+ * Длины вдоль z сохраняются на радиусе `radius`, толщины по y — точно; нормали переносятся по
+ * якобиану отображения. Деталь не должна быть длиннее окружности (иначе наложится сама на себя).
  */
 export function bendMesh(mesh: MeshData, o: BendOptions): MeshData {
   const R = o.radius
@@ -567,15 +722,35 @@ export function bendMesh(mesh: MeshData, o: BendOptions): MeshData {
   const p0 = mesh.positions
   let zMin = Infinity
   let zMax = -Infinity
+  let yMax = 0
   for (let i = 1; i < p0.length; i += 3) {
     if (R + p0[i]! <= 0) throw new Error(`Изгиб: точка с y = ${p0[i]} лежит за осью цилиндра радиуса ${R}`)
+    yMax = Math.max(yMax, p0[i]!)
     zMin = Math.min(zMin, p0[i + 1]!)
     zMax = Math.max(zMax, p0[i + 1]!)
   }
   if (zMax - zMin > TAU * R) throw new Error(`Изгиб: деталь длиннее окружности радиуса ${R} м и наложилась бы сама на себя`)
-  // Отклонение середины хорды от дуги: точное для отрезка, концы которого отображаются на цилиндры радиусов R + y.
-  const refined = refineMesh(mesh, (ax, ay, az, bx, by, bz) => {
-    const mx = (ax + bx) / 2
+  // Разрез плоскостями z = const: равный шаг по всей длине, плоскости по краям совпадают с торцами.
+  const pos: number[] = Array.from(p0)
+  const nrm: number[] = Array.from(mesh.normals)
+  const uv: number[] = Array.from(mesh.uvs)
+  let tris: number[] = Array.from(mesh.indices)
+  const span = zMax - zMin
+  const dphi = 2 * Math.acos(Math.max(-1, 1 - (0.8 * tol) / (R + yMax)))
+  const count = span > 0 ? Math.ceil(span / (R * dphi)) : 1
+  if (count > 1) {
+    const f: number[] = []
+    for (let i = 2; i < pos.length; i += 3) f.push(pos[i]! - zMin)
+    tris = sliceTriangles(tris, f, span / count, (lo, hi, t) => {
+      const m = pos.length / 3
+      for (let k = 0; k < 3; k++) pos.push(pos[lo * 3 + k]! + (pos[hi * 3 + k]! - pos[lo * 3 + k]!) * t)
+      pushAverage(nrm, uv, lo, hi, t)
+      return m
+    })
+  }
+  const sliced: MeshData = { positions: new Float32Array(pos), normals: new Float32Array(nrm), uvs: new Float32Array(uv), indices: new Uint32Array(tris) }
+  // Отклонение середины хорды от образа середины ребра: точное для отрезка, концы которого ложатся на цилиндры радиусов R + y.
+  const refined = refineMesh(sliced, (ax, ay, az, bx, by, bz) => {
     const my = (ay + by) / 2
     const mz = (az + bz) / 2
     const pa0 = R + ay
@@ -584,17 +759,16 @@ export function bendMesh(mesh: MeshData, o: BendOptions): MeshData {
     const fa = az / R
     const fb = bz / R
     const fm = mz / R
-    const cx = (ax + bx) / 2 - mx
     const cy = (pa0 * Math.cos(fa) + pb0 * Math.cos(fb)) / 2 - pm0 * Math.cos(fm)
     const cz = (pa0 * Math.sin(fa) + pb0 * Math.sin(fb)) / 2 - pm0 * Math.sin(fm)
-    return Math.sqrt(cx * cx + cy * cy + cz * cz) > tol
+    return Math.sqrt(cy * cy + cz * cz) > tol
   })
   const p = refined.positions
   const n = refined.normals
-  const count = p.length / 3
+  const total = p.length / 3
   const positions = new Float32Array(p.length)
   const normals = new Float32Array(p.length)
-  for (let i = 0; i < count; i++) {
+  for (let i = 0; i < total; i++) {
     const x = p[i * 3]!
     const y = p[i * 3 + 1]!
     const z = p[i * 3 + 2]!

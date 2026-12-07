@@ -61,6 +61,17 @@ describe('состояние в адресе страницы', () => {
     expect(parseUrlState('?diag=all').diag).toBe('')
   })
 
+  it('схема глубины: по умолчанию auto, depth=log запрашивает только логарифмическую', () => {
+    expect(DEFAULT_STATE.depth).toBe('auto')
+    const state = parseUrlState('?depth=log&backend=webgl2&test=shadows')
+    expect(state.depth).toBe('log')
+    expect(formatUrlState(state)).toContain('depth=log')
+    expect(parseUrlState(formatUrlState(state))).toEqual(state)
+    expect(parseUrlState('?depth=auto').depth).toBe('auto')
+    expect(formatUrlState(parseUrlState('?depth=auto'))).toBe('')
+    expect(parseUrlState('?depth=reversed').depth).toBe('auto')
+  })
+
   it('значения ограничены разумными пределами', () => {
     const state = parseUrlState('?fov=500&rate=-3&w=5&h=99999')
     expect(state.fov).toBe(150)

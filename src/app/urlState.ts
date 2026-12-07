@@ -14,6 +14,8 @@
  *   fov      вертикальный угол поля зрения, градусы
  *   ev       экспозиция EV100 числом либо auto
  *   backend  auto | webgpu | webgl2
+ *   depth    auto — обратная глубина, где доступна, иначе логарифмическая; log — только
+ *            логарифмическая (проверка запасного пути на машине, где есть обратная)
  *   q        пресет качества: low | medium | high | ultra
  *   lang     ru | en
  *   shot     1 — режим съёмки: время заморожено, интерфейс скрыт, после готовности кадра
@@ -45,6 +47,7 @@
 import type { FrameId } from '../sim/world'
 
 export type BackendChoice = 'auto' | 'webgpu' | 'webgl2'
+export type DepthChoice = 'auto' | 'log'
 export type { QualityName } from '../render/quality'
 import type { QualityName } from '../render/quality'
 export type Lang = 'ru' | 'en'
@@ -61,6 +64,8 @@ export interface UrlState {
   fov: number
   ev: number | 'auto'
   backend: BackendChoice
+  /** Схема глубины, которую запросить у рендерера (см. EngineOptions.depth). */
+  depth: DepthChoice
   q: QualityName
   lang: Lang
   shot: boolean
@@ -94,6 +99,7 @@ export const DEFAULT_STATE: UrlState = {
   fov: 45,
   ev: 'auto',
   backend: 'auto',
+  depth: 'auto',
   q: 'high',
   lang: 'ru',
   shot: false,
@@ -165,6 +171,7 @@ export function parseUrlState(search: string, defaults: UrlState = DEFAULT_STATE
     fov: num(p.get('fov'), defaults.fov, 1, 150),
     ev: evRaw === null ? defaults.ev : evRaw === 'auto' ? 'auto' : num(evRaw, 14, -10, 25),
     backend: oneOf(p.get('backend'), ['auto', 'webgpu', 'webgl2'] as const, defaults.backend),
+    depth: oneOf(p.get('depth'), ['auto', 'log'] as const, defaults.depth),
     q: oneOf(p.get('q'), ['low', 'medium', 'high', 'ultra'] as const, defaults.q),
     lang: oneOf(p.get('lang'), ['ru', 'en'] as const, defaults.lang),
     shot: p.has('shot') ? p.get('shot') !== '0' : defaults.shot,
@@ -212,6 +219,7 @@ export function formatUrlState(state: UrlState, defaults: UrlState = DEFAULT_STA
   if (state.fov !== defaults.fov) add('fov', fmt(state.fov))
   if (state.ev !== defaults.ev) add('ev', state.ev === 'auto' ? 'auto' : fmt(state.ev))
   if (state.backend !== defaults.backend) add('backend', state.backend)
+  if (state.depth !== defaults.depth) add('depth', state.depth)
   if (state.q !== defaults.q) add('q', state.q)
   if (state.lang !== defaults.lang) add('lang', state.lang)
   if (state.shot !== defaults.shot) add('shot', state.shot ? '1' : '0')

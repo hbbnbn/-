@@ -8,6 +8,7 @@ import {
   meshVolume,
   recomputeNormals,
   refineMesh,
+  sliceTriangles,
   taperMesh,
   twistMesh,
   weldByPosition,
@@ -881,6 +882,60 @@ describe('деформации', () => {
     expect(report.volume).toBeCloseTo(analyzeMesh(mesh).volume, 9)
   })
 
+  it('разрез линиями уровня: сетка согласована, объём сохраняется, части не шире шага', () => {
+    const slice = (mesh: MeshData, field: (x: number, y: number, z: number) => number, step: number) => {
+      const pos: number[] = Array.from(mesh.positions)
+      const nrm: number[] = Array.from(mesh.normals)
+      const uv: number[] = Array.from(mesh.uvs)
+      const f: number[] = []
+      for (let i = 0; i < pos.length; i += 3) f.push(field(pos[i]!, pos[i + 1]!, pos[i + 2]!))
+      const fieldBefore = f.length
+      const calls = new Set<string>()
+      const tris = sliceTriangles(mesh.indices, f, step, (lo, hi, t) => {
+        expect(f[lo]!).toBeLessThan(f[hi]!)
+        expect(t).toBeGreaterThan(0)
+        expect(t).toBeLessThan(1)
+        const key = `${lo},${hi},${t}`
+        expect(calls.has(key)).toBe(false)
+        calls.add(key)
+        const m = pos.length / 3
+        for (let k = 0; k < 3; k++) pos.push(pos[lo * 3 + k]! + (pos[hi * 3 + k]! - pos[lo * 3 + k]!) * t)
+        nrm.push(nrm[lo * 3]!, nrm[lo * 3 + 1]!, nrm[lo * 3 + 2]!)
+        uv.push(uv[lo * 2]!, uv[lo * 2 + 1]!)
+        return m
+      })
+      expect(f.length).toBe(pos.length / 3)
+      expect(f.length).toBeGreaterThan(fieldBefore)
+      const sliced: MeshData = { positions: new Float32Array(pos), normals: new Float32Array(nrm), uvs: new Float32Array(uv), indices: new Uint32Array(tris) }
+      const report = expectSolid(sliced)
+      expect(report.volume / analyzeMesh(mesh).volume).toBeCloseTo(1, 6)
+      expect(report.area / analyzeMesh(mesh).area).toBeCloseTo(1, 6)
+      // Каждая часть лежит между соседними уровнями (с допуском прилипания 1 %).
+      for (let t = 0; t < tris.length; t += 3) {
+        const a = f[tris[t]!]!
+        const b = f[tris[t + 1]!]!
+        const c = f[tris[t + 2]!]!
+        expect(Math.max(a, b, c) - Math.min(a, b, c)).toBeLessThanOrEqual(step * 1.02 + 1e-12)
+      }
+      return sliced
+    }
+    // Брусок со скруглёнными рёбрами (вершины на рёбрах продублированы) — поперёк длинной стороны.
+    const box = buildMesh((b) => roundedBox(b, { size: [0.05, 0.01, 1], radius: 0.003, lod: 1 }))
+    const boxSliced = slice(box, (_x, _y, z) => z, 0.01)
+    // Длинная полоса: число треугольников растёт линейно с числом полос, а не степенно.
+    expect(triangles(boxSliced)).toBeLessThan(triangles(box) + 120 * 100)
+    // Шар — по наклонному полю, шаг, кратный расстоянию между вершинами, и поле с вершинами на уровнях.
+    const ball = buildMesh((b) => sphere(b, 0.3, 2))
+    slice(ball, (x, y, z) => 0.3 * x + 0.5 * y - 0.8 * z, 0.037)
+    slice(ball, (_x, y) => y, 0.05)
+    const sameBall = buildMesh((b) => sphere(b, 0.3, 2))
+    const fBall = Array.from({ length: sameBall.positions.length / 3 }, (_, i) => sameBall.positions[i * 3 + 1]!)
+    // Шаг больше размаха — разрезов нет.
+    expect(sliceTriangles(sameBall.indices, fBall, 10, () => -1)).toEqual(Array.from(sameBall.indices))
+    expect(() => sliceTriangles(sameBall.indices, fBall, 0, () => -1)).toThrow(/шаг/)
+    expect(() => sliceTriangles(sameBall.indices, fBall, Number.NaN, () => -1)).toThrow(/шаг/)
+  })
+
   it('изгиб плоской заготовки по цилиндру', () => {
     const R = 1.45
     const t = 0.01
@@ -896,6 +951,111 @@ describe('деформации', () => {
     expect(report.volume / (0.4 * t * 0.8 * ((R + t / 2) / R))).toBeCloseTo(1, 3)
     expect(() => bendMesh(flat, { radius: 0 })).toThrow()
     expect(() => bendMesh(flat, { radius: 0.001 })).toThrow()
+  })
+
+  it('изгиб длинной полосы (хомут почти на всю окружность): линейный бюджет и стрелка хорд', () => {
+    const r = 0.2
+    const t = 0.0015
+    const L = 2 * Math.PI * r * 0.94
+    const counts: number[] = []
+    for (const lod of LODS) {
+      const flat = buildMesh((b) => b.withTransform(new Matrix4().makeTranslation(0, t / 2, 0), () => roundedBox(b, { size: [0.03, t, L], radius: 0.0006, lod })))
+      const bent = bendMesh(flat, { radius: r, lod })
+      const report = expectSolid(bent)
+      counts.push(triangles(bent))
+      // Объём слоя растёт в (R + t/2)/R раз; огранка уменьшает его на Δφ²/6 ≈ 1,07·(допуск / R).
+      const tol = chordTolerance(lod)
+      const ratio = report.volume / (analyzeMesh(flat).volume * ((r + t / 2) / r))
+      expect(ratio).toBeLessThan(1 + 1e-4)
+      expect(ratio).toBeGreaterThan(1 - (1.5 * tol) / r)
+      // Рёбра между вершинами одного радиуса (внешняя и внутренняя грани): стрелка хорды не больше допуска.
+      const idx = bent.indices
+      let checked = 0
+      for (let k = 0; k < idx.length; k += 3) {
+        for (let e = 0; e < 3; e++) {
+          const a = idx[k + e]!
+          const b = idx[k + ((e + 1) % 3)]!
+          const ra = radiusOf(bent, a)
+          if (Math.abs(ra - radiusOf(bent, b)) > 1e-7 || Math.abs(ra - r) > 1e-6) continue
+          const my = (bent.positions[a * 3 + 1]! + bent.positions[b * 3 + 1]!) / 2
+          const mz = (bent.positions[a * 3 + 2]! + bent.positions[b * 3 + 2]!) / 2
+          expect(ra - Math.hypot(my, mz)).toBeLessThan(tol)
+          checked++
+        }
+      }
+      expect(checked).toBeGreaterThan(100)
+    }
+    // Раньше деление рёбер пополам давало здесь ~50 000 треугольников на уровне 0.
+    expect(counts[0]!).toBeLessThan(6000)
+    for (let i = 0; i < 3; i++) expect(counts[i]!).toBeGreaterThan(counts[i + 1]!)
+  })
+
+  /** Наибольшее отклонение середины хорды каждого ребра от образа середины ребра заготовки. */
+  function bendChordError(bent: MeshData, R: number): number {
+    const p = bent.positions
+    const idx = bent.indices
+    let worst = 0
+    const flat = (i: number): [number, number, number] => {
+      const y = p[i * 3 + 1]!
+      const z = p[i * 3 + 2]!
+      return [p[i * 3]!, Math.hypot(y, z) - R, Math.atan2(z, y) * R]
+    }
+    for (let k = 0; k < idx.length; k += 3) {
+      for (let e = 0; e < 3; e++) {
+        const a = idx[k + e]!
+        const b = idx[k + ((e + 1) % 3)]!
+        const fa = flat(a)
+        const fb = flat(b)
+        const my = (fa[1] + fb[1]) / 2
+        const mz = (fa[2] + fb[2]) / 2
+        const ey = (R + my) * Math.cos(mz / R) - (p[a * 3 + 1]! + p[b * 3 + 1]!) / 2
+        const ez = (R + my) * Math.sin(mz / R) - (p[a * 3 + 2]! + p[b * 3 + 2]!) / 2
+        worst = Math.max(worst, Math.hypot(ey, ez))
+      }
+    }
+    return worst
+  }
+
+  it('изгиб толстой детали с наклонной гранью: хорды наклонных рёбер тоже в допуске', () => {
+    // Клин: в сечении y–z треугольник (основание 0,2 м по z, высота 0,08 м по y), вдоль x — 0,1 м.
+    const R = 0.5
+    const wedge = buildMesh((b) => {
+      const pts: [number, number][] = [
+        [0, -0.1],
+        [0, 0.1],
+        [0.08, 0],
+      ]
+      const n = [new Vector3(), new Vector3(), new Vector3()]
+      // Боковые грани (по три точки на торцах x = 0 и x = 0,1) — каждая своей нормалью.
+      for (let i = 0; i < 3; i++) {
+        const [y0, z0] = pts[i]!
+        const [y1, z1] = pts[(i + 1) % 3]!
+        // Контур в плоскости (y, z) обходится по часовой стрелке: наружная нормаль стороны — (−Δz, Δy).
+        n[i]!.set(0, -(z1 - z0), y1 - y0).normalize()
+        const nn = n[i]!
+        const a = b.vertex(0, y0, z0, nn.x, nn.y, nn.z, 0, 0)
+        const c = b.vertex(0.1, y0, z0, nn.x, nn.y, nn.z, 0.1, 0)
+        const d = b.vertex(0.1, y1, z1, nn.x, nn.y, nn.z, 0.1, 1)
+        const e = b.vertex(0, y1, z1, nn.x, nn.y, nn.z, 0, 1)
+        b.quad(a, c, d, e)
+      }
+      const s0 = pts.map(([y, z]) => b.vertex(0, y, z, -1, 0, 0, y, z))
+      b.tri(s0[0]!, s0[1]!, s0[2]!)
+      const s1 = pts.map(([y, z]) => b.vertex(0.1, y, z, 1, 0, 0, y, z))
+      b.tri(s1[0]!, s1[2]!, s1[1]!)
+    })
+    expectSolid(wedge)
+    const tol = 0.0005
+    const bent = bendMesh(wedge, { radius: R, tolerance: tol })
+    expectSolid(bent)
+    // Одни разрезы поперёк дают здесь отклонение ~1,4 мм: наклонные рёбра доделены пополам.
+    expect(bendChordError(bent, R)).toBeLessThan(tol * 1.001)
+    // Тонкая полоса: все рёбра, включая диагонали боковых граней, в допуске.
+    const strap = buildMesh((b) => roundedBox(b, { size: [0.03, 0.0015, 1.1], radius: 0.0006, lod: 0 }))
+    expect(bendChordError(bendMesh(strap, { radius: 0.2, lod: 0 }), 0.2)).toBeLessThan(chordTolerance(0) * 1.001)
+    // Точный образ клина: объём = ∫ (R + y)/R по сечению × длина; огранка — в пределах долей процента.
+    const exact = 0.1 * (0.5 * 0.2 * 0.08) * ((R + 0.08 / 3) / R)
+    expect(analyzeMesh(bent).volume / exact).toBeCloseTo(1, 2)
   })
 
   it('сужение и закрутка', () => {

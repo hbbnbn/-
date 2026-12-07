@@ -54,16 +54,19 @@ export const CAPABILITIES = {
     support: (q) => (q === 'low' ? none('выключен на «Низком»') : full),
   },
   'shadow.sun': {
-    ru: 'Тень от Солнца (одна карта теней, PCF)',
-    en: 'Sun shadow (single shadow map, PCF)',
+    ru: 'Тень от Солнца: полутень от солнечного диска, ширина растёт с высотой заслонки (PCSS)',
+    en: 'Sun shadow: penumbra from the solar disk, widening with occluder height (PCSS)',
     status: 'ready',
-    support: () => full,
+    support: (q) =>
+      q === 'low'
+        ? fallback('8 + 16 выборок вместо 16 + 32; ближе 3 м тексель 2,8 мм, и полутень от заслонок ниже 0,6 м шире настоящей (на «Высоком» — ниже 0,25 м)')
+        : full,
   },
   'shadow.nested': {
-    ru: 'Вложенные уровни теней (4 м / 16 м / весь комплекс), мягкая полутень',
-    en: 'Nested shadow levels with contact-hardening penumbra',
-    status: 'planned',
-    support: (q) => (q === 'low' ? fallback('два уровня вместо трёх, фиксированная полутень') : full),
+    ru: 'Вложенные уровни теней: каскады, подогнанные к виду, и карта всего комплекса',
+    en: 'Nested shadow levels: view-fitted cascades and a whole-complex map',
+    status: 'ready',
+    support: (q) => (q === 'low' ? fallback('один каскад до 3 м и карта комплекса 2048² вместо двух-трёх каскадов') : full),
   },
   'aa.temporal': {
     ru: 'Временное сглаживание и масштабирование',
