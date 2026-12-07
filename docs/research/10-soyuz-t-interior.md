@@ -28,7 +28,7 @@ Topic key `soyuz-interior`. Compiled 2026-12-07. Adversarially checked the same 
 | KP | same site, landing-system page | Soyuz TM/TMA | «Казбек-У» limits and arming | Not T-specific |
 | GL | В. П. Глушко (ред.), «Космонавтика. Энциклопедия», 1985, pp. 369–370, as quoted by ru.wikipedia and RussianSpaceWeb | Soyuz family of 1985 | Masses, lengths, volumes | Second-hand quotation |
 | RSW | russianspaceweb.com, pages on the habitation module and descent module | Soyuz family | Hatch diameters, volumes, structure | Generic across variants |
-| MHH | D. S. F. Portree, Mir Hardware Heritage, NASA RP-1357, part 1 | Soyuz T | Volume, crew, window covers, docking tunnel statement | Western secondary source |
+| MHH | D. S. F. Portree, Mir Hardware Heritage, NASA RP-1357, part 1 (part 2 added by the check for the Soyuz T-13 and T-15 entries) | Soyuz T | Volume, crew, window covers, docking tunnel statement; T-13 rangefinder and hatch opening | Western secondary source |
 | B73 | Г. А. Балашова, design sheet "interior of the Soyuz T orbital module, with colour schemes, 1973" (Wallpaper* article) | Soyuz T design stage | Two elevations of the БО, furniture, colours | Design drawing, 13 years before last flight; red variant |
 | BF | Г. А. Балашова, «Окончательный вариант интерьера орбитального отсека корабля „Союз Т“» (mos.ru, Museum of Cosmonautics) | Soyuz T design stage | Same elevations, green variant | 800 × 400 px |
 | BI | Balashova interviews (Afisha Daily, AiF) | Soyuz family | Which side is «сервант»/«диван», colour logic | Recollection |
@@ -83,7 +83,7 @@ No photograph of a Soyuz T trainer was obtained (trainer-holding hosts were bloc
 | СА side window station | x ≈ 3.3–3.55, φ 90° and 270° | ROP Figs 8 and 13 disagree by 0.3 | [C] scale: СА Ø2.2 | Dossier 02 uses 3.4 |
 | БО window station (TM) | x ≈ 0.55, same azimuth as the side hatch | ROP Fig. 13 | [C] scale: БО length 2.40 | |
 | БО side hatch centre | x ≈ 1.9, φ ≈ 180° | ROP Fig. 13 for x; azimuth from §9.1 | [C] | |
-| Crew | 3 in suits («Сокол КВ-2»), or 2 plus 100 kg cargo; designed for flights of more than 5 days | MHH; V21 | [A] | | |
+| Crew | 3 in suits («Сокол КВ-2»), or 2 plus 100 kg cargo; designed for flights of more than 5 days | MHH; V21 | [A] | |
 
 ## 4. СА interior layout
 
@@ -131,7 +131,7 @@ Crew places: commander centre, flight engineer left, researcher right [A, ROP, C
 
 Soyuz T-13 refit for the flight to the dead Salyut 7 (June 1985) [B, RWT; MHH part 2 agrees on the rangefinder]:
 - The third seat and the automatic rendezvous system were removed. The third seat is the researcher's right seat [D].
-- A military laser rangefinder ЛПР-1 was fitted on a side window. MHH calls it a "handheld laser range finder"; Soyuz T-15 used it again.
+- A military laser rangefinder ЛПР-1 was fitted on a side window. MHH calls it a "handheld laser range finder".
 - The freed space held extra propellant and water and additional air-regeneration cartridges.
 - After the manual docking, the hatch was opened only after the station air had been sampled [B, MHH part 2].
 - Soyuz T-15 used the same rangefinder for its manual fly-around to Mir's front port in 1986 [B, MHH part 2].
@@ -412,7 +412,7 @@ Text formats exist only as Soyuz TM examples (T2 Fig. 2.2.13): «Ф43 СБЛИЖ
 | Screens | Fixed lens screen when the target is poorly lit; a matte (diffusing) screen is laid over it in good light [A, ROP, TZ]. An earlier holographic screen let the flight engineer see the image too [B, TZ] |
 | Use in orbit | Orbital orientation is set when the Earth's apparent drift in the central field runs parallel to the heading line and the horizon in the peripheral windows lies on its marks |
 | Use at docking | From about 2 km the crew estimates range from the target's angular size on the grid |
-| Add-ons (TM) | Night visor ВНУК-К fits on the ВСК-4; laser range finder ЛПР-1 measures 145–6000 m through a window. ЛПР-1 was already carried on a side window of Soyuz T-13 and T-15 [A, RWT, MHH part 2] |
+| Add-ons (TM) | Night visor ВНУК-К fits on the ВСК-4; laser range finder ЛПР-1 measures 145–6000 m through a window. A laser rangefinder was already used on Soyuz T-13 and T-15 [A, RWT, MHH part 2]; RWT names it ЛПР-1 and puts it on a side window [B] |
 | Housing | Pale green-grey hammertone paint; diameter ≈ 0.25–0.27 [C, ROP Fig. 8 scaled on СА Ø2.2] |
 
 Screen graphics [C, AL photo, proportions relative to the glass diameter]: degree circle of diameter 0.77 with numerals every 10° from 0 at the top clockwise to 350 and fine ticks; inside it a square grid 0.51 wide of about 10 × 10 cells with a centre cross; one diagonal heading line that can be rotated; outside the circle eight short marks numbered 1–8 clockwise from the top, one per peripheral window. If the degree circle bounds the 15° central field, one grid cell is about 1° [D].
@@ -524,14 +524,14 @@ What a viewer sees from the БО looking forward [D, assembled from the rows abo
 | Item (EN / RU) | Location | Size | Colour | Function | Tag | Source |
 |---|---|---|---|---|---|---|
 | Cosmonaut panel / пульт ПСА-1-Ф732 | СА, toward φ 180°, body centre x ≈ 3.0, ≈ 0.45 off axis, long axis ≈ 20° to the ship axis (corrected) | 1.20 × 0.60 × 0.30 | Grey, cream keys | Displays and controls | [B] size, [C] place | T1, ROP Fig. 8 |
-| Left command field / КСП-Л | Panel, lower left | 0.192 × 0.168 field | Olive cells, blue-green lit | 162 commands to systems outside the СА | [B], [C] size | T1, TE |
-| Right command field / КСП-П | Panel, right | 0.193 × 0.133 field | same | Commands to СА systems, survive separation | [B], [C] size | T1, TE |
+| Left command field / КСП-Л | Panel, lower left | 0.192 × 0.168 field | Olive cells, blue-green lit | 162 commands to systems outside the СА | [A] capacity, [C] size | T1, TA, TE |
+| Right command field / КСП-П | Panel, right | 0.193 × 0.133 field | same | 126 commands to СА systems, survive separation | [A] capacity, [C] size | T1, TA, TE |
 | Annunciators / ТСЭ 1–5 | Panel, §5.3 | 0.081 × 0.090 each | Green, yellow, red | Advisory, caution, emergency | [B], [C] size | T1, TE |
 | Critical keys / ОВК | Panel, left of centre | 0.104 × 0.090 | Grey covers | Irreversible commands | [B] | T1 |
 | Video unit / ВКУ (КЭИ) | Panel, top centre | Bezel 0.194 × 0.190, screen 0.151 × 0.114 | Pale grey bezel | Parameters, TV, computer text | [B], [C] size | T2, TE |
 | Data indicator and keypad / ИРВИ, ПРВИ | Panel, left of ВКУ | 0.173 × 0.140; 0.172 × 0.031 | Pale grey, amber digits | Computer data entry | [B] | T1 |
 | Globe / ИНК-2С | Panel, top right | Sub-panel 0.277 × 0.178, globe ≈ Ø0.09 | Dark grey, blue globe | Position, orbit count, landing place | [B] | T1 |
-| Clock / часы | Panel, top left | 0.146 × 0.088 | White face | Time, stopwatch | [C] | TE |
+| Clock / часы | Panel, top left | 0.146 × 0.088 | White face | Time, stopwatch | [A] place and look, [C] size | TE, V21 Fig. 4 |
 | Volt-ammeter / ИНТ | On the panel's upper edge at the right, u ≈ 0.80–0.88 (as flown; corrected from top-left, which is the test-stand position) | 0.087 × 0.092 | Grey case, white dial, black knob | Bus voltage, load and charge current | [B] function, [A] flown place | T1; K6 fig2e, V21 Fig. 4 |
 | Fuel counter / СИРТ | Panel, below ОВК | 0.063 × 0.053 | Black window | Propellant remaining | [B] | T1 |
 | Central light / ЦО | Panel, left of ВКУ lower corner | 0.027 × 0.018 | Red | Master alarm | [B] | T1 |
@@ -557,7 +557,7 @@ What a viewer sees from the БО looking forward [D, assembled from the rows abo
 | Docking probe / стыковочный механизм СМ | On the forward hatch door | — | — | Capture and retraction | [B] | ROP |
 | Sound-alarm unit / БЗС (added) | БО | — | — | Alarm tones in the БО | [B] | TR |
 | TV camera and lamp pair (T-6 identification, added) | СА wall above the panel's upper right | Lamps Ø ≈ 0.07 × 0.07–0.09 | White | Crew TV | [C] size, [D] identity | K6 fig2e |
-| Laser rangefinder / ЛПР-1 (Soyuz T-13, T-15 only, added) | On a СА side window | — | — | Range to the target | [A] | RWT, MHH part 2 |
+| Laser rangefinder / ЛПР-1 (Soyuz T-13, T-15 only, added) | On a СА side window | — | — | Range to the target | [A] use; [B] type and mounting | RWT, MHH part 2 |
 
 ## 12. Disagreements recorded
 
@@ -643,11 +643,6 @@ None of these is free to reuse as texture; all are reference only. Local copies 
 | R8 | https://www.kosmonavtika.com/vaisseaux/soyouz/visite/reels/t6/fig2f.jpg | © N. Pillet | Seats | Dark blue-violet liners, grey-green straps with orange tabs, metal buckles, cream lining behind |
 | R9 | https://www.kosmonavtika.com/vaisseaux/soyouz/visite/reels/t3/fig2.jpg | © N. Pillet | Soyuz T-3 СА interior, RKK Energia museum. Corrected: shot through the large glazed museum cut-out high on the side wall (seen from outside in K3 fig1), not through the open hatch; the cut-out is probably the main-parachute container hatch [D] | Panel upright in place with the octagonal ВКУ, globe at right, both cell matrices; red-brown handwheels and a central console below; seats with light grey liners; a yellow-white striped bundle at the bottom |
 | R10 | https://www.kosmonavtika.com/vaisseaux/soyouz/visite/reels/t3/fig3.jpg | © N. Pillet | Hatch ring of T-3 from outside | Charred brown ablator with a dot pattern, bolted metal ring; the bolted rim of the glazed side cut-out with a bracket at the lower edge |
-| R18 | https://www.gctc.ru/media/files/Periodicheskie_izdaniya/ppk_2021_4_total_41/9_stat.a_vasil.ev.pdf, Fig. 4 (p. 119), added | Journal article | «Пульт СА корабля «Союз-Т»», colour, oblique | Grey panel: white-faced clock top left; pale ИРВИ plate with 7 + 8 orange windows; two 3 × 5 ТСЭ at left; white octagonal ВКУ with two black knobs; ТСЭ 3–5 column (top one orange); grey ИНТ meter with white dial and black knob standing on the top edge at the right; globe sub-panel; yellow key strips; red handwheels in the arch; cables and connectors along the top |
-| R19 | Same PDF, Fig. 2 (p. 118), added | Journal article | Soyuz T (11Ф732) general arrangement drawing with callouts | Item 13 «визир специальный космонавтов»; antennas, ДПО, СКД |
-| R20 | https://www.gctc.ru/media/files/Periodicheskie_izdaniya/ppk_2020_1_total_34/05_stat.a_temarzev.pdf, Figs 2–4, added | Journal article | ВСК4 outside and inside the ship; a page of flight data for range estimation; the four screens | Grey-green cabin unit on the window, screens side by side |
-| R21 | https://www.kosmonavtika.com/vaisseaux/soyouz/visite/reels/t6/fig1a.jpg and …/t6/fig1b.jpg, added | © N. Pillet | Soyuz T-6 СА exterior in its glass case at Le Bourget | Charred dark ablator with gold-foil patches; side window with brown flange and purple-tinted glass; large round plate beside it; glazed oval cut-out on top; hatch ring with bolts at the end; a round fitting with a hole near the hatch end |
-| R22 | https://www.kosmonavtika.com/vaisseaux/soyouz/visite/reels/t3/fig1.jpg, added | © N. Pillet | Soyuz T-3 СА exterior on a stand | Dark ablator, bolted oval glazed cut-out upper left, one side window with a copper-coloured flange about 90° from it, used for the window-size check in §3 |
 | R11 | https://www.planet4589.org/space/articles/pao/CrewManual1999.pdf | Contract document, no licence stated | ROP-19: Fig. 2-1 module breakdown with dimensions; Figs 4–7 БО furniture with and without panels; Fig. 8 four СА sections; Fig. 13 principal dimensions; Figs 5, 9 РУО curves; Appendix A panel and unit views | Line drawings. Fig. 8 shows the panel as an inclined slab on the periscope side, the round sight housing below its centre, three seats fanned across the base, the long periscope tube outside the hull |
 | R12 | https://cdn.mos.cms.futurecdn.net/tohuH5WpS3zRe5MjUydwja.jpg | © G. Balashova archive | Soyuz T БО, colour-scheme sheet, 1973, two elevations | Left: «сервант» in pale sage-grey with three lower doors, a round grille, a row of five small round fittings, a recessed tan niche holding a cream-ringed window and three stalk lamps, a pale green control panel with a dark green rectangle and a 3 × 4 knob field, a large yellow-ringed gauge and a yellow star handwheel at right. Right: red sofa with back cushion on a grey base, window above, long cream handrail. Both: red floor, cream walls darkening to ochre at the top, a window in section on each side, lens-shaped side hatch lid with a red lever at the lower edge |
 | R13 | https://www.mos.ru/upload/newsfeed/newsfeed/glavnaya(12626).jpg | © G. Balashova, Museum of Cosmonautics | «Окончательный вариант интерьера орбитального отсека корабля „Союз Т“» | Same two elevations at small size: light grey cupboard, darker control panel, green ribbed sofa on a grey base, olive-green floor, cream walls |
@@ -655,6 +650,11 @@ None of these is free to reuse as texture; all are reference only. Local copies 
 | R15 | https://www.alacona.com/flown-in-space/flown-soyuz-descent-navigational-periscope-vzor-module | Dealer photos | ВСК-4 cabin unit | Pale green-grey cast housing with two side lugs; round screen with degree circle 0–350, square grid, centre cross, diagonal line, numbered rim marks; four lettered knobs; composite images of a station in the central field with bright horizon arcs in the rim windows |
 | R16 | https://www.kosmonavtika.com/vaisseaux/ssvp/tech/2/fig6-3.jpg | From Glushko 1985 | Opened docking tunnel | Section through the mated rings with both hatch doors swung open, the probe on the ship's door and the cone on the station's door |
 | R17 | https://www.russianspaceweb.com/soyuz_bo.html | © A. Zak and credited agencies | БО interior photos of an early Soyuz and of Soyuz TMA, toilet | Not downloaded; captions confirm «сервант» and «диван» sides as seen from above |
+| R18 | https://www.gctc.ru/media/files/Periodicheskie_izdaniya/ppk_2021_4_total_41/9_stat.a_vasil.ev.pdf, Fig. 4, added | Journal article | «Пульт СА корабля «Союз-Т»», colour, oblique | Grey panel: white-faced clock top left; pale ИРВИ plate with 7 + 8 orange windows; two 3 × 5 ТСЭ at left; white octagonal ВКУ with two black knobs; ТСЭ 3–5 column (top one orange); grey ИНТ meter with white dial and black knob standing on the top edge at the right; globe sub-panel; yellow key strips; red handwheels in the arch; cables and connectors along the top |
+| R19 | Same PDF, Fig. 2, added | Journal article | Soyuz T (11Ф732) general arrangement drawing with callouts | Item 13 «визир специальный космонавтов»; antennas, ДПО, СКД |
+| R20 | https://www.gctc.ru/media/files/Periodicheskie_izdaniya/ppk_2020_1_total_34/05_stat.a_temarzev.pdf, Figs 2–4, added | Journal article | ВСК4 outside and inside the ship; a page of flight data for range estimation; the four screens | Grey-green cabin unit on the window, screens side by side |
+| R21 | https://www.kosmonavtika.com/vaisseaux/soyouz/visite/reels/t6/fig1a.jpg and …/t6/fig1b.jpg, added | © N. Pillet | Soyuz T-6 СА exterior in its glass case at Le Bourget | Charred dark ablator with gold-foil patches; side window with brown flange and purple-tinted glass; large round plate beside it; glazed oval cut-out on top; hatch ring with bolts at the end; a round fitting with a hole near the hatch end |
+| R22 | https://www.kosmonavtika.com/vaisseaux/soyouz/visite/reels/t3/fig1.jpg, added | © N. Pillet | Soyuz T-3 СА exterior on a stand | Dark ablator, bolted oval glazed cut-out upper left, one side window with a copper-coloured flange about 90° from it, used for the window-size check in §3 |
 
 Measurement aids made for this dossier (not downloads): gridded enlargements of R1 at `/tmp/claude-0/s/134213740655/scratchpad/refs-tools/si/derived/t42_L.png` and `/tmp/claude-0/s/134213740655/scratchpad/refs-tools/si/derived/t42_R.png`; the pixel boxes and the conversion to metres are in `/tmp/claude-0/s/134213740655/scratchpad/refs-tools/si/panel_measure.py`. The check's gridded crops are in `/tmp/claude-0/s/134213740655/scratchpad/refs-tools/siv/render/`:
 - ROP Fig. 8 at 400 dpi: `rop_II_whole.png`, `rop_slab.png`, `rop_III_whole.png`, `rop_III_panel.png`, `rop_hatch_II.png`.
@@ -680,3 +680,56 @@ The check's downloads are in `/tmp/claude-0/s/134213740655/scratchpad/refs/soyuz
 12. Colour photographs taken inside a Soyuz T in flight, and photographs of the Soyuz T simulator ТДК-7СТ at the cosmonaut training centre: none obtained.
 13. The Soyuz T-2 abort shows that in-flight prompts such as «ХОЧУ ДПО» appeared on the ВКУ. The full set of «Аргон-16» / «Символ» message texts for Soyuz T is not published.
 14. Docking contact limits, the 45–60 min leak check, the 85° lid angle and the window diameter Ø0.228 each rest on ROP (Soyuz TM) alone.
+
+## 16. Verification log
+
+Adversarial check of 2026-12-07 (topic key `soyuz-interior-verify`). Each row is a claim as the first pass wrote it, the evidence used to test it (independent of the claim's own citation unless stated), the verdict, and the value the dossier now carries. Measurements [C] name the image and the scaling dimension.
+
+| # | Claim as first written | Independent evidence | Verdict | Value now |
+|---|---|---|---|---|
+| 1 | Soyuz T cockpit is «Нептун», panel ПСА-1-Ф732 (§5.1) | V21 text and Fig. 4: matrix КСП replaced the drum-type units of Soyuz; panel «ПСА-11-Ф732». TS7: first «Нептун» flight on №4Л. Flown panels K3, K6 | Confirmed; name variant recorded | «Нептун», ПСА-1-Ф732 [A]; V21 spelling noted |
+| 2 | Panel arrangement measured on the TE stand photo (§5.3) | V21 Fig. 4; K3 fig2; K6 fig2a and 2e | Confirmed except the ИНТ | Same arrangement [A] |
+| 3 | ИНТ above the upper-left edge on Soyuz T, upper right on TM: a T/TM discriminator (§5.1, §5.3, §11) | K6 fig2e (flown T-6) and V21 Fig. 4 both show the meter on the upper edge at the right | Corrected | Upper right, u ≈ 0.80–0.88 [A]; upper left only on the stand |
+| 4 | Raised octagonal ВКУ bezel on Soyuz T (§5.1) | V21 Fig. 4, K3, K6 | Confirmed | [A] |
+| 5 | White-faced clock with an analogue dial at its right end (§5.1) | V21 Fig. 4 | Confirmed | [A] |
+| 6 | ИРВИ with 7 + 8 digit windows (§5.3) | Count on V21 Fig. 4 | Confirmed | [A] |
+| 7 | Five ТСЭ tables, two at the left and three in a column right of the ВКУ (§5.3) | V21 Fig. 4 | Confirmed | [A] |
+| 8 | КСП-Л 9 × 9, 162 commands (§5.4) | TA Appendix 1, rows 24 and 26 | Confirmed | [A] |
+| 9 | КСП-П capacity "112 vs 126" (§5.5, §12) | TA Appendix 1, rows 25 and 27 give 126; arithmetic 7 × 9 × 2 | Corrected; disagreement closed | 126 [A] |
+| 10 | Panel envelope width 1.20 m (§5.2) | ROP Fig. 8 plane III view, scale СА Ø2.2 (≈ 2.06 mm/px): face ≈ 1.06, ≈ 1.13 with side connectors | Confirmed within 6 % | 1.20 [B] |
+| 11 | Panel mass 52 kg, supply 27 V (§5.2) | No second source found | Unverifiable | [B] T1 only |
+| 12 | Panel centre x ≈ 3.2, 0.58 off axis, face 15° to the axis (§4 row 7) | ROP Fig. 8 re-measured at 400 dpi. Plane II profile: slab centre x ≈ 2.94, ≈ 0.46 off axis, long edges 18–22° from the axis (scale Ø2.2 = 1082 px, length 2.14). Plane III view: centre x ≈ 3.02 | Corrected | x ≈ 3.0, ≈ 0.45 off axis, ≈ 20° [C] |
+| 13 | Plane I: "panel top edge points this way" (§2) | Geometry of the ROP Fig. 8 plane II profile: face normal toward plane I and aft; upper end toward the hatch | Corrected | Face toward plane I, top edge toward −x |
+| 14 | СА mass 2800 (GL) or 2900 kg (ROP) (§3) | PK6: 3000 kg. RWT table: ПАО 2750, СА 3000, БО 1100, total 6850 | Corrected | 3000 kg [A] |
+| 15 | СА and БО diameter 2.2 m (§3) | MHH Soyuz-T specifications: habitable modules 2.2 m (maximum 2.72 m over the service module) | Confirmed | [A] |
+| 16 | СА gross volume 3.85–4 m³ (§3) | Own estimate: the outer volume of the СА profile is ≈ 5.7 m³, so 3.9–4 m³ pressurised is plausible | Plausible | ≈ 3.9 [A] |
+| 17 | БО volume 6.6 (GL) vs 6 m³ (ROP) (§3) | Own geometry: two R 1.10 hemispheres plus a 0.33 m band, less end truncations, ≈ 6.6 m³ | Partly resolved | 6.6 favoured [C] |
+| 18 | Habitable volume 9.5 m³ (MHH) (§3) | MHH re-read on Wikisource: Soyuz-T 9.5 m³ (also 6850 kg, 6.98 m, 10.6 m, crew 2–3). Sums of the module volumes do not give 9.5 | Confirmed as quoted; note added | 9.5 [B]; use ≈ 10 m³ of gas [D] |
+| 19 | Docking tunnel Ø0.80; eight hooks per ring (§3, §10) | WS: "800 mm internal tunnel", "eight hard-capture locks" | Confirmed | [A] |
+| 20 | СА/БО hatch 0.60 vs 0.70, model 0.65 ± 0.05 (§3) | ROP Fig. 8 measured: lid 0.66 (plane II view) and 0.62 (plane I view); frame ≈ 0.74 inner, ≈ 0.95 outer; the lid seals from the СА side | Disputed; recommendation changed | 0.60 clear [C] |
+| 21 | Windows Ø0.228 (§3) | K3 fig1 (T-3 exterior) scaled on the base Ø2.2 (≈ 2060 px) with a 1.25–1.33 perspective factor: clear opening ≈ 0.24–0.26 ± 15 %. Web searches found no figure | Consistent, not a precise check | 0.228 [B] |
+| 22 | Two СА side windows at φ 90° and 270° (§3, §4) | ROP Fig. 8 legend: item 24 "Starboard Window", item 43 "Port Side Window". K3 fig1: one window about 90° from the big side cut-out | Confirmed | [B] + [C] |
+| 23 | Seat limits ≤ 1.82 m standing, ≤ 0.94 m sitting, chest 0.96–1.12 m, mass 70–85 kg (§4) | EN table for Soyuz TM: 1.64–1.82 m, ≤ 0.94 m, 0.96–1.12 m, 56–85 kg. OB: TM maxima 182 cm and 85 kg | Maxima confirmed; minimum mass disputed | ≤ 1.82 m, ≤ 85 kg [A]; minimum 56 (EN) vs 70 kg (KP) |
+| 24 | Commander centre, flight engineer left, researcher right (§4) | CSA crew page | Confirmed | [A] |
+| 25 | РУО at the right hand, РУД at the left (§4, §6) | V21: «при работе правой ручкой (управление вокруг центра масс)». TS7: on Soyuz 7К the right controller is attitude and the left is translation | Confirmed | [A] |
+| 26 | РУО 0.8 / 2.4 °/s, "same curve in РО ДК and РО АК" (§6) | TS7: Soyuz 7К 0.5 / 1 / 3 °/s at 5 / 10 / 30 mA, two slopes. V21: РОДК cancelled in April 1980 for Soyuz T | TM values unverifiable for Soyuz T; mode statement qualified | TM 0.8 / 2.4 [B]; Soyuz T flew РОАК |
+| 27 | ВСК-4 on Soyuz T assumed [D] (§7) | V21 Fig. 2 item 13 «визир специальный космонавтов» on Soyuz T. TZ: ВСК4 unchanged through the Soyuz upgrades. Rostec 2022 search snippet | Upgraded | [B] |
+| 28 | ВСК has one central and eight peripheral channels (§7) | Rostec snippet: "nine-channel VSK-4"; AL rim marks 1–8 | Confirmed | [A] |
+| 29 | Lens screen for shadow, matte screen for sunlight (§7) | TZ: fixed lens screen in poor lighting, matte screen laid over it in good lighting | Confirmed | [A] |
+| 30 | ВСК optics: 15°, 0.7×, 8 tubes 14° × 30° at 0.09×, positions 0° and 84°, axis 6°, 27 V 15 W (§7) | Web search for a second source failed; TZ gives no numbers | Unverifiable | [B] ROP (TM) only |
+| 31 | "The first 7К-СТ (№ 4Л) flew as Kosmos-1001 on 4 April 1978" (§5.1) | V21 flight-test table №1Л–№7Л; TS7 | Confirmed, with a refinement: the 11Ф732 numbering starts with №1Л Kosmos-670 (7К-С) | №4Л = first «Нептун» flight [A] |
+| 32 | Two white cylinders in T-6, ≈ Ø0.06 × 0.12 [D] (§4 row 15) | K6 fig2e measured against the ИНТ case (0.087 m) | Corrected | Ø ≈ 0.07 × 0.07–0.09 [C]; lamp pair under a camera box [D] |
+| 33 | R9 taken "through the open hatch" (§14) | K3 fig1 exterior shows a glazed cut-out in the side wall; the interior view faces the panel | Corrected | Through the glazed side cut-out |
+| 34 | Probe stays on the door vs MHH "remove the probe and drogue" (§10, §12) | MHH full text: the sentence belongs to the generic Salyut-1-era description (Fig. 1-19). The T-4 "replaced the probe with a Salyut drogue" quotation was verified | Disputed, kept; context added | Default: probe on the door, with a "removed" variant |
+| 35 | Soyuz T-13 special equipment unknown (§15) | RWT «Союз Т-13»; MHH part 2 (handheld laser rangefinder; air sampled before opening; T-15 reused it) | Gap filled | Third seat and automatic rendezvous removed; ЛПР-1 on a side window [B] |
+| 36 | Contact limits; 45–60 min leak check; 85° lid angle (§3, §10) | Searches for SSVP contact limits returned no numbers; no other source found | Unverifiable | [B] ROP (TM) |
+| 37 | Red-brown handwheels are the valves РПВ (§4 row 19) | AL: the ВСК-4 cabin unit has four grey knobs and no handwheels. V21 Fig. 4, K3 and K6 show the red handwheels on a separate housing in the arch | Plausible | [D] identification |
+| 38 | Colours: grey panel, cream keys, bright blue struts, aluminium seat shells, white document container (§8) | Re-inspection of K6 fig2a–2f, K3 fig2 and V21 Fig. 4 | Confirmed | [C] |
+
+Net effect of the check (38 claims):
+- Corrected (8): rows 3, 9, 12, 13, 14, 26 (mode statement), 32, 33.
+- Disputed, with both values kept and a recommendation (3): rows 20 (use 0.60), 23 (use 56–85 kg), 34 (probe on the door by default).
+- Upgraded, refined or gap filled (3): rows 27, 31, 35.
+- Single-source claims left as they were (4 rows): row 11 (T1), rows 21, 30 and 36 (ROP, Soyuz TM). The РУО rate values in row 26 are also single-source.
+- Confirmed, plausible or partly resolved: the remaining 20 rows (1, 2, 4–8, 10, 15–19, 22, 24, 25, 28, 29, 37, 38).
+- New material is concentrated in §6 (Soyuz 7К controller data, РОДК/РОАК on Soyuz T), §5.12 (Soyuz T-2 behaviour) and §4 (Soyuz T-13).

@@ -1,14 +1,19 @@
+import { BoxGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshBasicNodeMaterial, Vector3 } from 'three/webgpu'
 import { describe, expect, it } from 'vitest'
 import { BUDGETS } from '../src/render/budgets'
 import { QUALITY, type QualityName } from '../src/render/quality'
 import {
   CASCADE_BLEND,
+  HANDOFF_START,
   SUN_ANGULAR_RADIUS,
   cascadeRanges,
   cascadeTexel,
+  cascadeUseful,
   diskFraction,
+  edgeMiddle,
   edgeWidth1090,
   frustumTangents,
+  handoffShare,
   kernelRadius,
   levelAt,
   levelWeight,
@@ -21,6 +26,7 @@ import {
   stationTexel,
   vogelEdgeWidth1090,
 } from '../src/render/shadowMath'
+import { shadowAreaRadius } from '../src/render/sunShadow'
 
 const PRESETS = Object.keys(QUALITY) as QualityName[]
 
@@ -86,6 +92,106 @@ describe('ядро фильтра', () => {
       expect(r).toBeGreaterThanOrEqual(last)
       last = r
     }
+  })
+
+  it('каскад отдаёт фрагмент карте комплекса у предела своего ядра, плавно', () => {
+    const texel = 0.001
+    const limit = maxKernelTexels(32) * texel
+    const complex = 0.005
+    // Карта комплекса мелкая: до 80 % предела — только каскад, от предела — только она, между — линейно.
+    expect(handoffShare(0.5 * limit, texel, 32, complex)).toBe(0)
+    expect(handoffShare(HANDOFF_START * limit, texel, 32, complex)).toBe(0)
+    expect(handoffShare(limit, texel, 32, complex)).toBe(1)
+    expect(handoffShare(3 * limit, texel, 32, complex)).toBe(1)
+    expect(handoffShare(0.9 * limit, texel, 32, complex)).toBeCloseTo(0.5, 12)
+    for (const c of [complex, 0.9 * limit, 2 * limit]) {
+      let last = 0
+      for (let r = 0; r <= 3 * limit; r += limit / 200) {
+        const s = handoffShare(r, texel, 32, c)
+        expect(s, `${c} ${r}`).toBeGreaterThanOrEqual(last)
+        last = s
+      }
+      expect(last, String(c)).toBe(1)
+    }
+    // Тексель карты комплекса между 80 % предела и пределом: переход — от её текселя до предела.
+    expect(handoffShare(0.85 * limit, texel, 32, 0.9 * limit)).toBe(0)
+    expect(handoffShare(0.95 * limit, texel, 32, 0.9 * limit)).toBeCloseTo(0.5, 12)
+    // Карта комплекса грубее предела каскада: переход — от предела каскада до её текселя.
+    const coarse = 2 * limit
+    expect(handoffShare(limit, texel, 32, coarse)).toBe(0)
+    expect(handoffShare(1.5 * limit, texel, 32, coarse)).toBeCloseTo(0.5, 12)
+    expect(handoffShare(coarse, texel, 32, coarse)).toBe(1)
+  })
+
+  it('с передачей карте комплекса ядро физическое до предела карты комплекса на всех пресетах', () => {
+    for (const name of PRESETS) {
+      const preset = QUALITY[name].shadow
+      const samples = preset.filterSamples
+      for (const fov of [45, 50, 70]) {
+        for (const radius of [4, 10.5, 20]) {
+          const complex = stationTexel(preset, radius)
+          const complexLimit = maxKernelTexels(samples) * complex
+          for (let k = 0; k < preset.splits.length; k++) {
+            const texel = cascadeTexel(preset, k, fov, 16 / 9, 0.01)
+            if (!cascadeUseful(texel, complex)) continue
+            // Средний радиус ядра фрагмента: ядро каскада (прижатое к [тексель; предел]) и ядро карты
+            // комплекса (прижатое к [её тексель; её предел]) с долей передачи; при физическом радиусе
+            // от текселя каскада до предела карты комплекса.
+            const limit = maxKernelTexels(samples) * texel
+            for (let physical = texel; physical <= complexLimit; physical *= 1.05) {
+              const share = handoffShare(physical, texel, samples, complex)
+              const inCascade = Math.min(Math.max(physical, texel), limit)
+              const inComplex = Math.min(Math.max(physical, complex), complexLimit)
+              const effective = (1 - share) * inCascade + share * inComplex
+              expect(effective / physical, `${name} ${fov}° r=${radius} каскад ${k} ${physical}`).toBeCloseTo(1, 9)
+            }
+          }
+        }
+      }
+    }
+  })
+})
+
+describe('область карты комплекса', () => {
+  const material = new MeshBasicNodeMaterial()
+
+  it('шар вокруг центра масс накрывает все детали с запасом, с округлением до 0,5 м', () => {
+    const root = new Group()
+    const mount = new Group()
+    mount.position.set(10, 0, 0)
+    mount.rotation.z = Math.PI / 2
+    root.add(mount)
+    // Куб 2 м в узле: центр в (10, 0, 3) осей корня, полудиагональ √3.
+    const box = new Mesh(new BoxGeometry(2, 2, 2), material)
+    box.position.set(0, 0, 3)
+    box.castShadow = true
+    mount.add(box)
+    const centre = new Vector3(4, 0, 0)
+    const expected = Math.hypot(6, 0, 3) + Math.sqrt(3)
+    const radius = shadowAreaRadius(root, centre)
+    expect(radius).toBeGreaterThanOrEqual(expected + 1)
+    expect(radius).toBeLessThanOrEqual(expected + 1.5)
+    expect(Math.round(radius * 2)).toBe(radius * 2)
+    // Положение самого корня в сцене не влияет: считается в его осях.
+    root.position.set(100, -50, 7)
+    root.rotation.y = 1
+    expect(shadowAreaRadius(root, centre)).toBe(radius)
+  })
+
+  it('экземпляры учитываются по всем копиям; объекты без теней и пустой корень — нет', () => {
+    const root = new Group()
+    const instanced = new InstancedMesh(new BoxGeometry(1, 1, 1), material, 2)
+    instanced.setMatrixAt(0, new Matrix4().makeTranslation(0, 0, 0))
+    instanced.setMatrixAt(1, new Matrix4().makeTranslation(0, 12, 0))
+    instanced.receiveShadow = true
+    root.add(instanced)
+    const ghost = new Mesh(new BoxGeometry(1, 1, 1), material)
+    ghost.position.set(40, 0, 0)
+    root.add(ghost)
+    const radius = shadowAreaRadius(root, new Vector3())
+    expect(radius).toBeGreaterThanOrEqual(12 + Math.sqrt(3) / 2 + 1)
+    expect(radius).toBeLessThan(20)
+    expect(shadowAreaRadius(new Group(), new Vector3())).toBe(2)
   })
 })
 
@@ -243,30 +349,57 @@ describe('пресеты теней', () => {
     expect(mm(stationTexel(QUALITY.low.shadow, 18))).toBeCloseTo(36000 / (2048 - 26), 6)
   })
 
-  it('каждый каскад мельче следующего и мельче карты комплекса', () => {
+  it('каждый каскад мельче следующего, и с кораблями (r = 20 м) каждый стоит своего прохода', () => {
     for (const name of PRESETS) {
       const preset = QUALITY[name].shadow
       let last = 0
       for (let k = 0; k < preset.splits.length; k++) {
+        for (const fov of [45, 50]) {
+          expect(cascadeUseful(cascadeTexel(preset, k, fov, 16 / 9, 0.01), stationTexel(preset, 20)), `${name} ${k} ${fov}°`).toBe(true)
+        }
         const texel = cascadeTexel(preset, k, 50, 16 / 9, 0.01)
         expect(texel, `${name} ${k}`).toBeGreaterThan(last)
         last = texel
       }
-      expect(last, name).toBeLessThan(stationTexel(preset, 18))
       for (let k = 1; k < preset.splits.length; k++) expect(preset.splits[k]!, name).toBeGreaterThan(preset.splits[k - 1]!)
     }
   })
 
-  it('карты теней занимают не больше пятой части бюджета памяти, «Низкий» — самый дешёвый', () => {
+  it('каскад рисуется, только если он мельче карты комплекса хотя бы в 1,25 раза', () => {
+    expect(cascadeUseful(0.008, 0.01)).toBe(true)
+    expect(cascadeUseful(0.0081, 0.01)).toBe(false)
+    expect(cascadeUseful(0.012, 0.01)).toBe(false)
+  })
+
+  it('у одного «Салюта» (r = 10,5 м) третий каскад «Среднего» и «Ультра» не рисуется, первые два — рисуются', () => {
+    for (const name of ['medium', 'ultra'] as const) {
+      const preset = QUALITY[name].shadow
+      const complex = stationTexel(preset, 10.5)
+      // При 45° (как у приложения) он мельче карты комплекса всего на 3,5 %, при 50° — крупнее.
+      for (const fov of [45, 50]) {
+        expect(cascadeUseful(cascadeTexel(preset, 2, fov, 16 / 9, 0.01), complex), `${name} ${fov}°`).toBe(false)
+        expect(cascadeUseful(cascadeTexel(preset, 1, fov, 16 / 9, 0.01), complex), `${name} ${fov}°`).toBe(true)
+      }
+    }
+    for (const name of ['low', 'high'] as const) {
+      const preset = QUALITY[name].shadow
+      for (let k = 0; k < preset.splits.length; k++) {
+        expect(cascadeUseful(cascadeTexel(preset, k, 45, 16 / 9, 0.01), stationTexel(preset, 10.5)), `${name} ${k}`).toBe(true)
+      }
+    }
+  })
+
+  it('карты теней занимают не больше десятой части бюджета памяти, «Низкий» — самый дешёвый', () => {
     const bytes = (name: QualityName): number => {
       const p = QUALITY[name].shadow
-      // 8 байт на тексель: глубина и цветовой буфер прохода.
-      return (p.splits.length * p.cascadeSize ** 2 + p.stationSize ** 2) * 8
+      // 4 байта на тексель: только глубина (цветового буфера у карт нет, решение Р11).
+      return (p.splits.length * p.cascadeSize ** 2 + p.stationSize ** 2) * 4
     }
-    for (const name of PRESETS) expect(bytes(name), name).toBeLessThanOrEqual(BUDGETS[name].memoryTotal / 5)
+    for (const name of PRESETS) expect(bytes(name), name).toBeLessThanOrEqual(BUDGETS[name].memoryTotal / 10)
     for (const name of PRESETS) expect(bytes('low'), name).toBeLessThanOrEqual(bytes(name))
-    expect(bytes('low')).toBe(96 * 1024 * 1024)
-    expect(bytes('high')).toBe(192 * 1024 * 1024)
+    expect(bytes('low')).toBe(48 * 1024 * 1024)
+    expect(bytes('high')).toBe(96 * 1024 * 1024)
+    expect(bytes('ultra')).toBe(256 * 1024 * 1024)
   })
 })
 
@@ -293,5 +426,12 @@ describe('ширина профиля края', () => {
 
   it('профиль, не доходящий до 90 %, даёт NaN', () => {
     expect(edgeWidth1090([0, 1, 2], [0, 0.5, 0.6])).toBeNaN()
+  })
+
+  it('середина края — уровень 50 %, при шуме — между крайними пересечениями', () => {
+    expect(edgeMiddle([0, 1, 2, 3], [0, 0.2, 0.8, 1])).toBeCloseTo(1.5, 12)
+    // Пересечения на 1,5 и на 3,5 (шум возвращает профиль ниже 50 %): середина между ними.
+    expect(edgeMiddle([0, 1, 2, 3, 4, 5], [0, 0.25, 0.75, 0.25, 0.75, 1])).toBeCloseTo(2.5, 12)
+    expect(edgeMiddle([0, 1, 2], [0, 0.2, 0.4])).toBeNaN()
   })
 })

@@ -25,9 +25,10 @@
  * Объём такой сетки по формуле дивергенции — сумма объёмов оболочек, а не объём тела.
  */
 import { Matrix4, ShapeUtils, Vector2, Vector3 } from 'three'
+import { lessThan, nonNegative, positive } from './check'
 import { lathe } from './lathe'
 import type { MeshBuilder } from './mesh'
-import { roundedBox, sphere, torus } from './primitives'
+import { roundedBox, sphere } from './primitives'
 import { type OutlineVertex, type Profile, type ProfilePoint, circleProfile, outline, rectProfile } from './profile'
 import { filletPath, sweep } from './sweep'
 import { type Lod, arcSegments, circleSegments } from './tess'
@@ -40,22 +41,6 @@ const SQRT3 = Math.sqrt(3)
 /** Миллиметры в метры. */
 function mm(value: number): number {
   return value * 1e-3
-}
-
-// ---------------------------------------------------------------------------------------------
-// Проверки входа
-// ---------------------------------------------------------------------------------------------
-
-function positive(value: number, what: string): void {
-  if (!(value > 0) || !Number.isFinite(value)) throw new Error(`${what}: нужно положительное число, получено ${value}`)
-}
-
-function nonNegative(value: number, what: string): void {
-  if (!(value >= 0) || !Number.isFinite(value)) throw new Error(`${what}: нужно неотрицательное число, получено ${value}`)
-}
-
-function lessThan(value: number, limit: number, what: string): void {
-  if (!(value < limit)) throw new Error(`${what}: ${value} м — должно быть меньше ${limit} м`)
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -272,7 +257,7 @@ const LATHE_TO_Y = new Matrix4().set(0, 1, 0, 0, 1, 0, 0, 0, 0, 0, -1, 0, 0, 0, 
  * Тело вращения вокруг оси Y. Образующая — контур в координатах (x — высота над опорой, y — радиус),
  * по правилам profile.ts: от оси у основания вверх по наружной поверхности к оси у вершины.
  */
-export function revolveY(b: MeshBuilder, profile: Profile, segments: number): void {
+function revolveY(b: MeshBuilder, profile: Profile, segments: number): void {
   b.withTransform(LATHE_TO_Y, () => lathe(b, profile, { segments }))
 }
 
@@ -343,14 +328,14 @@ function clipStrips(strips: readonly ProfilePoint[][], f: (p: ProfilePoint) => n
 // ---------------------------------------------------------------------------------------------
 
 /** Коническая фаска торца призмы. */
-export interface PrismChamfer {
+interface PrismChamfer {
   /** Радиус окружности, по которой фаска сходит на торец, м; меньше вписанного радиуса многоугольника. */
   radius: number
   /** Наклон фаски: на сколько опускается кромка на единицу радиуса (тангенс угла фаски к торцу). */
   slope: number
 }
 
-export interface ChamferedPrismOptions {
+interface ChamferedPrismOptions {
   /** Вершины многоугольника в плане: [x0, z0, x1, z1, …]; многоугольник звёздный относительно оси Y. */
   polygon: ArrayLike<number>
   /** Нижний и верхний торцы, м. */
@@ -371,7 +356,7 @@ export interface ChamferedPrismOptions {
  * головки болта и гайки, накатанная или рифлёная головка. Фаска верхнего торца — конус через
  * окружность top.radius на высоте y1; на каждой грани он высекает дугу, которая и делает гайку гайкой.
  */
-export function chamferedPrism(b: MeshBuilder, o: ChamferedPrismOptions): void {
+function chamferedPrism(b: MeshBuilder, o: ChamferedPrismOptions): void {
   const src = o.polygon
   const V = Math.floor(src.length / 2)
   if (V < 3) throw new Error('Многоугольник призмы: нужно не меньше трёх вершин')
@@ -500,7 +485,7 @@ export function chamferedPrism(b: MeshBuilder, o: ChamferedPrismOptions): void {
 }
 
 /** Правильный многоугольник в плане: n вершин на радиусе r, первая — на азимуте phase (рад, от +X к −Z). */
-export function ngonPolygon(n: number, r: number, phase = 0): Float64Array {
+function ngonPolygon(n: number, r: number, phase = 0): Float64Array {
   const out = new Float64Array(n * 2)
   for (let i = 0; i < n; i++) {
     const a = phase + (i / n) * TAU
@@ -511,12 +496,12 @@ export function ngonPolygon(n: number, r: number, phase = 0): Float64Array {
 }
 
 /** Шестигранник «под ключ» s: грани поперёк оси X (размер по X равен s), рёбра на оси Z (размер e = 2s/√3). */
-export function hexagonPolygon(acrossFlats: number): Float64Array {
+function hexagonPolygon(acrossFlats: number): Float64Array {
   return ngonPolygon(6, acrossFlats / SQRT3, Math.PI / 6)
 }
 
 /** Прямая накатка: n зубцов с вершинами на радиусе outer (первый — на оси +X) и впадинами на радиусе inner. */
-export function knurlPolygon(n: number, outer: number, inner: number): Float64Array {
+function knurlPolygon(n: number, outer: number, inner: number): Float64Array {
   const out = new Float64Array(n * 4)
   for (let i = 0; i < 2 * n; i++) {
     const a = (i / (2 * n)) * TAU
@@ -531,7 +516,7 @@ export function knurlPolygon(n: number, outer: number, inner: number): Float64Ar
  * Рифление: n желобков глубиной depth на цилиндре радиуса radius, между желобками — гладкие пояски
  * долей land от шага. На каждый желобок samples точек. Первый поясок — на оси +X.
  */
-export function flutedPolygon(n: number, radius: number, depth: number, samples: number, land = 0.35): Float64Array {
+function flutedPolygon(n: number, radius: number, depth: number, samples: number, land = 0.35): Float64Array {
   const q = Math.max(2, Math.floor(samples))
   const out = new Float64Array(n * (q + 1) * 2)
   let k = 0
@@ -554,7 +539,7 @@ export function flutedPolygon(n: number, radius: number, depth: number, samples:
 // ---------------------------------------------------------------------------------------------
 
 /** Шлиц под отвёртку: прорезь вдоль оси X через всю головку. */
-export interface SlotSpec {
+interface SlotSpec {
   /** Ширина шлица, м. */
   width: number
   /** Глубина от вершины головки, м. */
@@ -567,7 +552,7 @@ export interface SlotSpec {
  * вдоль оси X. Строится из трёх замкнутых оболочек: основание ниже дна шлица и два «пера» по
  * сторонам шлица, опущенные в основание на долю глубины. Стенки и дно шлица — настоящие грани.
  */
-export function slottedHead(b: MeshBuilder, profile: Profile, slot: SlotSpec | null, segments: number): void {
+function slottedHead(b: MeshBuilder, profile: Profile, slot: SlotSpec | null, segments: number): void {
   const strips = profile.strips
   const first = strips[0]?.[0]
   const lastStrip = strips[strips.length - 1]
@@ -698,7 +683,7 @@ function slotLand(b: MeshBuilder, strips: readonly ProfilePoint[][], half: numbe
  * Замкнутый контур в плоскости (x, y) со скруглениями углов (вершины в любом порядке обхода, без
  * дуг-выпуклостей), приведённый к обходу по часовой стрелке — как сечение сплошного тела в profile.ts.
  */
-export function closedContour(vertices: readonly OutlineVertex[], lod: Lod): Profile {
+function closedContour(vertices: readonly OutlineVertex[], lod: Lod): Profile {
   let area = 0
   for (let i = 0; i < vertices.length; i++) {
     const p = vertices[i]!
@@ -710,7 +695,7 @@ export function closedContour(vertices: readonly OutlineVertex[], lod: Lod): Pro
 }
 
 /** Прямоугольник ширины w (по x) и высоты h (по y) со скруглением углов r, центр в начале. */
-export function roundedRectContour(w: number, h: number, r: number, lod: Lod): Profile {
+function roundedRectOutline(w: number, h: number, r: number, lod: Lod): Profile {
   const f = r > 0 ? Math.min(r, w / 2 - 1e-9, h / 2 - 1e-9) : undefined
   return closedContour(
     [
@@ -729,7 +714,7 @@ export function roundedRectContour(w: number, h: number, r: number, lod: Lod): P
  * повёрнутыми от боковой грани к лицевой, — на свету он выглядит как скругление. В острых углах
  * контура скосы сходятся «на ус».
  */
-export function slab(b: MeshBuilder, contour: Profile, depth: number, bevel = 0): void {
+function slab(b: MeshBuilder, contour: Profile, depth: number, bevel = 0): void {
   positive(depth, 'Толщина пластины')
   if (!contour.closed) throw new Error('Пластина строится только по замкнутому контуру')
   const strips = contour.strips
@@ -824,9 +809,22 @@ function flatSlab(b: MeshBuilder, contour: Profile, depth: number, bevel: number
 // Пруток по ломаной
 // ---------------------------------------------------------------------------------------------
 
-/** Круглый пруток по ломаной с гибами радиуса bend и плоскими торцами. */
+/**
+ * Круглый пруток по ломаной с гибами радиуса bend (по оси прутка) и плоскими торцами. Гиб круче
+ * 1,3 радиуса прутка не допускается: на стыке прямого участка с дугой внутренняя сторона сечения,
+ * спроецированная на биссекторную плоскость, заходит за следующее сечение и сетка выворачивается.
+ */
 function rod(b: MeshBuilder, points: readonly Vector3[], radius: number, lod: Lod, bend: number, up?: Vector3): void {
-  const path = bend > 0 && points.length > 2 ? filletPath(points, bend, lod) : points.map((p) => p.clone())
+  // filletPath уменьшает радиус, если дуга не помещается в половину соседних отрезков, — проверяем итог.
+  for (let i = 1; i + 1 < points.length; i++) {
+    const d1 = new Vector3().subVectors(points[i]!, points[i - 1]!)
+    const d2 = new Vector3().subVectors(points[i + 1]!, points[i]!)
+    const turn = d1.angleTo(d2)
+    if (turn < 1e-6) continue
+    const r = Math.min(bend, (0.5 * Math.min(d1.length(), d2.length())) / Math.tan(turn / 2))
+    if (!(r >= 1.3 * radius)) throw new Error(`Пруток: радиус гиба ${r} м меньше 1,3 радиуса прутка ${radius} м`)
+  }
+  const path = points.length > 2 ? filletPath(points, bend, lod) : points.map((p) => p.clone())
   sweep(b, path, circleProfile(radius, lod, roundSegments(radius, lod)), { capStart: true, capEnd: true, up })
 }
 
@@ -869,6 +867,7 @@ function grooves(h0: number, h1: number, r: number, pitch: number, count: number
 
 /** Типоразмеры метрического крепежа. */
 export const METRIC_SIZES = ['M3', 'M4', 'M5', 'M6', 'M8', 'M10', 'M12'] as const
+/** Обозначение метрического типоразмера: 'M3' … 'M12'. */
 export type MetricSize = (typeof METRIC_SIZES)[number]
 
 /**
@@ -956,6 +955,7 @@ export const METRIC: Readonly<Record<MetricSize, MetricFastener>> = Object.freez
 // Болты, гайки, винты
 // ---------------------------------------------------------------------------------------------
 
+/** Параметры hexBoltHead(): шестигранная головка болта. */
 export interface HexBoltHeadOptions {
   /** Размер под ключ (между параллельными гранями), м. Грани поперёк оси X. */
   acrossFlats: number
@@ -969,6 +969,7 @@ export interface HexBoltHeadOptions {
   chamferAngle?: number
   /** Диаметр окружности, где фаска сходит на торец, в долях размера под ключ (меньше 1). По умолчанию 0,92. */
   chamferRatio?: number
+  /** Уровень детализации 0–3 (по умолчанию 0), см. описание уровней в начале модуля. */
   lod?: Lod
 }
 
@@ -1006,6 +1007,7 @@ export function hexBoltHead(b: MeshBuilder, o: HexBoltHeadOptions): void {
   }
 }
 
+/** Выступающий из гайки конец шпильки или болта. */
 export interface StudEnd {
   /** Диаметр шпильки (резьбы), м. */
   diameter: number
@@ -1015,6 +1017,7 @@ export interface StudEnd {
   pitch?: number
 }
 
+/** Параметры hexNut(): шестигранная гайка. */
 export interface HexNutOptions {
   /** Размер под ключ, м. Грани поперёк оси X. */
   acrossFlats: number
@@ -1026,6 +1029,7 @@ export interface HexNutOptions {
   chamferAngle?: number
   /** Диаметр окружности фаски в долях размера под ключ. По умолчанию 0,92. */
   chamferRatio?: number
+  /** Уровень детализации 0–3 (по умолчанию 0), см. описание уровней в начале модуля. */
   lod?: Lod
 }
 
@@ -1069,6 +1073,7 @@ export function hexNut(b: MeshBuilder, o: HexNutOptions): void {
   revolveY(b, outline(verts, { lod }), roundSegments(r, lod))
 }
 
+/** Параметры socketCapHead(): цилиндрическая головка с шестигранным углублением. */
 export interface SocketCapHeadOptions {
   /** Диаметр головки, м. */
   headDiameter: number
@@ -1080,6 +1085,7 @@ export interface SocketCapHeadOptions {
   recessDepth: number
   /** Радиус скругления верхней кромки, м. По умолчанию 0,08 диаметра. */
   edgeRadius?: number
+  /** Уровень детализации 0–3 (по умолчанию 0), см. описание уровней в начале модуля. */
   lod?: Lod
 }
 
@@ -1178,6 +1184,7 @@ export function socketCapHead(b: MeshBuilder, o: SocketCapHeadOptions): void {
   emitCap(b, ring, M, 0, 1, 0, [0, k - t, 0])
 }
 
+/** Параметры винтов со шлицем: cheeseHeadSlot(), panHeadSlot(), countersunkSlot(). */
 export interface SlottedScrewOptions {
   /** Диаметр головки, м. */
   headDiameter: number
@@ -1187,6 +1194,7 @@ export interface SlottedScrewOptions {
   slotWidth: number
   /** Глубина шлица от вершины головки, м. */
   slotDepth: number
+  /** Уровень детализации 0–3 (по умолчанию 0), см. описание уровней в начале модуля. */
   lod?: Lod
 }
 
@@ -1280,12 +1288,17 @@ function checkSlotted(o: SlottedScrewOptions): void {
   lessThan(o.slotWidth, o.headDiameter * 0.5, 'Ширина шлица')
 }
 
+/** Параметры washer(): плоская шайба. */
 export interface WasherOptions {
+  /** Внутренний диаметр, м. */
   innerDiameter: number
+  /** Наружный диаметр, м. */
   outerDiameter: number
+  /** Толщина, м. */
   thickness: number
   /** Скругление верхних кромок, м. По умолчанию 0,25 толщины, не больше 0,3 мм. */
   bevel?: number
+  /** Уровень детализации 0–3 (по умолчанию 0), см. описание уровней в начале модуля. */
   lod?: Lod
 }
 
@@ -1315,6 +1328,7 @@ export function washer(b: MeshBuilder, o: WasherOptions): void {
   )
 }
 
+/** Параметры springWasher(): пружинная шайба. */
 export interface SpringWasherOptions {
   /** Внутренний диаметр, м. */
   innerDiameter: number
@@ -1326,6 +1340,7 @@ export interface SpringWasherOptions {
   rise?: number
   /** Ширина разреза, м. По умолчанию 0,8 ширины сечения. */
   gap?: number
+  /** Уровень детализации 0–3 (по умолчанию 0), см. описание уровней в начале модуля. */
   lod?: Lod
 }
 
@@ -1344,7 +1359,7 @@ export function springWasher(b: MeshBuilder, o: SpringWasherOptions): void {
   nonNegative(rise, 'Разведение концов шайбы')
   const a0 = gapAngle / 2
   const a1 = TAU - gapAngle / 2
-  const n = Math.max(lod >= 2 ? 4 : 6, arcSegments(rm, a1 - a0, lod, 4))
+  const n = 2 * Math.ceil(Math.max(roundSegments(rm + o.width / 2, lod), arcSegments(rm, a1 - a0, lod, 4)) / 2)
   const path: Vector3[] = []
   for (let i = 0; i <= n; i++) {
     const a = a0 + ((a1 - a0) * i) / n
@@ -1374,6 +1389,7 @@ function domeProfile(R: number, k: number, lod: Lod, sideFraction: number, p: nu
   return profileOf([strip(rows)])
 }
 
+/** Параметры wingNut(): гайка-барашек. */
 export interface WingNutOptions {
   /** Размах крыльев (по оси X), м. */
   span: number
@@ -1385,6 +1401,7 @@ export interface WingNutOptions {
   bossHeight: number
   /** Толщина крыла (по оси Z), м. */
   wingThickness: number
+  /** Уровень детализации 0–3 (по умолчанию 0), см. описание уровней в начале модуля. */
   lod?: Lod
 }
 
@@ -1442,6 +1459,7 @@ export function wingNut(b: MeshBuilder, o: WingNutOptions): void {
   }
 }
 
+/** Параметры captiveScrew(): невыпадающий винт панели. */
 export interface CaptiveScrewOptions {
   /** Диаметр накатанной головки (по вершинам зубцов), м. */
   headDiameter: number
@@ -1455,6 +1473,7 @@ export interface CaptiveScrewOptions {
   slotWidth?: number
   /** Число зубцов накатки (кратно 4). По умолчанию по шагу около 1 мм, от 24 до 48. */
   knurlCount?: number
+  /** Уровень детализации 0–3 (по умолчанию 0), см. описание уровней в начале модуля. */
   lod?: Lod
 }
 
@@ -1510,17 +1529,21 @@ export function captiveScrew(b: MeshBuilder, o: CaptiveScrewOptions): void {
   })
 }
 
+/** Параметры quarterTurnFastener(): замок «на четверть оборота». */
 export interface QuarterTurnOptions {
   /** Диаметр головки, м. */
   headDiameter: number
   /** Высота головки над люверсом, м. */
   headHeight: number
-  /** Ширина и глубина шлица, м. */
+  /** Ширина шлица, м. */
   slotWidth: number
+  /** Глубина шлица, м. */
   slotDepth: number
-  /** Диаметр и высота люверса (втулки в панели), м. */
+  /** Диаметр люверса (втулки в панели), м. */
   grommetDiameter: number
+  /** Высота люверса над панелью, м. */
   grommetHeight: number
+  /** Уровень детализации 0–3 (по умолчанию 0), см. описание уровней в начале модуля. */
   lod?: Lod
 }
 
@@ -1554,6 +1577,7 @@ export function quarterTurnFastener(b: MeshBuilder, o: QuarterTurnOptions): void
 
 /** Диаметры стержня заклёпок, мм. */
 export const RIVET_SIZES = [3, 4, 5] as const
+/** Типоразмер заклёпки — элемент RIVET_SIZES. */
 export type RivetSize = (typeof RIVET_SIZES)[number]
 
 /** Размеры заклёпок, м: полукруглая головка (ГОСТ 10299-80) D × H, потайная (ГОСТ 10300-80) D и выступ h. */
@@ -1563,12 +1587,37 @@ export const RIVETS: Readonly<Record<RivetSize, { d: number; dome: { D: number; 
   5: { d: mm(5), dome: { D: mm(8.8), H: mm(3.0) }, flush: { D: mm(9.0), h: mm(0.16) } },
 }
 
+/** Параметры заклёпок domeRivet() и flushRivet(). */
 export interface RivetOptions {
   /** Диаметр головки, м. */
   headDiameter: number
   /** Высота головки над поверхностью, м. */
   height: number
+  /** Уровень детализации 0–3 (по умолчанию 0), см. описание уровней в начале модуля. */
   lod?: Lod
+}
+
+/**
+ * Образующая купола — сферического сегмента с основанием радиуса R на высоте y0 и вершиной на
+ * y0 + H (H ≤ R): строки от кромки основания к вершине с точными нормалями сферы. Допуск стрелки
+ * рассчитан на крупные детали и дал бы головке заклёпки два отрезка, поэтому на крупном плане
+ * дуга не грубее четырёх отрезков, на уровне 1 — двух.
+ */
+function domeRows(R: number, H: number, y0: number, lod: Lod): ProfileRow[] {
+  const Rs = (H * H + R * R) / (2 * H)
+  const theta = Math.atan2(R, Rs - H)
+  const q = Math.max(lod === 0 ? 4 : lod === 1 ? 2 : 1, arcSegments(Rs, theta, lod, 1))
+  const yc = y0 + H - Rs
+  const rows: ProfileRow[] = []
+  for (let i = 0; i <= q; i++) {
+    const phi = theta * (1 - i / q)
+    const c = Math.cos(phi)
+    const s = Math.sin(phi)
+    if (i === 0) rows.push([y0, R, c, s])
+    else if (i === q) rows.push([y0 + H, 0, 1, 0])
+    else rows.push([yc + Rs * c, Rs * s, c, s])
+  }
+  return rows
 }
 
 /** Заклёпка с полукруглой головкой: сферический сегмент диаметром headDiameter и высотой height. */
@@ -1579,20 +1628,11 @@ export function domeRivet(b: MeshBuilder, o: RivetOptions): void {
   const R = o.headDiameter / 2
   const H = o.height
   if (H > R) throw new Error('Головка заклёпки не может быть выше полусферы')
-  const Rs = (H * H + R * R) / (2 * H)
-  const theta = Math.acos(Math.max(-1, Math.min(1, (Rs - H) / Rs)))
-  revolveY(
-    b,
-    outline(
-      [
-        { x: 0, y: 0 },
-        { x: 0, y: R, bulge: -Math.tan(theta / 4) },
-        { x: H, y: 0 },
-      ],
-      { lod },
-    ),
-    roundSegments(R, lod),
-  )
+  const base = strip([
+    [0, 0, -1, 0],
+    [0, R, -1, 0],
+  ])
+  revolveY(b, profileOf([base, strip(domeRows(R, H, 0, lod))]), roundSegments(R, lod))
 }
 
 /**
@@ -1701,6 +1741,7 @@ export function contactSocket(b: MeshBuilder, diameter: number, lod: Lod = 0): v
 
 /** Типоразмеры круглых разъёмов: наружный диаметр резьбы патрубка розетки, мм (как число в обозначении 2РМ22). */
 export const ROUND_CONNECTOR_SIZES = [14, 18, 22, 28, 36] as const
+/** Типоразмер круглого разъёма — элемент ROUND_CONNECTOR_SIZES. */
 export type RoundConnectorSize = (typeof ROUND_CONNECTOR_SIZES)[number]
 
 /**
@@ -1709,12 +1750,15 @@ export type RoundConnectorSize = (typeof ROUND_CONNECTOR_SIZES)[number]
  * вилка с рифлёной накидной гайкой, корпусом и хвостовиком с зажимом кабеля.
  */
 export interface RoundConnectorDims {
+  /** Типоразмер: наружный диаметр резьбы патрубка, мм. */
   size: RoundConnectorSize
   /** Наружный диаметр резьбы патрубка. */
   thread: number
-  /** Сторона квадратного фланца, его толщина и радиус углов. */
+  /** Сторона квадратного фланца. */
   flange: number
+  /** Толщина фланца. */
   flangeThickness: number
+  /** Радиус углов фланца. */
   flangeCorner: number
   /** Расстояние между осями крепёжных отверстий по стороне квадрата. */
   holePitch: number
@@ -1722,22 +1766,27 @@ export interface RoundConnectorDims {
   screw: MetricSize
   /** Высота патрубка над фланцем. */
   barrel: number
-  /** Внутренний диаметр патрубка и заглубление изолятора от его торца. */
+  /** Внутренний диаметр патрубка. */
   bore: number
+  /** Заглубление изолятора от торца патрубка. */
   insertRecess: number
-  /** Накидная гайка вилки: наружный диаметр, зазор до фланца, длина. */
+  /** Наружный диаметр накидной гайки вилки. */
   nutDiameter: number
+  /** Зазор от накидной гайки до фланца. */
   nutGap: number
+  /** Длина накидной гайки. */
   nutLength: number
-  /** Корпус вилки за гайкой. */
+  /** Диаметр корпуса вилки за гайкой. */
   bodyDiameter: number
+  /** Длина корпуса вилки. */
   bodyLength: number
   /** Прямой хвостовик: длина от корпуса до среза. */
   backshellLength: number
   /** Диаметр кабеля. */
   cable: number
-  /** Число контактов и шаг их расстановки. */
+  /** Число контактов. */
   contacts: number
+  /** Шаг расстановки контактов. */
   contactPitch: number
 }
 
@@ -1779,18 +1828,25 @@ export function roundInsertFace(d: RoundConnectorDims): number {
 
 /** Высоты и вылеты вилки круглого разъёма в системе розетки, м. */
 export interface RoundPlugLayout {
+  /** Высота низа накидной гайки над панелью. */
   nutBottom: number
+  /** Высота верха накидной гайки. */
   nutTop: number
+  /** Высота верха корпуса вилки. */
   bodyTop: number
   /** Срез прямого хвостовика. */
   glandTop: number
-  /** Угловой хвостовик: радиус патрубка, высота горизонтальной оси, конец колена по X, длина гайки зажима. */
+  /** Радиус патрубка углового хвостовика. */
   elbowRadius: number
+  /** Высота горизонтальной оси углового хвостовика. */
   elbowAxis: number
+  /** Конец колена углового хвостовика по X. */
   elbowEnd: number
+  /** Длина гайки зажима кабеля углового хвостовика. */
   glandNut: number
 }
 
+/** Высоты и вылеты вилки круглого разъёма типоразмера d, м. */
 export function roundPlugLayout(d: RoundConnectorDims): RoundPlugLayout {
   const nutBottom = d.flangeThickness + d.nutGap
   const nutTop = nutBottom + d.nutLength
@@ -1803,8 +1859,8 @@ export function roundPlugLayout(d: RoundConnectorDims): RoundPlugLayout {
     bodyTop,
     glandTop: bodyTop + d.backshellLength,
     elbowRadius: re,
-    elbowAxis: bodyTop + 1.3 * re + mm(1),
-    elbowEnd: 1.3 * re + 0.5 * rb + mm(4),
+    elbowAxis: bodyTop + 1.6 * re + mm(1),
+    elbowEnd: 1.6 * re + 0.5 * rb + mm(4),
     glandNut: 0.8 * re + mm(2),
   }
 }
@@ -1848,7 +1904,7 @@ export function roundContactLayout(d: RoundConnectorDims): Float64Array {
  */
 export function roundReceptacle(b: MeshBuilder, d: RoundConnectorDims, lod: Lod = 0): void {
   const tf = d.flangeThickness
-  flatSlab(b, roundedRectContour(d.flange, d.flange, d.flangeCorner, lod), tf, lod === 0 ? Math.min(mm(0.3), 0.3 * tf) : 0)
+  flatSlab(b, roundedRectOutline(d.flange, d.flange, d.flangeCorner, lod), tf, lod === 0 ? Math.min(mm(0.3), 0.3 * tf) : 0)
   const R = d.thread / 2
   const ri = d.bore / 2
   const top = tf + d.barrel
@@ -1880,9 +1936,11 @@ export function roundInsert(b: MeshBuilder, d: RoundConnectorDims, lod: Lod = 0)
   cylinderY(b, d.bore / 2 - mm(0.05), top - mm(0.8), top, lod, lod === 0 ? mm(0.3) : 0)
 }
 
+/** Параметры roundPlug(): вилка круглого разъёма. */
 export interface RoundPlugOptions {
   /** Угловой хвостовик (кабель уходит вдоль +X) вместо прямого (вдоль +Y). */
   angled?: boolean
+  /** Уровень детализации 0–3 (по умолчанию 0), см. описание уровней в начале модуля. */
   lod?: Lod
 }
 
@@ -1899,8 +1957,13 @@ export function roundPlug(b: MeshBuilder, d: RoundConnectorDims, o: RoundPlugOpt
   cylinderY(b, rb, l.nutTop - mm(0.5), l.bodyTop, lod, lod <= 1 ? Math.min(mm(0.8), 0.1 * rb) : 0)
   if (o.angled) {
     const re = l.elbowRadius
-    const path = [new Vector3(0, l.bodyTop - mm(0.5), 0), new Vector3(0, l.elbowAxis, 0), new Vector3(l.elbowEnd, l.elbowAxis, 0)]
-    rod(b, path, re, lod, 1.1 * re)
+    // Концы колена спрятаны в корпусе и в гайке зажима: прямые участки вдвое длиннее радиуса гиба.
+    const path = [
+      new Vector3(0, l.bodyTop - 1.5 * re, 0),
+      new Vector3(0, l.elbowAxis, 0),
+      new Vector3(l.elbowEnd - mm(1.5) + l.glandNut, l.elbowAxis, 0),
+    ]
+    rod(b, path, re, lod, 1.5 * re)
     b.withTransform(placed(Y_TO_X, l.elbowEnd - mm(0.5), l.elbowAxis, 0), () => hexBodyY(b, 2.16 * re, 0, l.glandNut, lod))
     return
   }
@@ -1940,7 +2003,7 @@ export function roundDustCap(b: MeshBuilder, d: RoundConnectorDims, lod: Lod = 0
   if (lod <= 1) cylinderY(b, R - mm(1.6), y1 - mm(0.3), y1 + mm(0.8), lod, mm(0.5))
   if (lod <= 2) {
     b.withTransform(placed(null, R + mm(1.5), l.nutBottom + mm(0.3), 0), () =>
-      flatSlab(b, roundedRectContour(mm(5), mm(4), mm(1.5), lod), mm(1), 0),
+      flatSlab(b, roundedRectOutline(mm(5), mm(4), mm(1.5), lod), mm(1), 0),
     )
   }
 }
@@ -1951,6 +2014,7 @@ export function roundDustCap(b: MeshBuilder, d: RoundConnectorDims, lod: Lod = 0
 
 /** Типоразмеры прямоугольных разъёмов по числу контактов (ряд РП15). */
 export const RECT_CONNECTOR_SIZES = [9, 15, 23, 32] as const
+/** Типоразмер прямоугольного разъёма — элемент RECT_CONNECTOR_SIZES. */
 export type RectConnectorSize = (typeof RECT_CONNECTOR_SIZES)[number]
 
 /**
@@ -1959,31 +2023,45 @@ export type RectConnectorSize = (typeof RECT_CONNECTOR_SIZES)[number]
  * контактов — к −Z, крепёжные отверстия — на оси X.
  */
 export interface RectConnectorDims {
+  /** Число контактов (типоразмер). */
   contacts: RectConnectorSize
   /** Контактов в широком и узком рядах. */
   rows: readonly [number, number]
+  /** Шаг контактов в ряду. */
   pitch: number
+  /** Расстояние между рядами контактов. */
   rowPitch: number
-  /** Обечайка: наружная ширина по широкой стороне, высота (по Z), вылет над фланцем, толщина стенки. */
+  /** Наружная ширина обечайки по широкой стороне. */
   shroudWidth: number
+  /** Наружная высота обечайки (по Z). */
   shroudHeight: number
+  /** Вылет обечайки над фланцем. */
   shroudDepth: number
+  /** Толщина стенки обечайки. */
   wall: number
+  /** Ширина фланца (по X). */
   flangeWidth: number
+  /** Высота фланца (по Z). */
   flangeHeight: number
+  /** Толщина фланца. */
   flangeThickness: number
   /** Расстояние между осями крепёжных отверстий. */
   holeSpacing: number
-  /** Шестигранная стойка под винты вилки. */
+  /** Размер под ключ шестигранной стойки под винты вилки. */
   jackpostAcrossFlats: number
+  /** Высота стойки над фланцем. */
   jackpostHeight: number
-  /** Кожух вилки: ширина, глубина (по Z), высота корпуса; высота нижней части с ушами. */
+  /** Ширина кожуха вилки. */
   hoodWidth: number
+  /** Глубина кожуха вилки (по Z). */
   hoodDepth: number
+  /** Высота корпуса кожуха. */
   hoodHeight: number
+  /** Высота нижней части кожуха с ушами. */
   earHeight: number
-  /** Диаметр кабеля и головки винта-барашка вилки. */
+  /** Диаметр кабеля. */
   cable: number
+  /** Диаметр головки винта-барашка вилки. */
   jackscrewDiameter: number
 }
 
@@ -2012,7 +2090,7 @@ export function rectConnectorDims(contacts: RectConnectorSize): RectConnectorDim
     hoodDepth: mm(10),
     hoodHeight: mm(r01(0.5 * Wt + 10)),
     earHeight: mm(4),
-    cable: mm(r01(0.25 * Wt + 3)),
+    cable: mm(r01(Math.min(0.2 * Wt + 3, 7))),
     jackscrewDiameter: mm(6),
   }
 }
@@ -2059,7 +2137,7 @@ export function rectPlugLayout(d: RectConnectorDims): { flange: number; earTop: 
 /** Розетка прямоугольного разъёма (металл): фланец и трапециевидная обечайка. Изолятор, контакты и стойки — отдельные прототипы. */
 export function rectReceptacle(b: MeshBuilder, d: RectConnectorDims, lod: Lod = 0): void {
   const tf = d.flangeThickness
-  flatSlab(b, roundedRectContour(d.flangeWidth, d.flangeHeight, mm(1), lod), tf, lod === 0 ? mm(0.2) : 0)
+  flatSlab(b, roundedRectOutline(d.flangeWidth, d.flangeHeight, mm(1), lod), tf, lod === 0 ? mm(0.2) : 0)
   b.withTransform(placed(null, 0, 0.5 * tf, 0), () =>
     flatSlab(b, dShapeContour(d.shroudWidth, d.shroudHeight, lod), d.shroudDepth + 0.5 * tf, lod === 0 ? mm(0.25) : 0),
   )
@@ -2091,13 +2169,13 @@ export function rectPlug(b: MeshBuilder, d: RectConnectorDims, lod: Lod = 0): vo
     flatSlab(b, dShapeContour(d.shroudWidth + mm(1.2), d.shroudHeight + mm(1.2), lod), l.flange - y0 + mm(0.3), 0),
   )
   b.withTransform(placed(null, 0, l.flange, 0), () =>
-    flatSlab(b, roundedRectContour(d.flangeWidth, d.flangeHeight, mm(1), lod), tf, lod === 0 ? mm(0.2) : 0),
+    flatSlab(b, roundedRectOutline(d.flangeWidth, d.flangeHeight, mm(1), lod), tf, lod === 0 ? mm(0.2) : 0),
   )
   b.withTransform(placed(null, 0, l.flange + tf - mm(0.2), 0), () =>
-    flatSlab(b, roundedRectContour(d.flangeWidth - mm(1), d.flangeHeight - mm(1.5), mm(1.5), lod), d.earHeight + mm(0.2), lod === 0 ? mm(0.4) : 0),
+    flatSlab(b, roundedRectOutline(d.flangeWidth - mm(1), d.flangeHeight - mm(1.5), mm(1.5), lod), d.earHeight + mm(0.2), lod === 0 ? mm(0.4) : 0),
   )
   b.withTransform(placed(null, 0, l.body, 0), () =>
-    flatSlab(b, roundedRectContour(d.hoodWidth, d.hoodDepth, mm(2.5), lod), d.hoodHeight, lod <= 1 ? mm(1) : 0),
+    flatSlab(b, roundedRectOutline(d.hoodWidth, d.hoodDepth, mm(2.5), lod), d.hoodHeight, lod <= 1 ? mm(1) : 0),
   )
   cylinderY(b, d.cable / 2 + mm(1.2), l.top - mm(0.3), l.cableExit, lod, lod <= 1 ? mm(0.5) : 0)
 }
@@ -2115,6 +2193,7 @@ export function jackscrew(b: MeshBuilder, d: RectConnectorDims, lod: Lod = 0): v
 
 /** Наружные диаметры трубок, мм. */
 export const TUBE_FITTING_SIZES = [6, 8, 10, 12] as const
+/** Типоразмер ниппельного соединения — элемент TUBE_FITTING_SIZES. */
 export type TubeFittingSize = (typeof TUBE_FITTING_SIZES)[number]
 
 /**
@@ -2123,11 +2202,17 @@ export type TubeFittingSize = (typeof TUBE_FITTING_SIZES)[number]
  * ключ 14; 8 — М14, 17; 10 — М16, 19; 12 — М18, 22). Чертежей арматуры станции нет.
  */
 export interface TubeFittingDims {
+  /** Наружный диаметр трубки. */
   tube: number
+  /** Наружный диаметр резьбы штуцера. */
   thread: number
+  /** Размер накидной гайки под ключ. */
   nutAcrossFlats: number
+  /** Длина накидной гайки. */
   nutLength: number
+  /** Размер корпуса штуцера под ключ. */
   bodyAcrossFlats: number
+  /** Длина корпуса штуцера. */
   bodyLength: number
   /** Открытая резьба между корпусом и гайкой. */
   gap: number
@@ -2223,9 +2308,11 @@ export function tubeTee(b: MeshBuilder, f: TubeFittingDims, lod: Lod = 0): void 
   fittingPort(b, f, IDENTITY, sb / 2, lod)
 }
 
+/** Параметры tubeBulkhead(): проходной штуцер на панели. */
 export interface BulkheadFittingOptions {
   /** Порт заглушён глухой гайкой (трубка не подходит). */
   capped?: boolean
+  /** Уровень детализации 0–3 (по умолчанию 0), см. описание уровней в начале модуля. */
   lod?: Lod
 }
 
@@ -2242,6 +2329,7 @@ export function tubeBulkhead(b: MeshBuilder, f: TubeFittingDims, o: BulkheadFitt
 
 /** Наружные диаметры труб и жгутов под хомуты, мм. */
 export const CLAMP_SIZES = [6, 8, 10, 12, 16, 20, 25] as const
+/** Типоразмер хомута — элемент CLAMP_SIZES. */
 export type ClampSize = (typeof CLAMP_SIZES)[number]
 
 /**
@@ -2250,14 +2338,23 @@ export type ClampSize = (typeof CLAMP_SIZES)[number]
  * крепления — на z = ±screwOffset, лапки до z = ±tabEnd; bendRadius — радиус гибов ленты по средней линии.
  */
 export interface ClampDims {
+  /** Наружный диаметр трубы или жгута. */
   tube: number
+  /** Ширина ленты. */
   width: number
+  /** Толщина ленты. */
   thickness: number
+  /** Толщина подкладки (0 — без подкладки). */
   cushion: number
+  /** Высота оси трубы над поверхностью. */
   axisHeight: number
+  /** Радиус гибов ленты по средней линии. */
   bendRadius: number
+  /** Винты крепления — на z = ±screwOffset. */
   screwOffset: number
+  /** Лапки — до z = ±tabEnd. */
   tabEnd: number
+  /** Типоразмер винтов крепления. */
   screw: MetricSize
 }
 
@@ -2318,22 +2415,22 @@ export function pClamp(b: MeshBuilder, c: ClampDims, lod: Lod = 0): void {
   const rb = c.tube / 2 + c.cushion + t / 2
   const H = c.axisHeight
   const rr = c.bendRadius
-  if (!(H - rb > 0.4 * t && H > 1.5 * t + rr)) throw new Error('Хомут: петля не помещается над лапкой')
+  if (!(H - rb > 0.4 * t && H > 1.45 * t + rr)) throw new Error('Хомут: петля не помещается над лапкой')
   const pts: Vector3[] = [yz(c.tabEnd, t / 2), yz(0, t / 2)]
   const n = Math.max(6, arcSegments(rb, 1.5 * Math.PI, lod, 6))
   for (let k = 1; k <= n; k++) {
     const a = -HALF_PI - (k / n) * 1.5 * Math.PI
     pts.push(yz(rb * Math.cos(a), H + rb * Math.sin(a)))
   }
-  pts.push(yz(rb, 1.5 * t + rr))
+  pts.push(yz(rb, 1.45 * t + rr))
   const m = Math.max(2, arcSegments(rr, HALF_PI, lod, 2))
   for (let k = 1; k <= m; k++) {
     const a = Math.PI + (k / m) * HALF_PI
-    pts.push(yz(rb + rr + rr * Math.cos(a), 1.5 * t + rr + rr * Math.sin(a)))
+    pts.push(yz(rb + rr + rr * Math.cos(a), 1.45 * t + rr + rr * Math.sin(a)))
   }
-  pts.push(yz(c.tabEnd, 1.5 * t))
+  pts.push(yz(c.tabEnd, 1.45 * t))
   band(b, pts, c.width, t, lod)
-  panScrewAt(b, c.screw, 0, 2 * t - mm(0.05), c.screwOffset, lod)
+  panScrewAt(b, c.screw, 0, 1.95 * t - mm(0.05), c.screwOffset, lod)
 }
 
 /** Подкладка хомута (резина): кольцо вокруг трубы, на 0,6 мм шире ленты с каждой стороны. */
@@ -2386,14 +2483,20 @@ export function saddleClamp(b: MeshBuilder, c: ClampDims, lod: Lod = 0): void {
 
 /** Диаметры жгутов под стяжки и бандажи, мм. */
 export const BUNDLE_SIZES = [6, 10, 16, 25, 40] as const
+/** Типоразмер жгута под стяжки и бандажи — элемент BUNDLE_SIZES. */
 export type BundleSize = (typeof BUNDLE_SIZES)[number]
 
 /** Стяжка, м: лента width × thickness вокруг жгута диаметра bundle; замок head [по X, по Y, по Z]; обрезок хвоста tail. */
 export interface CableTieDims {
+  /** Диаметр жгута. */
   bundle: number
+  /** Ширина ленты. */
   width: number
+  /** Толщина ленты. */
   thickness: number
+  /** Замок: размеры по X, Y и Z. */
   head: readonly [number, number, number]
+  /** Длина обрезка хвоста. */
   tail: number
 }
 
@@ -2440,11 +2543,15 @@ export function cableTie(b: MeshBuilder, t: CableTieDims, lod: Lod = 0): void {
 
 /** Бандаж из вощёной нити: cord — диаметр нити, turns — число витков вокруг жгута диаметра bundle. */
 export interface LacingDims {
+  /** Диаметр жгута. */
   bundle: number
+  /** Диаметр нити. */
   cord: number
+  /** Число витков вокруг жгута. */
   turns: number
 }
 
+/** Размеры бандажа из нити на жгуте диаметра bundle, м. */
 export function lacingDims(bundle: BundleSize): LacingDims {
   if (!BUNDLE_SIZES.includes(bundle)) throw new Error(`Нет бандажа под жгут ${bundle} мм`)
   return { bundle: mm(bundle), cord: mm(bundle <= 10 ? 0.8 : 1.0), turns: bundle <= 16 ? 2 : 3 }
@@ -2457,8 +2564,17 @@ export function lacingTie(b: MeshBuilder, o: LacingDims, lod: Lod = 0): void {
   const turns = Math.max(1, Math.floor(o.turns))
   const rc = o.cord / 2
   const R = o.bundle / 2 + rc
+  // Сечение витка — окружность по часовой стрелке в плоскости (x, r), как у torus из primitives.ts,
+  // но число сегментов по кругу кратно четырём (габарит витка точно равен его диаметру).
+  const q = Math.max(lod >= 2 ? 4 : 6, circleSegments(rc, lod, 6))
+  const section: OutlineVertex[] = []
+  for (let i = 0; i < q; i++) {
+    const a = (-i / q) * TAU
+    section.push({ x: rc * Math.cos(a), y: R + rc * Math.sin(a), smooth: true })
+  }
+  const ring = outline(section, { closed: true, lod })
   for (let i = 0; i < turns; i++) {
-    b.withTransform(placed(null, (i - (turns - 1) / 2) * 2.3 * rc, 0, 0), () => torus(b, R, rc, lod))
+    b.withTransform(placed(null, (i - (turns - 1) / 2) * 2.3 * rc, 0, 0), () => lathe(b, ring, { segments: roundSegments(R + rc, lod) }))
   }
   if (lod <= 1) {
     const knot = new Matrix4().makeTranslation(0, R + 0.5 * rc, 0).multiply(new Matrix4().makeScale(1.6, 0.9, 1.2))
@@ -2470,6 +2586,7 @@ export function lacingTie(b: MeshBuilder, o: LacingDims, lod: Lod = 0): void {
 // Петли
 // ---------------------------------------------------------------------------------------------
 
+/** Параметры hinge(): петля, раскрытая на 180°. */
 export interface HingeOptions {
   /** Длина вдоль оси шарнира (X), м. */
   length: number
@@ -2483,6 +2600,7 @@ export interface HingeOptions {
   knuckles?: number
   /** Головки оси на торцах шарнира. По умолчанию нет. */
   pinHeads?: boolean
+  /** Уровень детализации 0–3 (по умолчанию 0), см. описание уровней в начале модуля. */
   lod?: Lod
 }
 
@@ -2506,7 +2624,7 @@ export function hinge(b: MeshBuilder, o: HingeOptions): void {
   const w = o.leafWidth - inner
   for (const side of [-1, 1]) {
     b.withTransform(placed(null, 0, 0, side * (inner + w / 2)), () =>
-      flatSlab(b, roundedRectContour(L, w, Math.min(mm(1.5), 0.2 * w), lod), t, lod === 0 ? 0.25 * t : 0),
+      flatSlab(b, roundedRectOutline(L, w, Math.min(mm(1.5), 0.2 * w), lod), t, lod === 0 ? 0.25 * t : 0),
     )
   }
   const n = Math.max(1, Math.floor(o.knuckles ?? 2 * Math.floor(L / mm(6.35) / 2) + 1))
@@ -2545,6 +2663,7 @@ export function hinge(b: MeshBuilder, o: HingeOptions): void {
 // Замки
 // ---------------------------------------------------------------------------------------------
 
+/** Параметры drawLatch(): рычажный натяжной замок. */
 export interface DrawLatchOptions {
   /** Длина от пятки основания до ответной части, м (вдоль +X). */
   length: number
@@ -2552,6 +2671,7 @@ export interface DrawLatchOptions {
   width: number
   /** Высота рычага над поверхностью, м. */
   height: number
+  /** Уровень детализации 0–3 (по умолчанию 0), см. описание уровней в начале модуля. */
   lod?: Lod
 }
 
@@ -2579,7 +2699,7 @@ export function drawLatch(b: MeshBuilder, o: DrawLatchOptions): void {
   const W = o.width
   const H = o.height
   const tp = Math.min(mm(1.2), 0.12 * H)
-  flatSlab(b, roundedRectContour(0.5 * L, W, Math.min(mm(2), 0.2 * W), lod), tp, lod === 0 ? 0.3 * tp : 0)
+  flatSlab(b, roundedRectOutline(0.5 * L, W, Math.min(mm(2), 0.2 * W), lod), tp, lod === 0 ? 0.3 * tp : 0)
   const r = lod <= 1 ? Math.min(mm(1), 0.08 * H) : 0
   b.withTransform(placed(null, 0.16 * L, (0.62 * H + tp) / 2, 0), () =>
     roundedBox(b, { size: [0.14 * L, 0.62 * H + tp, 0.9 * W], radius: r, lod }),
@@ -2590,7 +2710,7 @@ export function drawLatch(b: MeshBuilder, o: DrawLatchOptions): void {
   const rw = Math.max(mm(0.6), 0.05 * W)
   const zb = 0.36 * W
   const xk = drawLatchKeeperOffset(o) + 0.06 * L
-  const yk = 0.3 * H
+  const yk = 0.38 * H
   const y0 = 0.68 * H
   const pts = [new Vector3(0.2 * L, y0, -zb), new Vector3(xk, yk, -zb), new Vector3(xk, yk, zb), new Vector3(0.2 * L, y0, zb)]
   rod(b, pts, rw, lod, Math.min(0.6 * zb, mm(3)))
@@ -2604,8 +2724,8 @@ export function latchKeeper(b: MeshBuilder, o: DrawLatchOptions): void {
   const W = o.width
   const H = o.height
   const tp = Math.min(mm(1.2), 0.12 * H)
-  flatSlab(b, roundedRectContour(0.2 * L, 0.8 * W, Math.min(mm(2), 0.15 * W), lod), tp, lod === 0 ? 0.3 * tp : 0)
-  const hl = 0.22 * H
+  flatSlab(b, roundedRectOutline(0.2 * L, 0.8 * W, Math.min(mm(2), 0.15 * W), lod), tp, lod === 0 ? 0.3 * tp : 0)
+  const hl = 0.18 * H
   b.withTransform(placed(null, 0, (hl + tp) / 2, 0), () =>
     roundedBox(b, { size: [0.04 * L, hl + tp, 0.85 * W], radius: lod <= 1 ? Math.min(0.015 * L, 0.3 * hl) : 0, lod }),
   )
@@ -2615,6 +2735,7 @@ export function latchKeeper(b: MeshBuilder, o: DrawLatchOptions): void {
 // Ручки
 // ---------------------------------------------------------------------------------------------
 
+/** Параметры uHandle(): скоба-ручка на двух опорах. */
 export interface UHandleOptions {
   /** Расстояние между осями опор, м (вдоль X). */
   span: number
@@ -2622,9 +2743,11 @@ export interface UHandleOptions {
   height: number
   /** Диаметр прутка, м. */
   diameter: number
-  /** Диаметр и высота опор. По умолчанию 2 диаметра прутка и 0,22 высоты. */
+  /** Диаметр опор, м (по умолчанию 2 диаметра прутка). */
   footDiameter?: number
+  /** Высота опор, м (по умолчанию 0,22 высоты ручки). */
   footHeight?: number
+  /** Уровень детализации 0–3 (по умолчанию 0), см. описание уровней в начале модуля. */
   lod?: Lod
 }
 
@@ -2638,7 +2761,7 @@ function uHandleGeometry(o: UHandleOptions): { fd: number; fh: number; ya: numbe
   positive(fh, 'Высота опоры ручки')
   const ya = o.height - o.diameter / 2
   const bend = Math.min(0.45 * (ya - fh), 0.3 * o.span, 2.5 * o.diameter)
-  if (!(bend > 0.6 * o.diameter)) throw new Error('Ручка слишком низкая или короткая для прутка такой толщины')
+  if (!(bend > 0.75 * o.diameter)) throw new Error('Ручка слишком низкая или короткая для прутка такой толщины')
   return { fd, fh, ya, bend }
 }
 
@@ -2664,6 +2787,7 @@ export function uHandleGrip(o: UHandleOptions): { a: readonly [number, number, n
 // Органы управления на панелях
 // ---------------------------------------------------------------------------------------------
 
+/** Параметры controlKnob(): ручка поворотного переключателя. */
 export interface KnobOptions {
   /** Диаметр рифлёной части, м. */
   diameter: number
@@ -2675,6 +2799,7 @@ export interface KnobOptions {
   skirtHeight?: number
   /** Указатель: риска-выступ на торце к +X (и на юбке, если она есть). По умолчанию есть. */
   pointer?: boolean
+  /** Уровень детализации 0–3 (по умолчанию 0), см. описание уровней в начале модуля. */
   lod?: Lod
 }
 
@@ -2724,10 +2849,11 @@ export function controlKnob(b: MeshBuilder, o: KnobOptions): void {
   }
 }
 
-/** Тумблер (сталь): гайка и шайба на панели, резьбовая втулка, рычажок с утолщением, наклонённый к +X. */
+/** Параметры тумблера. */
 export interface ToggleSwitchOptions {
   /** Наклон рычажка от нормали к +X, рад. По умолчанию 15° (включено); отрицательный — к −X. */
   leverAngle?: number
+  /** Уровень детализации 0–3 (по умолчанию 0), см. описание уровней в начале модуля. */
   lod?: Lod
 }
 
@@ -2744,7 +2870,10 @@ export const TOGGLE_SWITCH = Object.freeze({
   guardHeight: mm(22),
 })
 
-/** Тумблер в системе панели: начало — на панели, ось втулки — +Y. */
+/**
+ * Тумблер (сталь): гайка на панели, резьбовая втулка, рычажок с утолщением, наклонённый к +X.
+ * Начало — на панели, ось втулки — +Y.
+ */
 export function toggleSwitch(b: MeshBuilder, o: ToggleSwitchOptions = {}): void {
   const lod = o.lod ?? 0
   const T = TOGGLE_SWITCH
@@ -2786,7 +2915,7 @@ export function toggleGuard(b: MeshBuilder, lod: Lod = 0): void {
   const T = TOGGLE_SWITCH
   const zs = T.guardSpacing / 2
   const tp = mm(0.8)
-  flatSlab(b, roundedRectContour(mm(14), 2 * zs + mm(5), mm(3), lod), tp, lod === 0 ? mm(0.2) : 0)
+  flatSlab(b, roundedRectOutline(mm(14), 2 * zs + mm(5), mm(3), lod), tp, lod === 0 ? mm(0.2) : 0)
   const rw = mm(1)
   const x = mm(5)
   for (const s of [-1, 1]) {
@@ -2889,22 +3018,15 @@ export function lampLens(b: MeshBuilder, lod: Lod = 0): void {
   const R = P.lensDiameter / 2
   const y0 = P.bezelHeight - mm(1.8)
   const ye = P.bezelHeight - mm(0.4)
-  const H = P.lensTop - ye
-  const Rs = (H * H + R * R) / (2 * H)
-  const theta = Math.acos(Math.max(-1, Math.min(1, (Rs - H) / Rs)))
-  revolveY(
-    b,
-    outline(
-      [
-        { x: y0, y: 0 },
-        { x: y0, y: R },
-        { x: ye, y: R, bulge: -Math.tan(theta / 4) },
-        { x: P.lensTop, y: 0 },
-      ],
-      { lod },
-    ),
-    roundSegments(R, lod),
-  )
+  const base = strip([
+    [y0, 0, -1, 0],
+    [y0, R, -1, 0],
+  ])
+  const side = strip([
+    [y0, R, 0, 1],
+    [ye, R, 0, 1],
+  ])
+  revolveY(b, profileOf([base, side, strip(domeRows(R, P.lensTop - ye, ye, lod))]), roundSegments(R, lod))
 }
 
 /** Держатель предохранителя: пластмассовый накатанный колпачок со шлицем (fuseCap) на гайке панели (panelNut). */

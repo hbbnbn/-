@@ -28,6 +28,7 @@ const mounts: MountDef[] = [
   ),
 ]
 
+/** Аппарат-витрина: открывается адресом ?craft=kitdemo. */
 export const kitdemo: CraftDef = {
   id: 'kitdemo',
   name: { ru: 'Витрина набора моделирования', en: 'Modelling kit gallery' },

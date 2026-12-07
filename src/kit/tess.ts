@@ -12,6 +12,7 @@ export type Lod = 0 | 1 | 2 | 3
 /** Допустимая стрелка прогиба по уровням детализации, м. */
 export const CHORD_TOLERANCE: readonly [number, number, number, number] = [0.0002, 0.001, 0.005, 0.02]
 
+/** Допустимая стрелка прогиба для уровня lod, м. */
 export function chordTolerance(lod: Lod): number {
   return CHORD_TOLERANCE[lod]
 }

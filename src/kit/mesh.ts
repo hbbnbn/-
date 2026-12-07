@@ -11,10 +11,15 @@
  */
 import { Matrix3, Matrix4, Vector3 } from 'three'
 
+/** Готовая сетка: плоские массивы вершин и треугольники (обход против часовой стрелки при взгляде снаружи). */
 export interface MeshData {
+  /** Координаты вершин x, y, z подряд, м. */
   positions: Float32Array
+  /** Единичные нормали вершин. */
   normals: Float32Array
+  /** Развёртка u, v подряд, м. */
   uvs: Float32Array
+  /** Тройки номеров вершин. */
   indices: Uint32Array
 }
 
@@ -54,6 +59,10 @@ class GrowableU32 {
 
 const tmpV = new Vector3()
 
+/**
+ * Построитель сетки: вершины с нормалями и развёрткой, треугольники и четырёхугольники, вложенные
+ * преобразования withTransform (зеркальное преобразование само меняет обход), вставка готовых сеток.
+ */
 export class MeshBuilder {
   private readonly pos = new GrowableF32()
   private readonly nrm = new GrowableF32()
@@ -187,23 +196,31 @@ export function buildMesh(fn: (b: MeshBuilder) => void): MeshData {
   return b.build()
 }
 
+/** Копия сетки, преобразованная матрицей m (нормали — обратной транспонированной). */
 export function transformMesh(mesh: MeshData, m: Matrix4): MeshData {
   return new MeshBuilder().append(mesh, m).build()
 }
 
+/** Объединить сетки в одну. */
 export function mergeMeshes(meshes: readonly MeshData[]): MeshData {
   const b = new MeshBuilder()
   for (const mesh of meshes) b.append(mesh)
   return b.build()
 }
 
+/** Габарит сетки. */
 export interface Bounds {
+  /** Наименьшие координаты, м. */
   min: Vector3
+  /** Наибольшие координаты, м. */
   max: Vector3
+  /** Размер по осям, м. */
   size: Vector3
+  /** Центр габарита, м. */
   center: Vector3
 }
 
+/** Габарит сетки: наименьшая и наибольшая точки, размер и центр. */
 export function meshBounds(mesh: MeshData): Bounds {
   const min = new Vector3(Infinity, Infinity, Infinity)
   const max = new Vector3(-Infinity, -Infinity, -Infinity)
@@ -219,8 +236,11 @@ export function meshBounds(mesh: MeshData): Bounds {
   return { min, max, size: max.clone().sub(min), center: max.clone().add(min).multiplyScalar(0.5) }
 }
 
+/** Отчёт analyzeMesh(): число вершин и треугольников, брак сетки, объём и площадь. */
 export interface MeshReport {
+  /** Число вершин. */
   vertexCount: number
+  /** Число треугольников. */
   triangleCount: number
   /** Треугольники нулевой площади. */
   degenerateTriangles: number

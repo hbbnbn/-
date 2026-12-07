@@ -9,38 +9,39 @@ import { type MeshData, analyzeMesh, buildMesh, meshBounds } from '../src/kit/me
 import {
   type Contour,
   type ContourLike,
-  angleProfile,
   arcContour,
-  bentSheet,
   boltCircle,
-  bracketL,
-  channelProfile,
   circleContour,
   contourArea,
-  corrugatedSheet,
-  extrude,
   filletContour,
-  flange,
   gridPoints,
-  hatProfile,
-  iBeamProfile,
   ngonContour,
   offsetContour,
-  perforatedStrip,
-  plate,
   rectContour,
-  rectTubeProfile,
-  ribbedPanel,
   rotateContour,
   roundedRectContour,
-  sectionArea,
-  sectionPoints,
   slotContour,
-  teeProfile,
   translateContour,
+} from '../src/kit/contour'
+import {
+  angleProfile,
+  bentSheet,
+  bracketL,
+  channelProfile,
+  corrugatedSheet,
+  extrude,
+  flange,
+  hatProfile,
+  iBeamProfile,
+  perforatedStrip,
+  plate,
+  rectTubeProfile,
+  ribbedPanel,
+  sectionArea,
+  teeProfile,
   zProfile,
 } from '../src/kit/plate'
-import type { Profile } from '../src/kit/profile'
+import { type Profile, profilePoints } from '../src/kit/profile'
 import { type Lod, arcSegments, circleSegments } from '../src/kit/tess'
 
 const LODS: readonly Lod[] = [0, 1, 2, 3]
@@ -696,7 +697,7 @@ describe('профили и вытягивание', () => {
         expect(profile.closed, name).toBe(true)
         expect(relError(sectionArea(profile), area), name).toBeLessThan(1e-9)
         // Обход по часовой стрелке: площадь по точкам отрицательна.
-        const pts = sectionPoints(profile)
+        const pts = profilePoints(profile)
         let twice = 0
         for (let i = 0; i < pts.length; i++) {
           const a = pts[i]!

@@ -9,6 +9,8 @@
 |---|---|---|---|
 | [three.js](https://threejs.org/) | 0.187.0 | MIT | Рендер (WebGPU и WebGL2), математика |
 | [satellite.js](https://github.com/shashwatak/satellite-js) | 7.2.0 | MIT | Модель движения SGP4 для исторических орбитальных элементов |
+| [@takram/three-atmosphere](https://github.com/takram-design-engineering/three-geospatial) | 0.19.1 | MIT; в составе — код Э. Брюнетона и INRIA (BSD-3), Epic Games (MIT), Intel (Apache-2.0), tiny-invariant 1.3.3 (MIT) | Атмосферное рассеяние (модель Брюнетона): небо, свет атмосферы для Земли, воздушная перспектива. Копия с заплатками в `vendor/takram/` |
+| [@takram/three-geospatial](https://github.com/takram-design-engineering/three-geospatial) | 0.9.1 | MIT; в составе — код Sony Interactive Entertainment (Apache-2.0), tiny-invariant 1.3.3 и @petamoriken/float16 3.9.3 (MIT) | Общие узлы и эллипсоид для three-atmosphere. Копия с заплатками в `vendor/takram/` |
 
 Инструменты разработки (в сборку не входят): TypeScript (Apache-2.0), Vite (MIT), Vitest (MIT), Playwright (Apache-2.0).
 

@@ -2,6 +2,7 @@
 import { BufferAttribute, BufferGeometry } from 'three'
 import type { MeshData } from './mesh'
 
+/** Сетка набора → BufferGeometry three.js (позиции, нормали, развёртка, индексы; габариты посчитаны). */
 export function toBufferGeometry(mesh: MeshData): BufferGeometry {
   const geometry = new BufferGeometry()
   geometry.setAttribute('position', new BufferAttribute(mesh.positions, 3))

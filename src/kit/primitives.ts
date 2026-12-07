@@ -11,16 +11,21 @@ import type { MeshBuilder } from './mesh'
 import { type OutlineVertex, outline } from './profile'
 import { type Lod, arcSegments, circleSegments } from './tess'
 
+/** Параметры cylinder(). */
 export interface CylinderOptions {
+  /** Радиус, м. */
   radius: number
   /** Длина вдоль оси X; цилиндр занимает x от 0 до length. */
   length: number
+  /** Уровень детализации 0–3 (по умолчанию 0): из него берутся допуск прогиба дуг и число сегментов (tess.ts). */
   lod?: Lod
   /** Радиус скругления кромок торцов, м. */
   bevel?: number
-  /** Закрыть торцы (по умолчанию да). */
+  /** Закрыть торец у x = 0 (по умолчанию да). */
   capStart?: boolean
+  /** Закрыть торец у x = length (по умолчанию да). */
   capEnd?: boolean
+  /** Число сегментов по окружности; по умолчанию из допуска стрелки. */
   segments?: number
 }
 
@@ -39,12 +44,19 @@ export function cylinder(builder: MeshBuilder, o: CylinderOptions): void {
   lathe(builder, outline(vertices, { lod }), { lod, segments: o.segments })
 }
 
+/** Параметры hollowCylinder(). */
 export interface TubeOptions {
+  /** Наружный радиус, м. */
   outerRadius: number
+  /** Внутренний радиус, м. */
   innerRadius: number
+  /** Длина вдоль оси X (от x = 0), м. */
   length: number
+  /** Уровень детализации 0–3 (по умолчанию 0): из него берутся допуск прогиба дуг и число сегментов (tess.ts). */
   lod?: Lod
+  /** Радиус скругления кромок торцов, м (по умолчанию 0). */
   bevel?: number
+  /** Число сегментов по окружности; по умолчанию из допуска стрелки. */
   segments?: number
 }
 
@@ -93,11 +105,13 @@ export function torus(builder: MeshBuilder, majorRadius: number, minorRadius: nu
   lathe(builder, outline(vertices, { closed: true, lod }), { lod })
 }
 
+/** Параметры roundedBox(). */
 export interface RoundedBoxOptions {
   /** Полные размеры по осям X, Y, Z, м. Коробка центрирована в начале координат. */
   size: readonly [number, number, number]
   /** Радиус скругления рёбер и углов, м. Ноль — острые рёбра. */
   radius?: number
+  /** Уровень детализации 0–3 (по умолчанию 0): из него берутся допуск прогиба дуг и число сегментов (tess.ts). */
   lod?: Lod
 }
 
@@ -169,6 +183,7 @@ export function roundedBox(builder: MeshBuilder, o: RoundedBoxOptions): void {
   }
 }
 
+/** Параметры prism(). */
 export interface PrismOptions {
   /** Толщина вдоль оси Z; призма занимает z от 0 до depth. */
   depth: number

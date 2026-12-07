@@ -19,6 +19,19 @@ export const SAMPLE_SPACING_TEXELS = 5
 /** Доля каскада у его дальней границы, в которой вес плавно переходит к следующему уровню. */
 export const CASCADE_BLEND = 0.1
 
+/**
+ * Доля предела ядра каскада, с которой каскад начинает отдавать фрагмент карте комплекса
+ * (sunShadow.ts, п. 3), если её тексель мельче этой доли: от неё до самого предела вес переходит
+ * плавно.
+ */
+export const HANDOFF_START = 0.8
+
+/**
+ * Каскад рисуется, только если его тексель не крупнее этой доли текселя карты комплекса: проход
+ * ради выигрыша в несколько процентов разрешения не окупается (sunShadow.ts, начало файла).
+ */
+export const CASCADE_GAIN = 0.8
+
 /** Доля площади единичного круга по одну сторону от прямой x = u (u — в радиусах круга). */
 export function diskFraction(u: number): number {
   const c = Math.max(-1, Math.min(1, u))
@@ -92,6 +105,34 @@ export function edgeWidth1090(xs: readonly number[], fs: readonly number[]): num
   return x90 - x10
 }
 
+/**
+ * Середина края по профилю (как `edgeWidth1090`): положение уровня 50 % — среднее первого
+ * пересечения со стороны тени и первого со стороны света. NaN, если профиль не пересекает 50 %.
+ */
+export function edgeMiddle(xs: readonly number[], fs: readonly number[]): number {
+  const n = Math.min(xs.length, fs.length)
+  const at = (i: number): number => {
+    const a = fs[i - 1]!
+    const b = fs[i]!
+    return xs[i - 1]! + ((0.5 - a) / Math.max(1e-12, b - a)) * (xs[i]! - xs[i - 1]!)
+  }
+  let first = Number.NaN
+  for (let i = 1; i < n; i++) {
+    if (fs[i - 1]! < 0.5 && fs[i]! >= 0.5) {
+      first = at(i)
+      break
+    }
+  }
+  let last = Number.NaN
+  for (let i = n - 1; i > 0; i--) {
+    if (fs[i - 1]! < 0.5 && fs[i]! >= 0.5) {
+      last = at(i)
+      break
+    }
+  }
+  return (first + last) / 2
+}
+
 /** Наибольший радиус ядра, текселей, который выдерживают n выборок (среднее расстояние между ними — SAMPLE_SPACING_TEXELS). */
 export function maxKernelTexels(samples: number): number {
   return SAMPLE_SPACING_TEXELS * Math.sqrt(samples / Math.PI)
@@ -104,6 +145,28 @@ export function maxKernelTexels(samples: number): number {
 export function kernelRadius(blockerDistance: number, texel: number, samples: number, angularRadius = SUN_ANGULAR_RADIUS): number {
   const physical = blockerDistance * Math.tan(angularRadius)
   return Math.min(maxKernelTexels(samples) * texel, Math.max(MIN_KERNEL_TEXELS * texel, physical))
+}
+
+/**
+ * Доля веса каскада, которую он отдаёт карте комплекса (как фильтр в sunShadow.ts): ядро
+ * физического радиуса `physical`, м, в каскаде с текселем `texel` при `samples` выборках фильтра,
+ * тексель карты комплекса `complexTexel`, м. Ядро каскада прижато сверху его пределом L, ядро карты
+ * комплекса — снизу её текселем C; доля растёт линейно там, где физическое ядро уже выходит за
+ * одно и ещё не дошло до другого, так что среднее двух ядер остаётся физическим:
+ *   - C не крупнее HANDOFF_START·L: от HANDOFF_START·L до L (оба ядра физические, плавная смена);
+ *   - C между ними: от C до L;
+ *   - C крупнее L: от L до C, где (1 − доля)·L + доля·C — ровно физический радиус.
+ */
+export function handoffShare(physical: number, texel: number, samples: number, complexTexel: number): number {
+  const limit = maxKernelTexels(samples) * texel
+  const start = Math.min(Math.max(HANDOFF_START * limit, complexTexel), limit)
+  const end = Math.max(limit, complexTexel)
+  return Math.max(0, Math.min(1, (physical - start) / Math.max(end - start, 1e-3 * texel)))
+}
+
+/** Каскад с текселем `texel` стоит своего прохода рядом с картой комплекса с текселем `complexTexel` (оба в м). */
+export function cascadeUseful(texel: number, complexTexel: number): boolean {
+  return texel <= CASCADE_GAIN * complexTexel
 }
 
 /**

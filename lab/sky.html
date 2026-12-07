@@ -1,0 +1,41 @@
+<!doctype html>
+<!--
+  Лаборатория неба (только для разработки, в сборку сайта не входит): дальнее окружение
+  src/space/environment.ts без станции, с замерами яркости. Параметры — в src/space/lab.ts.
+-->
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Лаборатория неба — «Салют-7»</title>
+    <link rel="icon" href="data:," />
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #000;
+        overflow: hidden;
+      }
+      canvas {
+        display: block;
+      }
+      #info {
+        position: fixed;
+        left: 8px;
+        top: 8px;
+        margin: 0;
+        color: #cfd8e3;
+        font: 12px/1.35 ui-monospace, monospace;
+        text-shadow: 0 0 3px #000;
+        pointer-events: none;
+        white-space: pre;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+    <pre id="info"></pre>
+    <script type="module" src="../src/space/lab.ts"></script>
+  </body>
+</html>

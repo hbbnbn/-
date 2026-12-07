@@ -33,23 +33,36 @@ import { outline } from '../src/kit/profile'
 import {
   type Generatrix,
   blanketPanel,
-  boltCircle,
   bentPlate,
   capsule,
-  circleContour,
   curveVertices,
   dish,
   frustum,
   nozzle,
   revolvedPanel,
-  roundedRectContour,
   surfaceToUnrolled,
   unrolledPoint,
   unrolledToWorld,
 } from '../src/kit/shell'
 import { type Lod, chordTolerance } from '../src/kit/tess'
+import { boltCircle, circleContour, roundedRectContour, translateContour } from '../src/kit/contour'
 
 const LODS = [0, 1, 2, 3] as const
+
+/** Окружность с центром (cx, cy) — контуры из contour.ts строятся в начале координат. */
+function circleAt(cx: number, cy: number, radius: number, lod: Lod = 0, segments?: number) {
+  return translateContour(circleContour(radius, lod, segments), cx, cy)
+}
+
+/** Прямоугольник [x0, x1] × [y0, y1] со скруглёнными углами. */
+function boxAt(x0: number, y0: number, x1: number, y1: number, radius = 0, lod: Lod = 0) {
+  return translateContour(roundedRectContour(x1 - x0, y1 - y0, radius, lod), (x0 + x1) / 2, (y0 + y1) / 2)
+}
+
+/** Центры count отверстий на окружности радиуса radius вокруг (cx, cy). */
+function boltsAt(cx: number, cy: number, radius: number, count: number, phase = 0) {
+  return translateContour(boltCircle(count, radius, phase), cx, cy)
+}
 
 function expectFinite(mesh: MeshData): void {
   for (const arr of [mesh.positions, mesh.normals, mesh.uvs]) {
@@ -241,7 +254,7 @@ describe('тела вращения', () => {
     const D = 0.8
     const depth = 0.12
     const t = 0.004
-    const mesh = buildMesh((b) => dish(b, { diameter: D, depth, thickness: t, lod: 0 }))
+    const mesh = buildMesh((b) => dish(b, { radius: D / 2, depth, thickness: t, lod: 0 }))
     const report = expectSolid(mesh)
     const bounds = meshBounds(mesh)
     expect(bounds.min.x).toBeCloseTo(-t, 6)
@@ -257,21 +270,21 @@ describe('тела вращения', () => {
     expect(report.volume / (area * t)).toBeLessThan(1.02)
     // Фокусное расстояние вместо глубины даёт ту же чашу.
     const f = (R * R) / (4 * depth)
-    expectSame(mesh, buildMesh((b) => dish(b, { diameter: D, focalLength: f, thickness: t, lod: 0 })))
-    expectLodMonotonic((lod) => buildMesh((b) => dish(b, { diameter: D, depth, thickness: t, lod })))
-    expect(() => buildMesh((b) => dish(b, { diameter: D, thickness: t }))).toThrow()
-    expect(() => buildMesh((b) => dish(b, { diameter: D, depth, focalLength: f, thickness: t }))).toThrow()
-    expect(() => buildMesh((b) => dish(b, { diameter: D, depth, thickness: 0 }))).toThrow()
+    expectSame(mesh, buildMesh((b) => dish(b, { radius: D / 2, focalLength: f, thickness: t, lod: 0 })))
+    expectLodMonotonic((lod) => buildMesh((b) => dish(b, { radius: D / 2, depth, thickness: t, lod })))
+    expect(() => buildMesh((b) => dish(b, { radius: D / 2, thickness: t }))).toThrow()
+    expect(() => buildMesh((b) => dish(b, { radius: D / 2, depth, focalLength: f, thickness: t }))).toThrow()
+    expect(() => buildMesh((b) => dish(b, { radius: D / 2, depth, thickness: 0 }))).toThrow()
   })
 
   it('сопло: замкнутость, горло, срез, объём стенки', () => {
-    const o = { throatRadius: 0.04, exitRadius: 0.2, length: 0.35, wall: 0.003 }
+    const o = { throatRadius: 0.04, exitRadius: 0.2, length: 0.35, thickness: 0.003 }
     const mesh = buildMesh((b) => nozzle(b, { ...o, lod: 0 }))
     const report = expectSolid(mesh)
     const bounds = meshBounds(mesh)
     expect(bounds.max.x).toBeCloseTo(o.length, 6)
     expect(bounds.max.y).toBeGreaterThan(o.exitRadius)
-    expect(bounds.max.y).toBeLessThan(o.exitRadius + 2 * o.wall)
+    expect(bounds.max.y).toBeLessThan(o.exitRadius + 2 * o.thickness)
     // Торец входа — в плоскости x = −1,5·Rt·sin 30°.
     expect(bounds.min.x).toBeCloseTo(-0.75 * o.throatRadius, 6)
     // Наименьший радиус вершин — горло.
@@ -280,14 +293,14 @@ describe('тела вращения', () => {
     expect(rMin).toBeGreaterThan(o.throatRadius - 1e-4)
     expect(rMin).toBeLessThan(o.throatRadius + 1e-4)
     // Тонкая стенка: объём ≈ толщина × половина площади (кромки малы).
-    expect(report.volume / ((o.wall * report.area) / 2)).toBeGreaterThan(0.95)
-    expect(report.volume / ((o.wall * report.area) / 2)).toBeLessThan(1.02)
+    expect(report.volume / ((o.thickness * report.area) / 2)).toBeGreaterThan(0.95)
+    expect(report.volume / ((o.thickness * report.area) / 2)).toBeLessThan(1.02)
     // Без сужающейся части сопло начинается в горле.
     const short = buildMesh((b) => nozzle(b, { ...o, inletAngle: 0, lod: 1 }))
     expectSolid(short)
     expect(meshBounds(short).min.x).toBeCloseTo(0, 9)
     expectLodMonotonic((lod) => buildMesh((b) => nozzle(b, { ...o, lod })))
-    expect(() => buildMesh((b) => nozzle(b, { ...o, wall: 0.02 }))).toThrow()
+    expect(() => buildMesh((b) => nozzle(b, { ...o, thickness: 0.02 }))).toThrow()
     expect(() => buildMesh((b) => nozzle(b, { ...o, exitRadius: 0.03 }))).toThrow()
     expect(() => buildMesh((b) => nozzle(b, { ...o, entranceAngle: 0.1, exitAngle: 0.2 }))).toThrow()
   })
@@ -468,10 +481,10 @@ describe('гнутый лист', () => {
   const R = 1.45
 
   function hullPanel(lod: Lod, bevel?: number) {
-    const porthole = circleContour(4.3, 0, 0.12, lod)
-    const bolts = boltCircle(4.3, 0, 0.165, 16).map(([x, y]) => circleContour(x, y, 0.006, lod))
-    const hatch = roundedRectContour(4.7, -0.12, 4.95, 0.12, 0.02, lod)
-    return { contour: roundedRectContour(3.9, -0.3, 5.1, 0.3, 0.03, lod), holes: [porthole, ...bolts, hatch] }
+    const porthole = circleAt(4.3, 0, 0.12, lod)
+    const bolts = boltsAt(4.3, 0, 0.165, 16).map(([x, y]) => circleAt(x, y, 0.006, lod))
+    const hatch = boxAt(4.7, -0.12, 4.95, 0.12, 0.02, lod)
+    return { contour: boxAt(3.9, -0.3, 5.1, 0.3, 0.03, lod), holes: [porthole, ...bolts, hatch] }
   }
 
   it('цилиндр без скругления: точный объём листа с отверстиями', () => {
@@ -481,8 +494,8 @@ describe('гнутый лист', () => {
       [0.8, 0.3],
       [0, 0.3],
     ]
-    const hole = circleContour(0.3, 0, 0.12, 0)
-    const cut = roundedRectContour(0.55, -0.1, 0.7, 0.1, 0, 0)
+    const hole = circleAt(0.3, 0, 0.12, 0)
+    const cut = boxAt(0.55, -0.1, 0.7, 0.1, 0, 0)
     const t = 0.004
     const o = 0.01
     const mesh = buildMesh((b) => bentPlate(b, { contour, holes: [hole, cut], radius: R, thickness: t, offset: o, bevel: 0, lod: 0 }))
@@ -555,9 +568,9 @@ describe('гнутый лист', () => {
     // Центр каждого отверстия под болт — на оси отверстия в листе: вершины стенки отверстия равноудалены от неё.
     const lod = 0
     const t = 0.004
-    const centres = boltCircle(4.3, 0, 0.165, 16)
-    const holes = centres.map(([cx, cy]) => circleContour(cx, cy, 0.006, lod))
-    const mesh = buildMesh((b) => bentPlate(b, { contour: roundedRectContour(3.9, -0.3, 4.7, 0.3, 0.02, lod), holes, radius: R, thickness: t, bevel: 0, lod }))
+    const centres = boltsAt(4.3, 0, 0.165, 16)
+    const holes = centres.map(([cx, cy]) => circleAt(cx, cy, 0.006, lod))
+    const mesh = buildMesh((b) => bentPlate(b, { contour: boxAt(3.9, -0.3, 4.7, 0.3, 0.02, lod), holes, radius: R, thickness: t, bevel: 0, lod }))
     const frame = unrolledToWorld(centres[3]![0], centres[3]![1], R, t)
     const inv = new Matrix4().copy(frame).invert()
     const local = new Vector3()
@@ -571,7 +584,7 @@ describe('гнутый лист', () => {
         expect(rho).toBeGreaterThan(0.0059)
       }
     }
-    expect(found).toBeGreaterThanOrEqual(circleContour(0, 0, 0.006, lod).length)
+    expect(found).toBeGreaterThanOrEqual(circleContour(0.006, lod).length)
   })
 
   it('конус: развёртка изометрична, отображения взаимно обратны', () => {
@@ -584,7 +597,7 @@ describe('гнутый лист', () => {
     const surface = { generatrix: cone, origin }
     // Окружность радиуса ρ вокруг опорной точки сохраняет длину.
     const rho = 0.15
-    const ring = circleContour(origin[0], origin[1], rho, 0, 256)
+    const ring = circleAt(origin[0], origin[1], rho, 0, 256)
     let perimeter = 0
     const centre = unrolledPoint(origin[0], origin[1], surface)
     for (let i = 0; i < ring.length; i++) {
@@ -609,8 +622,8 @@ describe('гнутый лист', () => {
       expect(back[1]).toBeCloseTo(y, 9)
     }
     // Лист на конусе замкнут; объём ≈ площадь × толщина.
-    const contour = roundedRectContour(origin[0] - 0.4, origin[1] - 0.35, origin[0] + 0.4, origin[1] + 0.35, 0.03, 0)
-    const hole = circleContour(origin[0], origin[1], 0.12, 0)
+    const contour = boxAt(origin[0] - 0.4, origin[1] - 0.35, origin[0] + 0.4, origin[1] + 0.35, 0.03, 0)
+    const hole = circleAt(origin[0], origin[1], 0.12, 0)
     const b = buildMesh((bb) => {
       const s = bentPlate(bb, { contour, holes: [hole], generatrix: cone, thickness: 0.004, bevel: 0, lod: 0 })
       expect(s.origin).toEqual(origin)
@@ -632,10 +645,10 @@ describe('гнутый лист', () => {
     ]
     const mk = (o: Partial<Parameters<typeof bentPlate>[1]>) => () =>
       buildMesh((b) => bentPlate(b, { contour: square, radius: R, thickness: 0.004, ...o }))
-    expect(mk({ holes: [circleContour(2, 2, 0.1)] })).toThrow()
-    expect(mk({ holes: [circleContour(0.5, 0.5, 0.2), circleContour(0.7, 0.5, 0.2)] })).toThrow()
-    expect(mk({ holes: [circleContour(0.95, 0.5, 0.1)] })).toThrow()
-    expect(mk({ holes: [circleContour(0.5, 0.5, 0.3), circleContour(0.5, 0.5, 0.1)] })).toThrow(/внутри отверстия/)
+    expect(mk({ holes: [circleAt(2, 2, 0.1)] })).toThrow()
+    expect(mk({ holes: [circleAt(0.5, 0.5, 0.2), circleAt(0.7, 0.5, 0.2)] })).toThrow()
+    expect(mk({ holes: [circleAt(0.95, 0.5, 0.1)] })).toThrow()
+    expect(mk({ holes: [circleAt(0.5, 0.5, 0.3), circleAt(0.5, 0.5, 0.1)] })).toThrow(/внутри отверстия/)
     expect(
       mk({
         contour: [
@@ -684,7 +697,7 @@ describe('гнутый лист', () => {
         if (Math.hypot(hx - cx, hy - cy) + hr > 0.55 * base) continue
         if (placed.some(([px, py, pr]) => Math.hypot(px - hx, py - hy) < pr + hr + 0.005)) continue
         placed.push([hx, hy, hr])
-        holes.push(circleContour(hx, hy, hr, rng.pick([0, 1, 2, 3] as const)))
+        holes.push(circleAt(hx, hy, hr, rng.pick([0, 1, 2, 3] as const)))
       }
       const lod = rng.pick([0, 1, 2, 3] as const)
       const thickness = rng.range(0.001, 0.01)

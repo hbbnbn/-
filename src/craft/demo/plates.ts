@@ -9,14 +9,13 @@
  */
 
 import { Matrix4 } from 'three'
+import { arcContour, circleContour, roundedRectContour, slotContour, translateContour } from '../../kit/contour'
 import type { Profile } from '../../kit/profile'
 import {
   angleProfile,
-  arcContour,
   bentSheet,
   bracketL,
   channelProfile,
-  circleContour,
   corrugatedSheet,
   extrude,
   flange,
@@ -26,10 +25,7 @@ import {
   plate,
   rectTubeProfile,
   ribbedPanel,
-  roundedRectContour,
-  slotContour,
   teeProfile,
-  translateContour,
   zProfile,
 } from '../../kit/plate'
 import type { Lod } from '../../kit/tess'
@@ -65,6 +61,7 @@ function profileSample(name: string, ru: string, en: string, x: number, material
   })
 }
 
+/** Образцы витрины плит, фланцев, листовых деталей и профилей (demo.plates). */
 export const parts: PartDef[] = [
   sample('plate', 'Плита 300×200×8 мм: отверстия, паз, дуговой паз, карман, скруглённые кромки', 'Plate 300×200×8 mm: holes, slot, arc slot, pocket, rounded edges', (out, ctx) => {
     const b = out.surface('metal.aluminium.matte')

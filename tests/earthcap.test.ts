@@ -4,10 +4,10 @@ import { DEG, R_EARTH_MEAN } from '../src/core/constants'
 import {
   EARTHSHINE_RGB,
   EarthCapEnvironment,
+  capEdgeHalfWidth,
+  capEnvironmentFactor,
   capFormFactor,
   earthAngularRadius,
-  earthCapLuminance,
-  earthshineNadirFactor,
 } from '../src/render/earthCap'
 
 /**
@@ -36,6 +36,7 @@ function numericFormFactor(cosBeta: number, alpha: number, steps = 20000): numbe
 }
 
 const ALPHA_350 = earthAngularRadius(R_EARTH_MEAN + 350e3)
+const luma = (r: number, g: number, b: number): number => 0.2126 * r + 0.7152 * g + 0.0722 * b
 
 describe('диск Земли: форм-фактор', () => {
   it('угловой радиус Земли совпадает с досье 05 (71,43° на 350 км, 72,75° на 300 км)', () => {
@@ -57,17 +58,21 @@ describe('диск Земли: форм-фактор', () => {
     expect(worst).toBeLessThan(1e-6)
   })
 
-  it('опорные значения досье 07: 0,8985 лицом к Земле, 0,301 боком, 0,102 на 120°, 0 от 161°', () => {
+  it('таблица досье 07 (раздел 5.1) на 0, 30, 60, 90, 120 и 150°, ноль от 161°', () => {
     const ff = (deg: number): number => capFormFactor(Math.cos(deg * DEG), ALPHA_350)
+    const table: [number, number][] = [
+      [0, 0.8985],
+      [30, 0.784],
+      [60, 0.551],
+      [90, 0.301],
+      [120, 0.102],
+      [150, 0.006],
+    ]
+    for (const [deg, value] of table) expect(ff(deg), `${deg}°`).toBeCloseTo(value, 3)
     const s = Math.sin(ALPHA_350)
     expect(ff(0)).toBeCloseTo(s * s, 12)
-    expect(ff(0)).toBeCloseTo(0.8985, 3)
-    expect(ff(30)).toBeCloseTo(0.784, 3)
-    expect(ff(60)).toBeCloseTo(0.551, 3)
-    expect(ff(90)).toBeCloseTo(0.301, 3)
-    expect(ff(120)).toBeCloseTo(0.102, 3)
-    expect(ff(150)).toBeCloseTo(0.006, 3)
     // Диск целиком под горизонтом площадки с β = 90° + α = 161,43°.
+    expect(ff(161)).toBeLessThan(1e-5)
     expect(ff(161.5)).toBe(0)
     expect(ff(162)).toBe(0)
     expect(ff(180)).toBe(0)
@@ -90,53 +95,73 @@ describe('диск Земли: форм-фактор', () => {
       previous = v
     }
   })
+
+  it('крайние угловые радиусы: нет диска — ноль, полнеба — (1 + cos β)/2', () => {
+    for (let deg = 0; deg <= 180; deg += 15) {
+      const c = Math.cos(deg * DEG)
+      expect(capFormFactor(c, 0)).toBe(0)
+      expect(capFormFactor(c, -0.1)).toBe(0)
+      expect(capFormFactor(c, Math.PI / 2), `${deg}°`).toBeCloseTo((1 + c) / 2, 12)
+      expect(capFormFactor(c, 2)).toBeCloseTo((1 + c) / 2, 12)
+    }
+  })
 })
 
-describe('яркость диска Земли', () => {
-  it('g(z) повторяет таблицу досье 05, раздел 6.4', () => {
-    const table: [number, number, number][] = [
-      [0, 0.8984, 1e-4],
-      [30, 0.7781, 1e-3],
-      [60, 0.4492, 1e-4],
-      [75, 0.2325, 1e-3],
-      [85, 0.0803, 1e-6],
-      [90, 0.018, 1e-6],
-      [95, 0.002, 1e-6],
-      [100, 0.00023, 1e-7],
-      [105, 0, 0],
-      [120, 0, 0],
-      [180, 0, 0],
-    ]
-    for (const [z, g, tolerance] of table) {
-      expect(Math.abs(earthshineNadirFactor(z * DEG) - g), `z = ${z}°`).toBeLessThanOrEqual(tolerance)
-    }
-    let previous = Infinity
-    for (let z = 0; z <= 180; z += 0.5) {
-      const g = earthshineNadirFactor(z * DEG)
-      expect(g).toBeLessThanOrEqual(previous)
-      previous = g
+describe('диск Земли в отражениях', () => {
+  it('размытие края растёт с шероховатостью: 0,004 рад у зеркала, 1,204 рад у матового', () => {
+    expect(capEdgeHalfWidth(0)).toBeCloseTo(0.004, 4)
+    expect(capEdgeHalfWidth(1)).toBeCloseTo(1.204, 12)
+    let previous = 0
+    for (let r = 0; r <= 1; r += 0.05) {
+      const w = capEdgeHalfWidth(r)
+      expect(w).toBeGreaterThan(previous)
+      previous = w
     }
   })
 
-  it('освещённость площадки, обращённой к надиру, сходится с досье 05 (0,3 % ниже 35 852 лк)', () => {
-    // Таблица досье считана при E_солнца = 132 604 лк и равномерной шапке; квадратура даёт на 0,3 % меньше.
-    const luminance = earthCapLuminance(0, 0.3, 132604)
-    const nadirIlluminance = Math.PI * luminance * 0.9012
-    expect(nadirIlluminance / 35852).toBeCloseTo(0.997, 3)
-    // При 128 000 лк, Солнце в зените: L = 0,3·128 000·(0,8984/0,9012)/π.
-    expect(earthCapLuminance(0)).toBeCloseTo((0.3 * 128000 * (0.8984 / 0.9012)) / Math.PI, 6)
-    expect(earthCapLuminance(110 * DEG)).toBe(0)
+  it('матовый (r = 1) видит форм-фактор, зеркало (r = 0) — диск с краем на угле α', () => {
+    for (let deg = 0; deg <= 180; deg += 5) {
+      const c = Math.cos(deg * DEG)
+      expect(capEnvironmentFactor(c, ALPHA_350, 1)).toBeCloseTo(capFormFactor(c, ALPHA_350), 12)
+    }
+    const w = capEdgeHalfWidth(0)
+    const mirror = (beta: number): number => capEnvironmentFactor(Math.cos(beta), ALPHA_350, 0)
+    expect(mirror(0)).toBe(1)
+    expect(mirror(ALPHA_350 - w * 1.01)).toBe(1)
+    expect(mirror(ALPHA_350)).toBeCloseTo(0.5, 6)
+    expect(mirror(ALPHA_350 + w * 1.01)).toBe(0)
+    expect(mirror(Math.PI)).toBe(0)
   })
 
-  it('цвет света от Земли — единичной яркости и синий', () => {
-    const [r, g, b] = EARTHSHINE_RGB
-    expect(0.2126 * r + 0.7152 * g + 0.0722 * b).toBeCloseTo(1, 12)
-    expect(b).toBeGreaterThan(g)
-    expect(g).toBeGreaterThan(r)
+  it('при любой шероховатости картина спадает от центра диска и лежит в [0; 1]', () => {
+    for (const r of [0, 0.05, 0.2, 0.35, 0.5, 0.75, 1]) {
+      let previous = Infinity
+      for (let deg = 0; deg <= 180; deg += 0.5) {
+        const v = capEnvironmentFactor(Math.cos(deg * DEG), ALPHA_350, r)
+        expect(v, `r = ${r}, ${deg}°`).toBeLessThanOrEqual(previous + 1e-12)
+        expect(v).toBeGreaterThanOrEqual(0)
+        expect(v).toBeLessThanOrEqual(1)
+        previous = v
+      }
+    }
   })
 })
 
 describe('узел окружения', () => {
+  it('цвет света от Земли — единичной яркости и синий', () => {
+    const [r, g, b] = EARTHSHINE_RGB
+    expect(luma(r, g, b)).toBeCloseTo(1, 12)
+    expect(b).toBeGreaterThan(g)
+    expect(g).toBeGreaterThan(r)
+  })
+
+  it('до первых данных: диск на 350 км под ногами и тёмный', () => {
+    const cap = new EarthCapEnvironment()
+    expect(cap.angularRadius).toBeCloseTo(ALPHA_350, 12)
+    expect(cap.direction.toArray()).toEqual([0, -1, 0])
+    expect(cap.radiance.toArray()).toEqual([0, 0, 0])
+  })
+
   it('все униформы в группе renderGroup, свойства меняют их значения на месте', () => {
     const cap = new EarthCapEnvironment()
     for (const u of Object.values(cap.uniforms)) expect(u.groupNode).toBe(renderGroup)
@@ -148,11 +173,30 @@ describe('узел окружения', () => {
     cap.setLuminance(1000, 0.5)
     expect(cap.radiance.r).toBeCloseTo(EARTHSHINE_RGB[0] * 500, 9)
     expect(cap.radiance.b).toBeCloseTo(EARTHSHINE_RGB[2] * 500, 9)
+    cap.setLuminance(1000, 0.5, [1, 1, 1])
+    expect(cap.radiance.toArray()).toEqual([500, 500, 500])
+  })
+
+  it('update берёт направление, угловой радиус и яркость в кд/м², не заменяя объекты', () => {
+    const cap = new EarthCapEnvironment()
+    const { direction, radiance } = cap
+    const alpha = earthAngularRadius(R_EARTH_MEAN + 1000e3)
+    cap.update({ direction: { x: 0, y: -3, z: 4 }, angularRadius: alpha, radiance: 11000 }, 2.5e-5)
+    expect(cap.direction).toBe(direction)
+    expect(cap.radiance).toBe(radiance)
+    expect(cap.direction.x).toBe(0)
+    expect(cap.direction.y).toBeCloseTo(-0.6, 12)
+    expect(cap.direction.z).toBeCloseTo(0.8, 12)
+    expect(cap.angularRadius).toBe(alpha)
+    expect(luma(radiance.r, radiance.g, radiance.b)).toBeCloseTo(11000 * 2.5e-5, 12)
+    cap.update({ direction: { x: 0, y: -1, z: 0 }, angularRadius: alpha, radiance: 0 }, 2.5e-5)
+    expect(cap.radiance.toArray()).toEqual([0, 0, 0])
   })
 
   it('фону — отдельный узел на тех же униформах', () => {
     const cap = new EarthCapEnvironment()
     const background = cap.backgroundNode()
+    expect(cap.node.isNode).toBe(true)
     expect(background).not.toBe(cap.node)
     expect(background.isNode).toBe(true)
   })

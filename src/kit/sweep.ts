@@ -13,12 +13,15 @@ import type { MeshBuilder } from './mesh'
 import type { Profile } from './profile'
 import { type Lod, arcSegments } from './tess'
 
+/** Параметры sweep(). */
 export interface SweepOptions {
   /** Путь замкнут (кольцо). */
   closedPath?: boolean
   /** Желаемое направление оси V сечения в начале пути; будет ортогонализовано к пути. */
   up?: Vector3
+  /** Закрыть торец в начале пути (по умолчанию нет). */
   capStart?: boolean
+  /** Закрыть торец в конце пути (по умолчанию нет). */
   capEnd?: boolean
   /** Масштаб сечения в зависимости от пройденного пути (м) и его доли (0…1). */
   scale?: (distance: number, fraction: number) => number
@@ -66,6 +69,7 @@ export function filletPath(points: readonly Vector3[], radius: number, lod: Lod 
   return out
 }
 
+/** Протянуть сечение profile вдоль ломаной path с переносом системы координат без кручения; закрыть торцы по capStart и capEnd. Развёртка: u — длина по сечению, v — путь, м. */
 export function sweep(builder: MeshBuilder, path: readonly Vector3[], profile: Profile, options: SweepOptions = {}): void {
   // Убираем совпадающие соседние точки.
   const pts: Vector3[] = []

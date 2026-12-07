@@ -1,22 +1,44 @@
 /**
  * ВРЕМЕННЫЙ габаритный макет станции (этап M0), оформленный как настоящие детали с паспортами:
- * на нём проверяется весь путь от паспорта до сцены. Обводы и батареи построены по опорным
- * размерам `dims.ts` (досье 01); подробностей нет. Заменяется настоящей моделью на этапе M2.
+ * на нём проверяется весь путь от паспорта до сцены, включая присутствие по признакам ленты времени.
+ * Обводы, батареи и дополнительные панели построены по опорным размерам `dims.ts` (досье 01);
+ * подробностей нет. Заменяется настоящей моделью на этапе M2.
  */
 
 import { lathe, outline, roundedBox } from '../../kit'
 import { azimuthRotation, compose, translation } from '../place'
 import type { MountDef, PartDef, SourceRef } from '../part'
-import { S7_ARRAY, S7_ARRAY_ROOT_RADIUS, S7_RADIUS, S7_X } from './dims'
+import { S7_ADDON, S7_ADDON_OFFSET, S7_ARRAY, S7_ARRAY_ROOT_RADIUS, S7_RADIUS, S7_X } from './dims'
 
 const SOURCES: SourceRef[] = [{ dossier: '01-salyut7-exterior', section: '2.2' }]
 
+/** Азимуты батарей берутся из `dims.ts`: верхняя, плоскость II, плоскость IV. */
+const [AZ_DORSAL, AZ_PORT, AZ_STARBOARD] = S7_ARRAY.azimuthsDeg
+
 const ARRAYS = [
-  { key: 'dorsal', azimuthDeg: 0, ru: 'Солнечная батарея, верхняя (макет)', en: 'Solar array, dorsal (mock-up)' },
+  {
+    key: 'dorsal',
+    azimuthDeg: AZ_DORSAL,
+    ru: 'Солнечная батарея, верхняя (макет)',
+    en: 'Solar array, dorsal (mock-up)',
+    of: { ru: 'верхней батареи', en: 'dorsal array' },
+  },
   // Азимут 90° (+Z) — левый борт для космонавта лицом вперёд и головой к верхней батарее, 270° — правый
-  // (досье 03, «Conventions»; решение Р6).
-  { key: 'port', azimuthDeg: 90, ru: 'Солнечная батарея, плоскость II, левый борт (макет)', en: 'Solar array, plane II, port (mock-up)' },
-  { key: 'starboard', azimuthDeg: 270, ru: 'Солнечная батарея, плоскость IV, правый борт (макет)', en: 'Solar array, plane IV, starboard (mock-up)' },
+  // (досье 03, «Conventions»; досье 04, раздел 1.2; решение Р6).
+  {
+    key: 'port',
+    azimuthDeg: AZ_PORT,
+    ru: 'Солнечная батарея, плоскость II, левый борт (макет)',
+    en: 'Solar array, plane II, port (mock-up)',
+    of: { ru: 'батареи плоскости II', en: 'plane II array' },
+  },
+  {
+    key: 'starboard',
+    azimuthDeg: AZ_STARBOARD,
+    ru: 'Солнечная батарея, плоскость IV, правый борт (макет)',
+    en: 'Solar array, plane IV, starboard (mock-up)',
+    of: { ru: 'батареи плоскости IV', en: 'plane IV array' },
+  },
 ] as const
 
 /** Узлы приводов батарей: местная ось Y — вдоль панели от корпуса, она же ось поворота. */
@@ -82,4 +104,43 @@ const arrays: PartDef[] = ARRAYS.map((a) => ({
   },
 }))
 
-export const mockParts: PartDef[] = [hull, ...arrays]
+/**
+ * Дополнительные панели: признак ленты времени `addon.<батарея>.<n>`; n = 1 — у передней кромки
+ * (местная −X узла), n = 2 — у задней. При нулевом угле привода тыльная сторона батареи азимута 90°
+ * смотрит на верхнюю сторону станции, поэтому её передняя кромка — та, что на снимке сверху 1985 г.
+ * несёт короткую панель (`S7_ADDON.short`).
+ */
+const addons: PartDef[] = ARRAYS.flatMap((a) =>
+  ([1, 2] as const).map((n): PartDef => {
+    const edge = n === 1 ? -1 : 1
+    const short = n === 1 && a.azimuthDeg === S7_ADDON.short.azimuthDeg
+    const root = (short ? S7_ADDON.short.rootRadius : S7_ADDON.rootRadius) - S7_ARRAY_ROOT_RADIUS
+    const tip = (short ? S7_ADDON.short.tipRadius : S7_ADDON.tipRadius) - S7_ARRAY_ROOT_RADIUS
+    const flag = `addon.${a.key}.${n}`
+    const side = n === 1 ? { ru: 'у передней кромки', en: 'forward edge' } : { ru: 'у задней кромки', en: 'aft edge' }
+    return {
+      id: `salyut7.mock.addon.${a.key}.${n}`,
+      name: {
+        ru: `Дополнительная панель ${a.of.ru}, ${side.ru} (макет)`,
+        en: `Add-on panel of the ${a.of.en}, ${side.en} (mock-up)`,
+      },
+      sources: [
+        { dossier: '01-salyut7-exterior', section: '4.2' },
+        { dossier: '03-timeline-eva-orlan', section: '2.2' },
+      ],
+      confidence: 'D',
+      fidelity: 'typical',
+      mount: `salyut7.array.${a.key}`,
+      when: (c) => c.flags.has(flag),
+      label: [edge * S7_ADDON_OFFSET, (root + tip) / 2, 0],
+      build(out, ctx) {
+        const b = out.surface('mock.solar')
+        b.withTransform(translation(edge * S7_ADDON_OFFSET, (root + tip) / 2, 0), () => {
+          roundedBox(b, { size: [S7_ADDON.width, tip - root, S7_ARRAY.thickness], radius: 0.005, lod: ctx.lod })
+        })
+      },
+    }
+  }),
+)
+
+export const mockParts: PartDef[] = [hull, ...arrays, ...addons]

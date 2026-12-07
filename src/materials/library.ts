@@ -20,6 +20,27 @@ let exposure = exposureFromEv100(14.7)
 const cache = new Map<MaterialId, Material>()
 const lights: { material: MeshPhysicalNodeMaterial; spec: MaterialSpec }[] = []
 
+// --- Поля каталога → свойства физического материала (досье 08, §3, §11) ---
+
+/**
+ * Переносит необязательные поля паспорта на материал; чего в паспорте нет, того не трогает
+ * (остаётся умолчание рода из `create`). Рецепты по родам работают поверх этого.
+ */
+function applyCatalogueFields(material: MeshPhysicalNodeMaterial, spec: MaterialSpec): void {
+  if (spec.sheen !== undefined) {
+    material.sheen = spec.sheen
+    // В three.js цвет блеска по умолчанию чёрный, и блеск без цвета ничего не даёт: без заданного цвета берётся белый.
+    material.sheenColor.set(spec.sheenColor ?? 0xffffff)
+  }
+  if (spec.sheenRoughness !== undefined) material.sheenRoughness = spec.sheenRoughness
+  if (spec.clearcoat !== undefined) material.clearcoat = spec.clearcoat
+  if (spec.clearcoatRoughness !== undefined) material.clearcoatRoughness = spec.clearcoatRoughness
+  if (spec.anisotropy !== undefined) {
+    material.anisotropy = spec.anisotropy
+    material.anisotropyRotation = spec.anisotropyRotation ?? 0
+  }
+}
+
 function create(id: MaterialId): Material {
   const spec = materialSpec(id)
   const material = new MeshPhysicalNodeMaterial({ color: spec.color, roughness: spec.roughness, metalness: spec.metalness })
@@ -47,6 +68,7 @@ function create(id: MaterialId): Material {
     default:
       break
   }
+  applyCatalogueFields(material, spec)
   return material
 }
 

@@ -263,6 +263,8 @@ async function measureView(
   if (spec.stand) {
     stand = buildStand(BUDGETS[config.quality])
     app.engine.stationRoot.add(stand.group)
+    // Облако стенда шире станции: карта теней всего комплекса должна накрыть и его.
+    app.engine.fitShadowArea(app.world.stationCom)
   }
   try {
     app.applyView(view)
@@ -342,7 +344,10 @@ async function measureView(
       ...(stand ? { stand: { units: stand.units, triangles: stand.triangles } } : {}),
     }
   } finally {
-    stand?.dispose()
+    if (stand) {
+      stand.dispose()
+      app.engine.fitShadowArea(app.world.stationCom)
+    }
   }
 }
 

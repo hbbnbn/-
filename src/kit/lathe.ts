@@ -9,17 +9,21 @@ import type { MeshBuilder } from './mesh'
 import type { Profile } from './profile'
 import { type Lod, circleSegments } from './tess'
 
+/** Параметры lathe(). */
 export interface LatheOptions {
+  /** Уровень детализации 0–3 (по умолчанию 0): из него берутся допуск прогиба дуг и число сегментов (tess.ts). */
   lod?: Lod
   /** Число сегментов по окружности; по умолчанию выводится из наибольшего радиуса и уровня детализации. */
   segments?: number
-  /** Начальный и конечный азимут, рад. По умолчанию полный оборот. */
+  /** Начальный азимут, рад, от +Y к +Z (по умолчанию 0; вместе с endAngle — полный оборот). */
   startAngle?: number
+  /** Конечный азимут, рад (по умолчанию startAngle + 2π). */
   endAngle?: number
   /** Радиус, по которому считается окружная координата развёртки. По умолчанию — местный радиус. */
   uvRadius?: number
 }
 
+/** Тело вращения: образующая profile (x — вдоль оси X, y — радиус) поворачивается вокруг оси X от +Y к +Z. Развёртка: u — длина дуги по окружности (на радиусе uvRadius), v — длина дуги образующей, м. */
 export function lathe(builder: MeshBuilder, profile: Profile, options: LatheOptions = {}): void {
   const lod = options.lod ?? 0
   const start = options.startAngle ?? 0

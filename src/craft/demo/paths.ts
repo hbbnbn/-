@@ -11,7 +11,8 @@ import { Matrix4, Vector3 } from 'three'
 import type { MeshBuilder } from '../../kit/mesh'
 import { latticeMast, pantograph, trussBeam } from '../../kit/lattice'
 import { cable, cableBundle, coiledCable, handrail, ladder, sagged, strut, tube } from '../../kit/path'
-import { plate, rectContour } from '../../kit/plate'
+import { rectContour } from '../../kit/contour'
+import { plate } from '../../kit/plate'
 import type { PartDef, PartOutput } from '../part'
 
 const MOUNT = 'demo.paths'
@@ -54,6 +55,7 @@ function grabAt(out: PartOutput, grab: readonly { a: readonly number[]; b: reado
   }
 }
 
+/** Образцы витрины труб, кабелей, жгутов, поручней, лестниц и ферм (demo.paths). */
 export const parts: PartDef[] = [
   sample('struts', 'Стержни: плоский, со скруглённой кромкой, с полусферой, наклонный', 'Struts: flat, filleted, hemispherical, inclined', (out, ctx) => {
     const b = out.surface('metal.aluminium')

@@ -14,8 +14,10 @@
  */
 import { Matrix4, ShapeUtils, Vector2, Vector3 } from 'three'
 import type { Rng } from '../core/random'
+import type { ContourLike } from './contour'
 import { splitTriangle } from './deform'
 import { lathe } from './lathe'
+import { cleanLoop, loopBox, oriented, pointInLoop, segmentDistance } from './loop'
 import type { MeshBuilder } from './mesh'
 import { fbm2, gradientNoise2, hash2Unit } from './noise'
 import { type OutlineVertex, type Profile, outline } from './profile'
@@ -26,6 +28,7 @@ const TAU = Math.PI * 2
 // =============================================================================================
 // Кривые.
 
+/** Параметры curveVertices(): разбиение кривой образующей по допуску прогиба. */
 export interface CurveOptions {
   /** Уровень детализации: допуск стрелки прогиба по умолчанию. */
   lod?: Lod
@@ -165,6 +168,7 @@ function fitFillets(vertices: OutlineVertex[], closed: boolean): void {
 // =============================================================================================
 // Простые оболочки на lathe.
 
+/** Параметры frustum(): усечённый конус или цилиндр вдоль +X. */
 export interface FrustumOptions {
   /** Радиус в начале (x = 0), м; ноль — вершина конуса. */
   radiusStart: number
@@ -178,6 +182,7 @@ export interface FrustumOptions {
   capEnd?: boolean
   /** Радиус скругления кромок закрытых торцов, м (по умолчанию 0); уменьшается, если не помещается. */
   bevel?: number
+  /** Уровень детализации 0–3 (по умолчанию 0): из него берутся допуск прогиба дуг и число сегментов (tess.ts). */
   lod?: Lod
   /** Число сегментов по окружности; по умолчанию из допуска стрелки. */
   segments?: number
@@ -205,11 +210,13 @@ export function frustum(builder: MeshBuilder, o: FrustumOptions): void {
   lathe(builder, outline(v, { lod }), { lod, segments: o.segments })
 }
 
+/** Параметры capsule(): цилиндр с полусферическими днищами вдоль +X. */
 export interface CapsuleOptions {
   /** Радиус, м. */
   radius: number
   /** Полная длина вдоль оси X вместе с полусферами, м (не меньше двух радиусов); тело занимает x от 0 до length. */
   length: number
+  /** Уровень детализации 0–3 (по умолчанию 0): из него берутся допуск прогиба дуг и число сегментов (tess.ts). */
   lod?: Lod
   /** Число сегментов по окружности. */
   segments?: number
@@ -235,9 +242,10 @@ export function capsule(builder: MeshBuilder, o: CapsuleOptions): void {
   lathe(builder, profile, { lod, segments: o.segments })
 }
 
+/** Параметры dish(): параболический рефлектор с осью +X. */
 export interface DishOptions {
-  /** Диаметр раскрыва, м. */
-  diameter: number
+  /** Радиус раскрыва, м. */
+  radius: number
   /** Глубина чаши от вершины до плоскости раскрыва, м. Задаётся она или фокусное расстояние. */
   depth?: number
   /** Фокусное расстояние параболоида, м. */
@@ -245,7 +253,8 @@ export interface DishOptions {
   /** Толщина оболочки по нормали, м. */
   thickness: number
   /** Радиус скругления кромки раскрыва, м (по умолчанию min(1 мм, 0,4·толщины)). */
-  rimBevel?: number
+  bevel?: number
+  /** Уровень детализации 0–3 (по умолчанию 0): из него берутся допуск прогиба дуг и число сегментов (tess.ts). */
   lod?: Lod
   /** Число сегментов по окружности. */
   segments?: number
@@ -258,8 +267,8 @@ export interface DishOptions {
  */
 export function dish(builder: MeshBuilder, o: DishOptions): void {
   const lod = o.lod ?? 0
-  const R = o.diameter / 2
-  if (!(R > 0)) throw new Error('Рефлектор: диаметр должен быть положительным')
+  const R = o.radius
+  if (!(R > 0)) throw new Error('Рефлектор: радиус раскрыва должен быть положительным')
   if ((o.depth === undefined) === (o.focalLength === undefined)) throw new Error('Рефлектор: задайте либо глубину, либо фокусное расстояние')
   const f = o.focalLength ?? (R * R) / (4 * o.depth!)
   if (!(f > 0) || !Number.isFinite(f)) throw new Error('Рефлектор: глубина и фокусное расстояние должны быть положительными')
@@ -284,7 +293,7 @@ export function dish(builder: MeshBuilder, o: DishOptions): void {
     const p = front(frontParams[i]!)
     v.push(i === 0 || i === frontParams.length - 1 ? { x: p[0], y: p[1] } : { x: p[0], y: p[1], smooth: true })
   }
-  const bevel = Math.min(o.rimBevel ?? Math.min(0.001, 0.4 * t), 0.45 * t)
+  const bevel = Math.min(o.bevel ?? Math.min(0.001, 0.4 * t), 0.45 * t)
   if (!(bevel >= 0)) throw new Error('Рефлектор: скругление кромки не может быть отрицательным')
   if (bevel > 0) {
     v[backParams.length - 1]!.fillet = bevel
@@ -294,6 +303,7 @@ export function dish(builder: MeshBuilder, o: DishOptions): void {
   lathe(builder, outline(v, { lod }), { lod, segments: o.segments })
 }
 
+/** Параметры nozzle(): колоколообразное сопло со стенкой вдоль +X. */
 export interface NozzleOptions {
   /** Радиус горла, м. Горло лежит в плоскости x = 0. */
   throatRadius: number
@@ -302,7 +312,7 @@ export interface NozzleOptions {
   /** Длина расширяющейся части от горла до среза, м; срез — в плоскости x = length. */
   length: number
   /** Толщина стенки по нормали, м (меньше 0,3 радиуса горла). */
-  wall: number
+  thickness: number
   /**
    * Угол сужающейся части перед горлом, рад (по умолчанию 30°, не больше 60°): дуга радиусом 1,5 радиуса
    * горла продолжается вверх по потоку до этого угла; плоский торец входа — в плоскости
@@ -313,8 +323,9 @@ export interface NozzleOptions {
   entranceAngle?: number
   /** Угол раструба на срезе, рад; по умолчанию подбирается по средней конусности. */
   exitAngle?: number
-  /** Радиус скругления кромок среза и входа, м (по умолчанию min(0,5 мм, 0,3 стенки)). */
+  /** Радиус скругления кромок среза и входа, м (по умолчанию min(0,5 мм, 0,3 толщины стенки)). */
   bevel?: number
+  /** Уровень детализации 0–3 (по умолчанию 0): из него берутся допуск прогиба дуг и число сегментов (tess.ts). */
   lod?: Lod
   /** Число сегментов по окружности. */
   segments?: number
@@ -330,7 +341,7 @@ export function nozzle(builder: MeshBuilder, o: NozzleOptions): void {
   const Rt = o.throatRadius
   const Re = o.exitRadius
   const L = o.length
-  const w = o.wall
+  const w = o.thickness
   if (!(Rt > 0)) throw new Error('Сопло: радиус горла должен быть положительным')
   if (!(Re > Rt)) throw new Error('Сопло: радиус среза должен быть больше радиуса горла')
   if (!(L > 0)) throw new Error('Сопло: длина должна быть положительной')
@@ -712,6 +723,7 @@ function arcLengthAtX(m: Meridian, x: number): number {
 // =============================================================================================
 // Панель по поверхности вращения.
 
+/** Параметры revolvedPanel(): плита, повторяющая поверхность вращения между двумя азимутами. */
 export interface RevolvedPanelOptions {
   /** Образующая поверхности, на которой лежит панель; панель занимает её целиком. */
   generatrix: Generatrix
@@ -728,6 +740,7 @@ export interface RevolvedPanelOptions {
    * и размеров панели; меньше половины допуска стрелки — рёбра острые.
    */
   bevel?: number
+  /** Уровень детализации 0–3 (по умолчанию 0): из него берутся допуск прогиба дуг и число сегментов (tess.ts). */
   lod?: Lod
   /** Радиус, по которому считается окружная координата развёртки v; по умолчанию местный. */
   uvRadius?: number
@@ -1100,66 +1113,13 @@ export function surfaceToUnrolled(x: number, azimuth: number, surface: number | 
   return [dev.ox + u, dev.oy + v]
 }
 
-/** Окружность как контур отверстия или выреза (против часовой стрелки), число точек — по допуску. */
-export function circleContour(cx: number, cy: number, radius: number, lod: Lod = 0, segments?: number): [number, number][] {
-  if (!(radius > 0)) throw new Error('Окружность: радиус должен быть положительным')
-  const n = segments ?? circleSegments(radius, lod)
-  if (!Number.isInteger(n) || n < 3) throw new Error('Окружность: нужно не меньше трёх точек')
-  const out: [number, number][] = []
-  for (let i = 0; i < n; i++) {
-    const a = (i / n) * TAU
-    out.push([cx + radius * Math.cos(a), cy + radius * Math.sin(a)])
-  }
-  return out
-}
 
-/** Прямоугольник [x0, x1] × [y0, y1] со скруглёнными углами радиуса cornerRadius (против часовой стрелки). */
-export function roundedRectContour(x0: number, y0: number, x1: number, y1: number, cornerRadius = 0, lod: Lod = 0): [number, number][] {
-  const w = x1 - x0
-  const h = y1 - y0
-  if (!(w > 0) || !(h > 0)) throw new Error('Прямоугольник: нужны x1 > x0 и y1 > y0')
-  const r = Math.min(Math.max(0, cornerRadius), w / 2 - 1e-9, h / 2 - 1e-9)
-  if (r <= 1e-9) {
-    return [
-      [x0, y0],
-      [x1, y0],
-      [x1, y1],
-      [x0, y1],
-    ]
-  }
-  const n = Math.max(1, arcSegments(r, Math.PI / 2, lod, 1))
-  const out: [number, number][] = []
-  const corners = [
-    [x1 - r, y0 + r, -Math.PI / 2],
-    [x1 - r, y1 - r, 0],
-    [x0 + r, y1 - r, Math.PI / 2],
-    [x0 + r, y0 + r, Math.PI],
-  ] as const
-  for (const [cx, cy, a0] of corners) {
-    for (let i = 0; i <= n; i++) {
-      const a = a0 + ((Math.PI / 2) * i) / n
-      out.push([cx + r * Math.cos(a), cy + r * Math.sin(a)])
-    }
-  }
-  return out
-}
-
-/** Центры отверстий, равномерно расставленных по окружности (кольцо болтов). */
-export function boltCircle(cx: number, cy: number, radius: number, count: number, startAngle = 0): [number, number][] {
-  if (!Number.isInteger(count) || count < 1) throw new Error('Кольцо отверстий: число должно быть целым положительным')
-  const out: [number, number][] = []
-  for (let i = 0; i < count; i++) {
-    const a = startAngle + (i / count) * TAU
-    out.push([cx + radius * Math.cos(a), cy + radius * Math.sin(a)])
-  }
-  return out
-}
-
+/** Параметры гнутого листа. Развёрнутые координаты и поверхность — см. UnrolledSurface. */
 export interface BentPlateOptions extends UnrolledSurface {
-  /** Наружный контур листа в развёрнутых координатах (x, y), м; любой обход, без самопересечений. */
-  contour: readonly (readonly [number, number])[]
+  /** Наружный контур листа в развёрнутых координатах (x, y), м; любой обход, без самопересечений (см. contour.ts). */
+  contour: ContourLike
   /** Отверстия и вырезы (любой обход); должны лежать внутри контура и не касаться друг друга. */
-  holes?: readonly (readonly (readonly [number, number])[])[]
+  holes?: readonly ContourLike[]
   /** Толщина листа по нормали, м. */
   thickness: number
   /** Зазор между поверхностью и нижней гранью листа, м (по умолчанию 0). */
@@ -1169,96 +1129,12 @@ export interface BentPlateOptions extends UnrolledSurface {
    * min(1 мм, 0,3 толщины). Уменьшается, если не помещается в острый угол или между отверстиями.
    */
   bevel?: number
+  /** Уровень детализации 0–3 (по умолчанию 0): из него берутся допуск прогиба дуг и число сегментов (tess.ts). */
   lod?: Lod
   /** Угол поворота контура в вершине, с которого она считается острым углом (по умолчанию 40°), рад. */
   creaseAngle?: number
   /** Наибольшая длина ребра в развёртке, м (по умолчанию не ограничена — только допуск стрелки). */
   maxEdge?: number
-}
-
-interface Loop {
-  x: number[]
-  y: number[]
-}
-
-function loopArea(l: Loop): number {
-  let a = 0
-  const n = l.x.length
-  for (let i = 0, j = n - 1; i < n; j = i++) a += l.x[j]! * l.y[i]! - l.x[i]! * l.y[j]!
-  return a / 2
-}
-
-/** Убрать повторы и точки на прямой (их всё равно выбросила бы триангуляция). */
-function cleanLoop(points: readonly (readonly [number, number])[], what: string): Loop {
-  let xs: number[] = []
-  let ys: number[] = []
-  for (const p of points) {
-    if (!Number.isFinite(p[0]) || !Number.isFinite(p[1])) throw new Error(`${what}: точка не число`)
-    const n = xs.length
-    if (n > 0 && Math.hypot(p[0] - xs[n - 1]!, p[1] - ys[n - 1]!) < 1e-9) continue
-    xs.push(p[0])
-    ys.push(p[1])
-  }
-  while (xs.length > 1 && Math.hypot(xs[0]! - xs[xs.length - 1]!, ys[0]! - ys[ys.length - 1]!) < 1e-9) {
-    xs.pop()
-    ys.pop()
-  }
-  let changed = true
-  while (changed && xs.length >= 3) {
-    changed = false
-    const n = xs.length
-    for (let i = 0; i < n; i++) {
-      const a = (i - 1 + n) % n
-      const b = (i + 1) % n
-      const ax = xs[i]! - xs[a]!
-      const ay = ys[i]! - ys[a]!
-      const bx = xs[b]! - xs[i]!
-      const by = ys[b]! - ys[i]!
-      const cross = ax * by - ay * bx
-      if (Math.abs(cross) <= 1e-12 * Math.hypot(ax, ay) * Math.hypot(bx, by) && ax * bx + ay * by > 0) {
-        xs = xs.filter((_, j) => j !== i)
-        ys = ys.filter((_, j) => j !== i)
-        changed = true
-        break
-      }
-    }
-  }
-  if (xs.length < 3) throw new Error(`${what}: нужно не меньше трёх точек`)
-  const loop = { x: xs, y: ys }
-  if (Math.abs(loopArea(loop)) < 1e-12) throw new Error(`${what}: нулевая площадь`)
-  return loop
-}
-
-function reverseLoop(l: Loop): Loop {
-  return { x: [...l.x].reverse(), y: [...l.y].reverse() }
-}
-
-function pointInLoop(px: number, py: number, l: Loop): boolean {
-  let inside = false
-  const n = l.x.length
-  for (let i = 0, j = n - 1; i < n; j = i++) {
-    const xi = l.x[i]!
-    const yi = l.y[i]!
-    const xj = l.x[j]!
-    const yj = l.y[j]!
-    if (yi > py !== yj > py && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi) inside = !inside
-  }
-  return inside
-}
-
-/** Расстояние между отрезками (0 — пересекаются). */
-function segmentDistance(ax: number, ay: number, bx: number, by: number, cx: number, cy: number, dx: number, dy: number): number {
-  const d1 = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax)
-  const d2 = (bx - ax) * (dy - ay) - (by - ay) * (dx - ax)
-  const d3 = (dx - cx) * (ay - cy) - (dy - cy) * (ax - cx)
-  const d4 = (dx - cx) * (by - cy) - (dy - cy) * (bx - cx)
-  if (((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))) return 0
-  return Math.min(
-    pointSegmentDistance(ax, ay, cx, cy, dx, dy),
-    pointSegmentDistance(bx, by, cx, cy, dx, dy),
-    pointSegmentDistance(cx, cy, ax, ay, bx, by),
-    pointSegmentDistance(dx, dy, ax, ay, bx, by),
-  )
 }
 
 /**
@@ -1350,18 +1226,14 @@ export function bentPlate(builder: MeshBuilder, o: BentPlateOptions): UnrolledSu
   const h0 = offset
   const h1 = offset + thickness
 
-  let outer = cleanLoop(o.contour, 'Контур листа')
-  if (loopArea(outer) < 0) outer = reverseLoop(outer)
-  const holes = (o.holes ?? []).map((h, i) => {
-    const l = cleanLoop(h, `Отверстие ${i}`)
-    return loopArea(l) > 0 ? reverseLoop(l) : l
-  })
+  const outer = oriented(cleanLoop(o.contour, 'Контур листа'), true)
+  const holes = (o.holes ?? []).map((h, i) => oriented(cleanLoop(h, `Отверстие ${i}`), false))
   const loops = [outer, ...holes]
   for (let i = 0; i < holes.length; i++) {
     const h = holes[i]!
-    if (!pointInLoop(h.x[0]!, h.y[0]!, outer)) throw new Error(`Отверстие ${i} лежит вне контура листа`)
+    if (!pointInLoop(h[0]!, h[1]!, outer)) throw new Error(`Отверстие ${i} лежит вне контура листа`)
     for (let j = 0; j < holes.length; j++) {
-      if (j !== i && pointInLoop(h.x[0]!, h.y[0]!, holes[j]!)) throw new Error(`Отверстие ${i} лежит внутри отверстия ${j}`)
+      if (j !== i && pointInLoop(h[0]!, h[1]!, holes[j]!)) throw new Error(`Отверстие ${i} лежит внутри отверстия ${j}`)
     }
   }
 
@@ -1371,11 +1243,13 @@ export function bentPlate(builder: MeshBuilder, o: BentPlateOptions): UnrolledSu
     for (let q = p + 1; q < loops.length; q++) {
       const A = loops[p]!
       const B = loops[q]!
-      for (let i = 0; i < A.x.length; i++) {
-        const i2 = (i + 1) % A.x.length
-        for (let j = 0; j < B.x.length; j++) {
-          const j2 = (j + 1) % B.x.length
-          const dist = segmentDistance(A.x[i]!, A.y[i]!, A.x[i2]!, A.y[i2]!, B.x[j]!, B.y[j]!, B.x[j2]!, B.y[j2]!)
+      const na = A.length / 2
+      const nb = B.length / 2
+      for (let i = 0; i < na; i++) {
+        const i2 = (i + 1) % na
+        for (let j = 0; j < nb; j++) {
+          const j2 = (j + 1) % nb
+          const dist = segmentDistance(A[2 * i]!, A[2 * i + 1]!, A[2 * i2]!, A[2 * i2 + 1]!, B[2 * j]!, B[2 * j + 1]!, B[2 * j2]!, B[2 * j2 + 1]!)
           if (dist === 0) throw new Error(q === 0 || p === 0 ? `Отверстие ${q - 1} пересекает контур листа` : `Отверстия ${p - 1} и ${q - 1} пересекаются`)
           minGap = Math.min(minGap, dist)
         }
@@ -1385,11 +1259,11 @@ export function bentPlate(builder: MeshBuilder, o: BentPlateOptions): UnrolledSu
   // Самопересечения петель.
   for (let p = 0; p < loops.length; p++) {
     const A = loops[p]!
-    const n = A.x.length
+    const n = A.length / 2
     for (let i = 0; i < n; i++) {
       for (let j = i + 2; j < n; j++) {
         if (i === 0 && j === n - 1) continue
-        const dist = segmentDistance(A.x[i]!, A.y[i]!, A.x[(i + 1) % n]!, A.y[(i + 1) % n]!, A.x[j]!, A.y[j]!, A.x[(j + 1) % n]!, A.y[(j + 1) % n]!)
+        const dist = segmentDistance(A[2 * i]!, A[2 * i + 1]!, A[2 * ((i + 1) % n)]!, A[2 * ((i + 1) % n) + 1]!, A[2 * j]!, A[2 * j + 1]!, A[2 * ((j + 1) % n)]!, A[2 * ((j + 1) % n) + 1]!)
         if (dist === 0) throw new Error(p === 0 ? 'Контур листа самопересекается' : `Отверстие ${p - 1} самопересекается`)
       }
     }
@@ -1405,13 +1279,13 @@ export function bentPlate(builder: MeshBuilder, o: BentPlateOptions): UnrolledSu
     hard: boolean[]
   }
   const infos: LoopInfo[] = loops.map((l) => {
-    const n = l.x.length
+    const n = l.length / 2
     const enx: number[] = []
     const eny: number[] = []
     for (let i = 0; i < n; i++) {
       const j = (i + 1) % n
-      const dx = l.x[j]! - l.x[i]!
-      const dy = l.y[j]! - l.y[i]!
+      const dx = l[2 * j]! - l[2 * i]!
+      const dy = l[2 * j + 1]! - l[2 * i + 1]!
       const len = Math.hypot(dx, dy)
       enx.push(dy / len)
       eny.push(-dx / len)
@@ -1441,11 +1315,11 @@ export function bentPlate(builder: MeshBuilder, o: BentPlateOptions): UnrolledSu
   for (let p = 0; p < loops.length; p++) {
     const l = loops[p]!
     const info = infos[p]!
-    const n = l.x.length
+    const n = l.length / 2
     for (let i = 0; i < n; i++) {
       const j = (i + 1) % n
-      const ex = l.x[j]! - l.x[i]!
-      const ey = l.y[j]! - l.y[i]!
+      const ex = l[2 * j]! - l[2 * i]!
+      const ey = l[2 * j + 1]! - l[2 * i + 1]!
       const shrink = (info.ox[j]! - info.ox[i]!) * ex + (info.oy[j]! - info.oy[i]!) * ey
       if (shrink < 0) {
         // Отступ на b укорачивает ребро на b·(−shrink)/|e|; оставляем не меньше четверти ребра.
@@ -1463,13 +1337,13 @@ export function bentPlate(builder: MeshBuilder, o: BentPlateOptions): UnrolledSu
     const l = loops[p]!
     const info = infos[p]!
     loopStart.push(vx.length)
-    for (let i = 0; i < l.x.length; i++) {
-      vx.push(l.x[i]! - bevel * info.ox[i]!)
-      vy.push(l.y[i]! - bevel * info.oy[i]!)
+    for (let i = 0; i < l.length / 2; i++) {
+      vx.push(l[2 * i]! - bevel * info.ox[i]!)
+      vy.push(l[2 * i + 1]! - bevel * info.oy[i]!)
     }
   }
-  const shapeOuter = outer.x.map((_, i) => new Vector2(vx[i]!, vy[i]!))
-  const shapeHoles = holes.map((h, p) => h.x.map((_, i) => new Vector2(vx[loopStart[p + 1]! + i]!, vy[loopStart[p + 1]! + i]!)))
+  const shapeOuter = Array.from({ length: outer.length / 2 }, (_, i) => new Vector2(vx[i]!, vy[i]!))
+  const shapeHoles = holes.map((h, p) => Array.from({ length: h.length / 2 }, (_, i) => new Vector2(vx[loopStart[p + 1]! + i]!, vy[loopStart[p + 1]! + i]!)))
   const triangles = ShapeUtils.triangulateShape(shapeOuter, shapeHoles)
   // Earcut выдаёт все треугольники в одном обходе; приводим к обходу против часовой стрелки целиком
   // (у вырожденных треугольников знак площади ничего не значит).
@@ -1502,8 +1376,9 @@ export function bentPlate(builder: MeshBuilder, o: BentPlateOptions): UnrolledSu
   }
 
   // Отображение и проверка стрелки на верхней грани.
-  const surface: UnrolledSurface =
-    o.radius !== undefined ? { radius: o.radius, origin: o.origin ?? bboxCenter(outer) } : { generatrix: o.generatrix, origin: o.origin ?? bboxCenter(outer) }
+  const box = loopBox(outer)
+  const origin = o.origin ?? ([(box.x0 + box.x1) / 2, (box.y0 + box.y1) / 2] as const)
+  const surface: UnrolledSurface = o.radius !== undefined ? { radius: o.radius, origin } : { generatrix: o.generatrix, origin }
   if ((o.radius === undefined) === (o.generatrix === undefined)) throw new Error('Гнутый лист: задайте либо радиус цилиндра, либо образующую')
   const dev = makeDevelopment(surface, false)
   const dp: DevPoint = { s: 0, phi: 0, cos: 1, sin: 0 }
@@ -1626,7 +1501,7 @@ export function bentPlate(builder: MeshBuilder, o: BentPlateOptions): UnrolledSu
   for (let p = 0; p < loops.length; p++) {
     const l = loops[p]!
     const info = infos[p]!
-    const n = l.x.length
+    const n = l.length / 2
     const start = loopStart[p]!
     // Колонны: точка грани, вектор отступа к контуру, нормаль стенки в плоскости.
     interface Column {
@@ -1699,23 +1574,10 @@ export function bentPlate(builder: MeshBuilder, o: BentPlateOptions): UnrolledSu
   return surface
 }
 
-function bboxCenter(l: Loop): [number, number] {
-  let x0 = Infinity
-  let x1 = -Infinity
-  let y0 = Infinity
-  let y1 = -Infinity
-  for (let i = 0; i < l.x.length; i++) {
-    x0 = Math.min(x0, l.x[i]!)
-    x1 = Math.max(x1, l.x[i]!)
-    y0 = Math.min(y0, l.y[i]!)
-    y1 = Math.max(y1, l.y[i]!)
-  }
-  return [(x0 + x1) / 2, (y0 + y1) / 2]
-}
-
 // =============================================================================================
 // Мат экранно-вакуумной теплоизоляции.
 
+/** Параметры blanketPanel(): мат экранно-вакуумной теплоизоляции на цилиндре, конусе или поверхности вращения. */
 export interface BlanketOptions {
   /** Радиус цилиндра, м. Задаётся либо радиус, либо образующая. */
   radius?: number
@@ -1726,6 +1588,7 @@ export interface BlanketOptions {
    * (по умолчанию — вся образующая; на участке мата она должна быть монотонна по x).
    */
   xStart?: number
+  /** Конец мата по оси X станции, м (см. xStart). */
   xEnd?: number
   /** Начальный азимут, рад (от +Y к +Z). */
   azimuthStart: number
@@ -1750,6 +1613,7 @@ export interface BlanketOptions {
   edgeWidth?: number
   /** Генератор случайных чисел (берётся одно число на ответвление: мат не зависит от уровня детализации). */
   rng: Rng
+  /** Уровень детализации 0–3 (по умолчанию 0): из него берутся допуск прогиба дуг и число сегментов (tess.ts). */
   lod?: Lod
   /** Радиус окружной координаты развёртки; по умолчанию местный. */
   uvRadius?: number

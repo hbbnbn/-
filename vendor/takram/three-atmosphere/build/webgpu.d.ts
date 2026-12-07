@@ -194,3 +194,22 @@ export declare function getIndirectIlluminance(
 
 /** Средняя яркость диска Солнца над атмосферой (с учётом luminanceScale). */
 export declare function getSolarLuminance(): Node<'vec3'>
+
+/**
+ * Небо takram: свечение и пропускание вдоль луча взгляда, поверх — звёзды, диски Солнца и Луны.
+ * Свечение от Луны (moonScattering) — с постоянным множителем 2,5·10⁻⁶, без фазы.
+ */
+export declare class SkyNode extends Node<'vec3'> {
+  showSun: boolean
+  showMoon: boolean
+  showStars: boolean
+  moonScattering: boolean
+  useContextCamera: boolean
+  shadowLengthNode?: Node | null
+}
+
+/** Небо для полноэкранного прохода (направление — по камере контекста). */
+export declare function sky(shadowLengthNode?: Node | null): SkyNode
+
+/** Небо для `scene.backgroundNode` (направление — по развёртке фоновой сферы). */
+export declare function skyBackground(shadowLengthNode?: Node | null): SkyNode

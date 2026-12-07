@@ -155,8 +155,9 @@ export class App {
     this.world.update()
 
     this.station = new CraftView(getCraft(state.craft))
-    this.buildStation()
+    // Сначала в сцену, потом сборка: по собранному подгоняется область карты теней.
     engine.stationRoot.add(this.station.root)
+    this.buildStation()
 
     const rig = this.rig
     rig.frame = state.frame
@@ -310,6 +311,8 @@ export class App {
       }),
     )
     this.builtMask = mask
+    // Новый состав — новые габариты: карта теней всего комплекса должна накрывать его целиком.
+    this.engine.fitShadowArea(this.world.stationCom)
   }
 
   /**

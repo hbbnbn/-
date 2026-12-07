@@ -8,7 +8,8 @@
 import { Matrix4, Vector3 } from 'three'
 import { MeshBuilder } from './mesh'
 import { strut } from './path'
-import { circleContour, plate, slotContour, translateContour } from './plate'
+import { circleContour, slotContour, translateContour } from './contour'
+import { plate } from './plate'
 import { sphere } from './primitives'
 import type { Lod } from './tess'
 
@@ -22,6 +23,7 @@ export type TrussPattern = 'warren' | 'pratt' | 'x'
 /** Сечение фермы: три пояса (треугольник) или четыре (прямоугольник). */
 export type TrussSection = 'triangle' | 'square'
 
+/** Параметры trussBeam(): балочная ферма из труб вдоль +X. */
 export interface TrussBeamOptions {
   /** Длина фермы вдоль +X (от x = 0), м. */
   length: number
@@ -44,9 +46,11 @@ export interface TrussBeamOptions {
   section?: TrussSection
   /** Радиус узловых шаров, м (по умолчанию 1,5 радиуса пояса; 0 — без шаров). Не меньше радиуса пояса. */
   nodeRadius?: number
+  /** Уровень детализации 0–3 (по умолчанию 0): из него берутся допуск прогиба дуг и число сегментов (tess.ts). */
   lod?: Lod
 }
 
+/** Результат trussBeam() и latticeMast(): узлы, пояса и раскосы — для крепления соседних деталей. */
 export interface TrussResult {
   /** Центры узлов — точки на осях поясов, к которым сходятся раскосы и стойки. */
   nodes: Vector3[]
@@ -254,6 +258,7 @@ export function trussBeam(builder: MeshBuilder, o: TrussBeamOptions): TrussResul
   })
 }
 
+/** Параметры latticeMast(): решётчатая мачта вдоль +Y. */
 export interface LatticeMastOptions {
   /** Высота мачты вдоль +Y (от y = 0), м. */
   height: number
@@ -261,6 +266,7 @@ export interface LatticeMastOptions {
   width: number
   /** Число панелей по высоте. */
   bays: number
+  /** Радиус поясов, м. */
   chordRadius: number
   /** Радиус раскосов, м; не больше радиуса поясов. */
   braceRadius: number
@@ -270,6 +276,7 @@ export interface LatticeMastOptions {
   section?: TrussSection
   /** Радиус узловых шаров, м (по умолчанию 1,5 радиуса пояса; 0 — без шаров). */
   nodeRadius?: number
+  /** Уровень детализации 0–3 (по умолчанию 0): из него берутся допуск прогиба дуг и число сегментов (tess.ts). */
   lod?: Lod
 }
 
@@ -343,6 +350,7 @@ export function latticeMast(builder: MeshBuilder, o: LatticeMastOptions): TrussR
   return out
 }
 
+/** Параметры pantograph(): ножничный механизм в плоскости XY. */
 export interface PantographOptions {
   /** Число ячеек (крестов). */
   cells: number
@@ -358,9 +366,11 @@ export interface PantographOptions {
   gap?: number
   /** Радиус осей шарниров, м (по умолчанию 0,2 ширины рычага). */
   pinRadius?: number
+  /** Уровень детализации 0–3 (по умолчанию 0): из него берутся допуск прогиба дуг и число сегментов (tess.ts). */
   lod?: Lod
 }
 
+/** Результат pantograph(): оси шарниров и габарит механизма. */
 export interface PantographResult {
   /** Центры шарниров (на z = 0): узлы по краям и перекрестья. */
   pins: Vector3[]

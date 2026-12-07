@@ -1,15 +1,16 @@
 /**
- * Плоские детали и профили: контуры, плиты с отверстиями, карманами и скруглёнными кромками,
- * фланцы, перфорированные полосы, гофрированные листы, вафельные и изосеточные панели, гнутые
- * листовые детали (уголок-кронштейн), сечения прессованных и гнутых профилей и их вытягивание.
+ * Плоские детали и профили: плиты с отверстиями, карманами и скруглёнными кромками, фланцы,
+ * перфорированные полосы, гофрированные листы, вафельные и изосеточные панели, гнутые листовые
+ * детали (уголок-кронштейн), сечения прессованных и гнутых профилей и их вытягивание.
  *
  * Плоские детали лежат «на столе»: в плоскости XZ, толщина вдоль +Y (y от 0 до толщины) — так их
  * ставит на обшивку surfaceFrame() из src/craft/place.ts (местная ось Y — наружу). Точка контура
  * (x, y) переходит в (x, ·, −y): при взгляде сверху (с +Y) контур выглядит так же, как на бумаге,
  * и обход против часовой стрелки остаётся обходом против часовой стрелки.
  *
- * Контур — массив точек [x, y] без повтора первой точки в конце. Направление обхода может быть любым:
- * генераторы приводят наружный контур, отверстия и карманы к нужному обходу сами.
+ * Контуры строятся функциями из contour.ts: массив точек [x, y] без повтора первой точки в конце.
+ * Направление обхода может быть любым: генераторы приводят наружный контур, отверстия и карманы к
+ * нужному обходу сами.
  *
  * Кромки скругляются четвертью окружности радиуса bevel (на крупном плане это фаска с плавно
  * повёрнутыми нормалями: она ловит блик, но не добавляет жёсткой линии). Скругление строится
@@ -20,477 +21,27 @@
  * стрелке, материал справа. Их вытягивает extrude() (вдоль X, с торцами) или sweep() (вдоль пути).
  */
 import { Matrix4, ShapeUtils, Vector2, Vector3 } from 'three'
+import { positive } from './check'
+import {
+  type Contour,
+  type ContourLike,
+  type ContourPoint,
+  boltCircle,
+  circleContour,
+  contourArea,
+  filletContour,
+  offsetContour,
+  rectContour,
+  roundedRectContour,
+  translateContour,
+} from './contour'
+import { TOUCH, boxesOverlap, dedupe, loopArea, loopBox, loopSelfIntersects, loopsTouch, offsetLoopLeft, oriented, pointInLoop, reverseLoop, toLoop } from './loop'
 import { MeshBuilder } from './mesh'
-import { type OutlineVertex, type Profile, type ProfilePoint, outline } from './profile'
+import { type OutlineVertex, type Profile, outline } from './profile'
 import { type Lod, arcSegments, chordTolerance, circleSegments } from './tess'
 
 const HALF_PI = Math.PI / 2
 const TWO_PI = Math.PI * 2
-/** Допуск совпадения точек контура, м. */
-const TOUCH = 1e-9
-
-// ---------------------------------------------------------------------------------------------
-// Контуры
-// ---------------------------------------------------------------------------------------------
-
-/** Точка контура [x, y], м. */
-export type ContourPoint = [number, number]
-/** Замкнутый контур: точки без повтора первой в конце. */
-export type Contour = ContourPoint[]
-/** Контур только для чтения — так его принимают все генераторы. */
-export type ContourLike = readonly (readonly [number, number])[]
-
-function positive(value: number, what: string): void {
-  if (!(value > 0) || !Number.isFinite(value)) throw new Error(`${what}: нужно положительное число, получено ${value}`)
-}
-
-/** Убрать совпадающие соседние точки и повтор первой точки в конце. */
-function dedupe(c: Contour): Contour {
-  const out: Contour = []
-  for (const p of c) {
-    const last = out[out.length - 1]
-    if (!last || Math.abs(last[0] - p[0]) > 1e-12 || Math.abs(last[1] - p[1]) > 1e-12) out.push(p)
-  }
-  while (out.length > 1 && Math.abs(out[0]![0] - out[out.length - 1]![0]) <= 1e-12 && Math.abs(out[0]![1] - out[out.length - 1]![1]) <= 1e-12) out.pop()
-  return out
-}
-
-/** Прямоугольник с центром в начале координат (обход против часовой стрелки). */
-export function rectContour(width: number, height: number): Contour {
-  positive(width, 'Ширина прямоугольника')
-  positive(height, 'Высота прямоугольника')
-  const w = width / 2
-  const h = height / 2
-  return [
-    [-w, -h],
-    [w, -h],
-    [w, h],
-    [-w, h],
-  ]
-}
-
-/** Прямоугольник со скруглёнными углами; радиус уменьшается до половины меньшей стороны. */
-export function roundedRectContour(width: number, height: number, radius: number, lod: Lod = 0): Contour {
-  positive(width, 'Ширина прямоугольника')
-  positive(height, 'Высота прямоугольника')
-  const r = Math.max(0, Math.min(radius, width / 2, height / 2))
-  if (r <= 0) return rectContour(width, height)
-  const k = arcSegments(r, HALF_PI, lod, 1)
-  const hw = width / 2 - r
-  const hh = height / 2 - r
-  const centers: ContourPoint[] = [
-    [hw, -hh],
-    [hw, hh],
-    [-hw, hh],
-    [-hw, -hh],
-  ]
-  const out: Contour = []
-  for (let c = 0; c < 4; c++) {
-    const [cx, cy] = centers[c]!
-    const a0 = -HALF_PI + c * HALF_PI
-    for (let j = 0; j <= k; j++) {
-      const a = a0 + (HALF_PI * j) / k
-      out.push([cx + r * Math.cos(a), cy + r * Math.sin(a)])
-    }
-  }
-  return dedupe(out)
-}
-
-/** Окружность с центром в начале координат; число отрезков — из допуска прогиба, если не задано. */
-export function circleContour(radius: number, lod: Lod = 0, segments?: number): Contour {
-  positive(radius, 'Радиус окружности')
-  const n = Math.max(3, Math.round(segments ?? circleSegments(radius, lod)))
-  const out: Contour = []
-  for (let i = 0; i < n; i++) {
-    const a = (TWO_PI * i) / n
-    out.push([radius * Math.cos(a), radius * Math.sin(a)])
-  }
-  return out
-}
-
-/** Паз (продолговатое отверстие) вдоль X: полная длина length, ширина width, концы — полуокружности. */
-export function slotContour(length: number, width: number, lod: Lod = 0): Contour {
-  positive(width, 'Ширина паза')
-  if (!(length >= width)) throw new Error('Длина паза не может быть меньше его ширины')
-  const r = width / 2
-  const c = (length - width) / 2
-  const k = Math.max(2, Math.ceil(circleSegments(r, lod) / 2))
-  const out: Contour = []
-  for (let j = 0; j <= k; j++) {
-    const a = -HALF_PI + (Math.PI * j) / k
-    out.push([c + r * Math.cos(a), r * Math.sin(a)])
-  }
-  for (let j = 0; j <= k; j++) {
-    const a = HALF_PI + (Math.PI * j) / k
-    out.push([-c + r * Math.cos(a), r * Math.sin(a)])
-  }
-  return dedupe(out)
-}
-
-/** Правильный многоугольник: радиус описанной окружности, первая вершина на угле phase (рад). */
-export function ngonContour(sides: number, radius: number, phase = 0): Contour {
-  if (!Number.isInteger(sides) || sides < 3) throw new Error('У многоугольника должно быть целое число сторон, не меньше трёх')
-  positive(radius, 'Радиус многоугольника')
-  const out: Contour = []
-  for (let i = 0; i < sides; i++) {
-    const a = phase + (TWO_PI * i) / sides
-    out.push([radius * Math.cos(a), radius * Math.sin(a)])
-  }
-  return out
-}
-
-export interface ArcContourOptions {
-  /** Внутренний радиус, м (0 — сектор круга). */
-  innerRadius: number
-  /** Наружный радиус, м. */
-  outerRadius: number
-  /** Начальный угол, рад (от +X к +Y). */
-  startAngle: number
-  /** Конечный угол, рад; больше начального не более чем на 2π. */
-  endAngle: number
-  /** Скруглить концы полуокружностями (дуговой паз); иначе концы — по радиусам (кольцевой сектор). */
-  roundEnds?: boolean
-  lod?: Lod
-}
-
-/** Кольцевой сектор или дуговой паз: облегчающие вырезы шпангоутов, регулировочные пазы. */
-export function arcContour(o: ArcContourOptions): Contour {
-  const lod = o.lod ?? 0
-  positive(o.outerRadius, 'Наружный радиус дуги')
-  if (!(o.innerRadius >= 0) || o.innerRadius >= o.outerRadius) throw new Error('Внутренний радиус дуги должен быть неотрицательным и меньше наружного')
-  const span = o.endAngle - o.startAngle
-  if (!(span > 0) || span >= TWO_PI) throw new Error('Конечный угол дуги должен быть больше начального менее чем на 2π')
-  const round = o.roundEnds ?? false
-  if (round && o.innerRadius <= 0) throw new Error('Дуговой паз со скруглёнными концами требует ненулевого внутреннего радиуса')
-  const out: Contour = []
-  const ko = arcSegments(o.outerRadius, span, lod, 1)
-  for (let j = 0; j <= ko; j++) {
-    const a = o.startAngle + (span * j) / ko
-    out.push([o.outerRadius * Math.cos(a), o.outerRadius * Math.sin(a)])
-  }
-  const rm = (o.outerRadius + o.innerRadius) / 2
-  const rr = (o.outerRadius - o.innerRadius) / 2
-  const cap = (theta: number, from: number) => {
-    const k = Math.max(2, Math.ceil(circleSegments(rr, lod) / 2))
-    const mx = rm * Math.cos(theta)
-    const my = rm * Math.sin(theta)
-    for (let j = 1; j < k; j++) {
-      const b = from + (Math.PI * j) / k
-      out.push([mx + rr * Math.cos(b), my + rr * Math.sin(b)])
-    }
-  }
-  if (round) cap(o.endAngle, o.endAngle)
-  if (o.innerRadius > 0) {
-    const ki = arcSegments(o.innerRadius, span, lod, 1)
-    for (let j = 0; j <= ki; j++) {
-      const a = o.endAngle - (span * j) / ki
-      out.push([o.innerRadius * Math.cos(a), o.innerRadius * Math.sin(a)])
-    }
-  } else {
-    out.push([0, 0])
-  }
-  if (round) cap(o.startAngle, o.startAngle + Math.PI)
-  return dedupe(out)
-}
-
-/**
- * Скруглить все углы многоугольника радиусом radius (и выпуклые, и вогнутые). Радиус у каждого угла
- * уменьшается, если касательные не помещаются в половины соседних сторон.
- */
-export function filletContour(contour: ContourLike, radius: number, lod: Lod = 0): Contour {
-  if (!(radius >= 0)) throw new Error('Радиус скругления контура не может быть отрицательным')
-  const p = toLoop(contour, 'Скругляемый контур')
-  const n = p.length / 2
-  const out: Contour = []
-  for (let i = 0; i < n; i++) {
-    const i0 = (i - 1 + n) % n
-    const i2 = (i + 1) % n
-    const x = p[2 * i]!
-    const y = p[2 * i + 1]!
-    let e1x = x - p[2 * i0]!
-    let e1y = y - p[2 * i0 + 1]!
-    let e2x = p[2 * i2]! - x
-    let e2y = p[2 * i2 + 1]! - y
-    const l1 = Math.hypot(e1x, e1y)
-    const l2 = Math.hypot(e2x, e2y)
-    e1x /= l1
-    e1y /= l1
-    e2x /= l2
-    e2y /= l2
-    const turn = Math.atan2(e1x * e2y - e1y * e2x, e1x * e2x + e1y * e2y)
-    const r = Math.min(radius, (0.5 * Math.min(l1, l2)) / Math.tan(Math.abs(turn) / 2))
-    if (Math.abs(turn) < 1e-9 || !(r > 1e-12) || Math.abs(turn) > Math.PI - 1e-6) {
-      out.push([x, y])
-      continue
-    }
-    const tl = r * Math.tan(Math.abs(turn) / 2)
-    const sx = x - e1x * tl
-    const sy = y - e1y * tl
-    const side = turn > 0 ? 1 : -1
-    const cx = sx - e1y * r * side
-    const cy = sy + e1x * r * side
-    const a0 = Math.atan2(sy - cy, sx - cx)
-    const k = arcSegments(r, Math.abs(turn), lod, 1)
-    for (let j = 0; j <= k; j++) {
-      const a = a0 + (turn * j) / k
-      out.push([cx + r * Math.cos(a), cy + r * Math.sin(a)])
-    }
-  }
-  return dedupe(out)
-}
-
-/** Сдвинуть контур. */
-export function translateContour(contour: ContourLike, dx: number, dy: number): Contour {
-  return contour.map((p) => [p[0] + dx, p[1] + dy] as ContourPoint)
-}
-
-/** Повернуть контур вокруг начала координат на угол angle (рад, от +X к +Y). */
-export function rotateContour(contour: ContourLike, angle: number): Contour {
-  const c = Math.cos(angle)
-  const s = Math.sin(angle)
-  return contour.map((p) => [p[0] * c - p[1] * s, p[0] * s + p[1] * c] as ContourPoint)
-}
-
-/** Площадь контура со знаком: положительна при обходе против часовой стрелки, м². */
-export function contourArea(contour: ContourLike): number {
-  let a = 0
-  const n = contour.length
-  for (let i = 0; i < n; i++) {
-    const p = contour[i]!
-    const q = contour[(i + 1) % n]!
-    a += p[0] * q[1] - q[0] * p[1]
-  }
-  return a / 2
-}
-
-/**
- * Эквидистанта контура: каждая сторона сдвигается на distance наружу (отрицательное — внутрь),
- * углы срезаются «на ус». Возвращает null, если контур при этом вырождается (сторона меняет
- * направление, площадь меняет знак, «шпилька» в 180°). Надёжна для выпуклых и умеренно вогнутых контуров.
- */
-export function offsetContour(contour: ContourLike, distance: number): Contour | null {
-  if (!Number.isFinite(distance)) throw new Error('Смещение контура должно быть числом')
-  const p = toLoop(contour, 'Смещаемый контур')
-  const area = loopArea(p)
-  const res = offsetLoopLeft(p, area > 0 ? -distance : distance)
-  if (!res) return null
-  const out: Contour = []
-  for (let i = 0; i < res.length; i += 2) out.push([res[i]!, res[i + 1]!])
-  return out
-}
-
-/** Точки на окружности: count отверстий под крепёж, первое — на угле phase (рад). */
-export function boltCircle(count: number, radius: number, phase = 0): ContourPoint[] {
-  if (!Number.isInteger(count) || count < 1) throw new Error('Число отверстий на окружности должно быть целым и положительным')
-  positive(radius, 'Радиус окружности отверстий')
-  const out: ContourPoint[] = []
-  for (let i = 0; i < count; i++) {
-    const a = phase + (TWO_PI * i) / count
-    out.push([radius * Math.cos(a), radius * Math.sin(a)])
-  }
-  return out
-}
-
-/** Прямоугольная сетка nx × ny точек с шагами dx, dy, центрированная в начале координат (x меняется быстрее). */
-export function gridPoints(nx: number, ny: number, dx: number, dy: number): ContourPoint[] {
-  if (!Number.isInteger(nx) || !Number.isInteger(ny) || nx < 1 || ny < 1) throw new Error('Размеры сетки должны быть целыми положительными числами')
-  if (!Number.isFinite(dx) || !Number.isFinite(dy)) throw new Error('Шаги сетки должны быть числами')
-  const out: ContourPoint[] = []
-  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) out.push([(i - (nx - 1) / 2) * dx, (j - (ny - 1) / 2) * dy])
-  return out
-}
-
-// ---------------------------------------------------------------------------------------------
-// Внутренняя геометрия контуров (плоские массивы x0, y0, x1, y1, …)
-// ---------------------------------------------------------------------------------------------
-
-function toLoop(contour: ContourLike, what: string): Float64Array {
-  const tmp: number[] = []
-  for (const pt of contour) {
-    const x = pt[0]
-    const y = pt[1]
-    if (!Number.isFinite(x) || !Number.isFinite(y)) throw new Error(`${what}: нечисловая координата`)
-    const k = tmp.length
-    if (k >= 2 && Math.abs(tmp[k - 2]! - x) <= 1e-12 && Math.abs(tmp[k - 1]! - y) <= 1e-12) continue
-    tmp.push(x, y)
-  }
-  while (tmp.length >= 4 && Math.abs(tmp[0]! - tmp[tmp.length - 2]!) <= 1e-12 && Math.abs(tmp[1]! - tmp[tmp.length - 1]!) <= 1e-12) tmp.length -= 2
-  if (tmp.length < 6) throw new Error(`${what}: нужно не меньше трёх различных точек`)
-  return Float64Array.from(tmp)
-}
-
-function loopArea(p: Float64Array): number {
-  let a = 0
-  const n = p.length / 2
-  for (let i = 0; i < n; i++) {
-    const j = (i + 1) % n
-    a += p[2 * i]! * p[2 * j + 1]! - p[2 * j]! * p[2 * i + 1]!
-  }
-  return a / 2
-}
-
-function reverseLoop(p: Float64Array): Float64Array {
-  const n = p.length / 2
-  const out = new Float64Array(p.length)
-  for (let i = 0; i < n; i++) {
-    out[2 * i] = p[2 * (n - 1 - i)]!
-    out[2 * i + 1] = p[2 * (n - 1 - i) + 1]!
-  }
-  return out
-}
-
-/** Обход против часовой стрелки (ccw = true) или по часовой. */
-function oriented(p: Float64Array, ccw: boolean): Float64Array {
-  return loopArea(p) > 0 === ccw ? p : reverseLoop(p)
-}
-
-/**
- * Сдвинуть каждую сторону влево (по ходу обхода) на d, углы — «на ус». null — контур выродился.
- * У контура, где материал слева (наружный против часовой, отверстие по часовой), d > 0 — в материал.
- */
-function offsetLoopLeft(p: Float64Array, d: number): Float64Array | null {
-  const n = p.length / 2
-  if (d === 0) return p
-  const out = new Float64Array(p.length)
-  for (let i = 0; i < n; i++) {
-    const i0 = (i - 1 + n) % n
-    const i2 = (i + 1) % n
-    const x = p[2 * i]!
-    const y = p[2 * i + 1]!
-    let e1x = x - p[2 * i0]!
-    let e1y = y - p[2 * i0 + 1]!
-    let e2x = p[2 * i2]! - x
-    let e2y = p[2 * i2 + 1]! - y
-    const l1 = Math.hypot(e1x, e1y)
-    const l2 = Math.hypot(e2x, e2y)
-    e1x /= l1
-    e1y /= l1
-    e2x /= l2
-    e2y /= l2
-    // Левые нормали сторон и вектор угла «на ус»: m·n1 = m·n2 = 1.
-    const n1x = -e1y
-    const n1y = e1x
-    const n2x = -e2y
-    const n2y = e2x
-    const denom = 1 + n1x * n2x + n1y * n2y
-    if (denom < 1e-6) return null
-    out[2 * i] = x + (d * (n1x + n2x)) / denom
-    out[2 * i + 1] = y + (d * (n1y + n2y)) / denom
-  }
-  for (let i = 0; i < n; i++) {
-    const j = (i + 1) % n
-    const ox = p[2 * j]! - p[2 * i]!
-    const oy = p[2 * j + 1]! - p[2 * i + 1]!
-    const nx = out[2 * j]! - out[2 * i]!
-    const ny = out[2 * j + 1]! - out[2 * i + 1]!
-    if (ox * nx + oy * ny <= 0) return null
-  }
-  const a0 = loopArea(p)
-  const a1 = loopArea(out)
-  if (a0 > 0 !== a1 > 0 || Math.abs(a1) < 1e-14) return null
-  return out
-}
-
-/** Чётно-нечётное правило. */
-function pointInLoop(x: number, y: number, p: Float64Array): boolean {
-  const n = p.length / 2
-  let inside = false
-  for (let i = 0, j = n - 1; i < n; j = i++) {
-    const xi = p[2 * i]!
-    const yi = p[2 * i + 1]!
-    const xj = p[2 * j]!
-    const yj = p[2 * j + 1]!
-    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside
-  }
-  return inside
-}
-
-interface Box {
-  x0: number
-  y0: number
-  x1: number
-  y1: number
-}
-
-function loopBox(p: Float64Array): Box {
-  const b = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity }
-  for (let i = 0; i < p.length; i += 2) {
-    b.x0 = Math.min(b.x0, p[i]!)
-    b.x1 = Math.max(b.x1, p[i]!)
-    b.y0 = Math.min(b.y0, p[i + 1]!)
-    b.y1 = Math.max(b.y1, p[i + 1]!)
-  }
-  return b
-}
-
-function boxesOverlap(a: Box, b: Box, pad: number): boolean {
-  return a.x0 <= b.x1 + pad && b.x0 <= a.x1 + pad && a.y0 <= b.y1 + pad && b.y0 <= a.y1 + pad
-}
-
-function pointSegmentDistance(px: number, py: number, ax: number, ay: number, bx: number, by: number): number {
-  const dx = bx - ax
-  const dy = by - ay
-  const len2 = dx * dx + dy * dy
-  const k = len2 > 0 ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / len2)) : 0
-  return Math.hypot(px - ax - k * dx, py - ay - k * dy)
-}
-
-/** Отрезки пересекаются или сближаются ближе допуска. */
-function segmentsTouch(ax: number, ay: number, bx: number, by: number, cx: number, cy: number, dx: number, dy: number, tol: number): boolean {
-  if (Math.max(ax, bx) < Math.min(cx, dx) - tol || Math.max(cx, dx) < Math.min(ax, bx) - tol) return false
-  if (Math.max(ay, by) < Math.min(cy, dy) - tol || Math.max(cy, dy) < Math.min(ay, by) - tol) return false
-  const d1 = (dx - cx) * (ay - cy) - (dy - cy) * (ax - cx)
-  const d2 = (dx - cx) * (by - cy) - (dy - cy) * (bx - cx)
-  const d3 = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax)
-  const d4 = (bx - ax) * (dy - ay) - (by - ay) * (dx - ax)
-  if (((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))) return true
-  return (
-    Math.min(
-      pointSegmentDistance(ax, ay, cx, cy, dx, dy),
-      pointSegmentDistance(bx, by, cx, cy, dx, dy),
-      pointSegmentDistance(cx, cy, ax, ay, bx, by),
-      pointSegmentDistance(dx, dy, ax, ay, bx, by),
-    ) < tol
-  )
-}
-
-/** Контуры пересекаются или касаются. */
-function loopsTouch(a: Float64Array, b: Float64Array, ba: Box, bb: Box): boolean {
-  if (!boxesOverlap(ba, bb, TOUCH)) return false
-  const na = a.length / 2
-  const nb = b.length / 2
-  for (let i = 0; i < na; i++) {
-    const i2 = (i + 1) % na
-    const ax = a[2 * i]!
-    const ay = a[2 * i + 1]!
-    const bx = a[2 * i2]!
-    const by = a[2 * i2 + 1]!
-    if (Math.max(ax, bx) < bb.x0 - TOUCH || Math.min(ax, bx) > bb.x1 + TOUCH || Math.max(ay, by) < bb.y0 - TOUCH || Math.min(ay, by) > bb.y1 + TOUCH) continue
-    for (let j = 0; j < nb; j++) {
-      const j2 = (j + 1) % nb
-      if (segmentsTouch(ax, ay, bx, by, b[2 * j]!, b[2 * j + 1]!, b[2 * j2]!, b[2 * j2 + 1]!, TOUCH)) return true
-    }
-  }
-  return false
-}
-
-/** Контур пересекает сам себя (несмежные стороны сходятся ближе допуска). */
-function loopSelfIntersects(p: Float64Array): boolean {
-  const n = p.length / 2
-  for (let i = 0; i < n; i++) {
-    const i2 = (i + 1) % n
-    const ax = p[2 * i]!
-    const ay = p[2 * i + 1]!
-    const bx = p[2 * i2]!
-    const by = p[2 * i2 + 1]!
-    for (let j = i + 2; j < n; j++) {
-      if (i === 0 && j === n - 1) continue
-      const j2 = (j + 1) % n
-      if (segmentsTouch(ax, ay, bx, by, p[2 * j]!, p[2 * j + 1]!, p[2 * j2]!, p[2 * j2 + 1]!, TOUCH)) return true
-    }
-  }
-  return false
-}
 
 interface Triangulation {
   /** Координаты всех контуров подряд (наружный, затем отверстия): x0, y0, x1, y1, … */
@@ -825,7 +376,7 @@ function emitTris(builder: MeshBuilder, base: number, tris: readonly number[], c
  * Плита из контуров: стенки, скругления кромок, верхняя и нижняя грани, карманы с дном.
  * loops[0] — наружный контур. Все контуры уже проверены: не пересекаются, отверстия внутри.
  */
-function buildSlab(builder: MeshBuilder, loops: SlabLoop[], t: number, lod: Lod, smoothAngle: number, cuts: readonly number[] | null): void {
+function buildSlab(builder: MeshBuilder, loops: SlabLoop[], t: number, lod: Lod, creaseAngle: number, cuts: readonly number[] | null): void {
   // 1. Контуры граней (смещённые на скругление); при вырождении — острые кромки.
   const face: Float64Array[] = []
   const floor: Float64Array[] = []
@@ -864,7 +415,7 @@ function buildSlab(builder: MeshBuilder, loops: SlabLoop[], t: number, lod: Lod,
   }
 
   // 3. Стенки и скругления кромок.
-  const cosSmooth = Math.cos(smoothAngle)
+  const cosSmooth = Math.cos(creaseAngle)
   for (const L of loops) {
     const rows = edgeRows(L, t, lod)
     const offs: Float64Array[] = []
@@ -977,12 +528,13 @@ function prepareLoops(outer: ContourLike, holes: readonly ContourLike[], pockets
   }
 }
 
-const DEFAULT_SMOOTH_ANGLE = (50 * Math.PI) / 180
+const DEFAULT_CREASE_ANGLE = (50 * Math.PI) / 180
 
 function defaultBevel(thickness: number): number {
   return Math.min(0.0005, 0.2 * thickness)
 }
 
+/** Карман — углубление с верхней грани плиты (фрезерованное облегчение, гнездо). */
 export interface PlatePocket {
   /** Контур кармана в плане (любой обход). */
   contour: ContourLike
@@ -992,6 +544,7 @@ export interface PlatePocket {
   floorRadius?: number
 }
 
+/** Параметры plate(): плита по контуру с отверстиями и карманами. */
 export interface PlateOptions {
   /** Наружный контур (любой обход). */
   contour: ContourLike
@@ -1007,7 +560,8 @@ export interface PlateOptions {
    * Стыки сторон контура положе этого угла (рад) сглаживаются (нормали усредняются) — так многоугольник,
    * приближающий окружность, выглядит круглым. Круче — жёсткое ребро. По умолчанию 50°.
    */
-  smoothAngle?: number
+  creaseAngle?: number
+  /** Уровень детализации 0–3 (по умолчанию 0): из него берутся допуск прогиба дуг и число сегментов (tess.ts). */
   lod?: Lod
 }
 
@@ -1040,13 +594,14 @@ export function plate(builder: MeshBuilder, o: PlateOptions): void {
     const floorR = Math.max(0, Math.min(pk.floorRadius ?? 0, pk.depth - pb - 1e-6))
     loops.push({ pts: p, kind: LOOP_POCKET, bevel: pb, depth: pk.depth, floor: floorR > 1e-7 ? floorR : 0 })
   })
-  buildSlab(builder, loops, o.thickness, lod, o.smoothAngle ?? DEFAULT_SMOOTH_ANGLE, null)
+  buildSlab(builder, loops, o.thickness, lod, o.creaseAngle ?? DEFAULT_CREASE_ANGLE, null)
 }
 
 // ---------------------------------------------------------------------------------------------
 // Типовые плоские детали
 // ---------------------------------------------------------------------------------------------
 
+/** Кольцо отверстий под болты фланца. */
 export interface FlangeBolts {
   /** Число отверстий под болты. */
   count: number
@@ -1058,17 +613,23 @@ export interface FlangeBolts {
   phase?: number
 }
 
+/** Параметры flange(): кольцевой фланец или глухая заглушка с отверстиями под болты. */
 export interface FlangeOptions {
   /** Радиус центрального отверстия, м (0 — глухой фланец, заглушка). */
   innerRadius: number
+  /** Наружный радиус, м. */
   outerRadius: number
+  /** Толщина вдоль +Y, м. */
   thickness: number
+  /** Отверстия под болты (по умолчанию нет). */
   bolts?: FlangeBolts
   /** Скругление кромок, м (по умолчанию 0,5 мм). */
   bevel?: number
+  /** Уровень детализации 0–3 (по умолчанию 0): из него берутся допуск прогиба дуг и число сегментов (tess.ts). */
   lod?: Lod
 }
 
+/** Результат flange(): места под крепёж. */
 export interface FlangeResult {
   /**
    * Кадры отверстий на верхней грани: начало в центре отверстия на y = thickness, ось Y — наружу
@@ -1105,11 +666,13 @@ export function flange(builder: MeshBuilder, o: FlangeOptions): FlangeResult {
   return { boltFrames: frames }
 }
 
+/** Параметры perforatedStrip(): полоса с рядом облегчающих отверстий. */
 export interface PerforatedStripOptions {
   /** Длина полосы вдоль X, м. */
   length: number
   /** Ширина вдоль Z, м. */
   width: number
+  /** Толщина вдоль +Y, м. */
   thickness: number
   /** Радиус облегчающих отверстий, м. */
   holeRadius: number
@@ -1119,9 +682,11 @@ export interface PerforatedStripOptions {
   cornerRadius?: number
   /** Скругление кромок, м (по умолчанию 0,5 мм). */
   bevel?: number
+  /** Уровень детализации 0–3 (по умолчанию 0): из него берутся допуск прогиба дуг и число сегментов (tess.ts). */
   lod?: Lod
 }
 
+/** Результат perforatedStrip(): центры отверстий. */
 export interface PerforatedStripResult {
   /** Центры отверстий (x, z) — в координатах детали, y = 0. */
   holes: Vector3[]
@@ -1159,8 +724,10 @@ export function perforatedStrip(builder: MeshBuilder, o: PerforatedStripOptions)
   return { holes: centers }
 }
 
+/** Рисунок рёбер: orthogrid — прямоугольные ячейки, isogrid — равносторонние треугольники. */
 export type RibPattern = 'orthogrid' | 'isogrid'
 
+/** Параметры ribbedPanel(): полотно с вафельной или изосеточной решёткой рёбер. */
 export interface RibbedPanelOptions {
   /** Длина панели вдоль X, м. */
   length: number
@@ -1186,6 +753,7 @@ export interface RibbedPanelOptions {
   floorRadius?: number
   /** Скругление кромок рёбер и панели, м (по умолчанию 0,5 мм). */
   bevel?: number
+  /** Уровень детализации 0–3 (по умолчанию 0): из него берутся допуск прогиба дуг и число сегментов (tess.ts). */
   lod?: Lod
 }
 
@@ -1307,6 +875,7 @@ function clipToBox(poly: ContourLike, box: { x0: number; x1: number; y0: number;
 // Гнутые листовые детали
 // ---------------------------------------------------------------------------------------------
 
+/** Гиб листовой детали между двумя прямыми участками. */
 export interface SheetBend {
   /** Угол гиба, рад: положительный — лист загибается к верхней стороне (+Y в начале), отрицательный — к нижней. */
   angle: number
@@ -1314,6 +883,7 @@ export interface SheetBend {
   radius: number
 }
 
+/** Круглое отверстие листовой детали, заданное на развёртке. */
 export interface SheetHole {
   /** Положение центра на развёртке: вдоль листа от его начала, м. */
   u: number
@@ -1323,11 +893,13 @@ export interface SheetHole {
   radius: number
 }
 
+/** Параметры bentSheet(): развёртка с отверстиями, согнутая по линиям гибов. */
 export interface BentSheetOptions {
   /** Ширина листа поперёк гибов (вдоль Z), м. */
   width: number
   /** Длины прямых участков по развёртке (между линиями касания гибов), м: на один больше, чем гибов. */
   flats: readonly number[]
+  /** Гибы между прямыми участками: на один меньше, чем участков. */
   bends: readonly SheetBend[]
   /** Толщина листа, м. */
   thickness: number
@@ -1337,9 +909,11 @@ export interface BentSheetOptions {
   cornerRadius?: number
   /** Скругление кромок, м (по умолчанию 0,5 мм, не больше 0,45 толщины). */
   bevel?: number
+  /** Уровень детализации 0–3 (по умолчанию 0): из него берутся допуск прогиба дуг и число сегментов (tess.ts). */
   lod?: Lod
 }
 
+/** Результат bentSheet(): длина развёртки и перенос точек развёртки на деталь (для крепежа). */
 export interface BentSheetResult {
   /** Длина развёртки, м. */
   flatLength: number
@@ -1466,7 +1040,7 @@ export function bentSheet(builder: MeshBuilder, o: BentSheetOptions): BentSheetR
   const flat = new MeshBuilder()
   const loops: SlabLoop[] = [{ pts: outer, kind: LOOP_OUTER, bevel, depth: 0, floor: 0 }]
   for (const h of holes) loops.push({ pts: h, kind: LOOP_HOLE, bevel, depth: 0, floor: 0 })
-  buildSlab(flat, loops, t, lod, DEFAULT_SMOOTH_ANGLE, cuts)
+  buildSlab(flat, loops, t, lod, DEFAULT_CREASE_ANGLE, cuts)
   const mesh = flat.build()
   const pos = mesh.positions
   const nrm = mesh.normals
@@ -1532,6 +1106,7 @@ function bendPoint(e: BendElement, u: number, h: number, t: number): { x: number
   return { x: cx + rho * nx, y: cy + rho * ny, phi }
 }
 
+/** Отверстия в полках уголка. */
 export interface BracketHoles {
   /** Радиус отверстий, м. */
   radius: number
@@ -1544,6 +1119,7 @@ export interface BracketHoles {
   b?: number | readonly (readonly [number, number])[]
 }
 
+/** Параметры bracketL(): гнутый уголок-кронштейн с отверстиями в полках. */
 export interface BracketLOptions {
   /** Ширина уголка (вдоль Z), м. */
   width: number
@@ -1557,14 +1133,17 @@ export interface BracketLOptions {
   bendRadius?: number
   /** Угол гиба, рад (по умолчанию π/2 — прямой уголок). */
   angle?: number
+  /** Отверстия в полках (по умолчанию нет). */
   holes?: BracketHoles
   /** Скругление углов на свободных концах полок, м (по умолчанию 0,2 ширины). */
   cornerRadius?: number
   /** Скругление кромок, м (по умолчанию 0,5 мм). */
   bevel?: number
+  /** Уровень детализации 0–3 (по умолчанию 0): из него берутся допуск прогиба дуг и число сегментов (tess.ts). */
   lod?: Lod
 }
 
+/** Результат bracketL(): кадры отверстий под крепёж и длина развёртки. */
 export interface BracketLResult {
   /** Кадры отверстий на внутренней стороне уголка: ось Y — наружу из материала (под головки болтов и гайки). */
   holeFrames: Matrix4[]
@@ -1626,6 +1205,7 @@ export function bracketL(builder: MeshBuilder, o: BracketLOptions): BracketLResu
 // Гофрированный лист
 // ---------------------------------------------------------------------------------------------
 
+/** Параметры corrugatedSheet(): лист с синусоидальным гофром. */
 export interface CorrugatedSheetOptions {
   /** Ширина поперёк гофров (вдоль Z), м. */
   width: number
@@ -1637,6 +1217,7 @@ export interface CorrugatedSheetOptions {
   depth: number
   /** Толщина листа, м. */
   thickness: number
+  /** Уровень детализации 0–3 (по умолчанию 0): из него берутся допуск прогиба дуг и число сегментов (tess.ts). */
   lod?: Lod
 }
 
@@ -1717,6 +1298,7 @@ function corrugatedProfile(o: CorrugatedSheetOptions): Profile {
 // Сечения профилей и вытягивание
 // ---------------------------------------------------------------------------------------------
 
+/** Параметры extrude(): какие торцы закрывать. */
 export interface ExtrudeOptions {
   /** Закрыть торец у x = 0 (по умолчанию да). */
   capStart?: boolean
@@ -1793,6 +1375,7 @@ function profileLoops(profile: Profile): Float64Array[] | null {
   return loops
 }
 
+/** Общие параметры сечений прессованных и гнутых профилей. */
 export interface SectionOptions {
   /** Радиус скругления внутренних углов (галтели у прессованного профиля, внутренний радиус гиба у гнутого), м. */
   filletRadius?: number
@@ -1800,14 +1383,17 @@ export interface SectionOptions {
   edgeRadius?: number
   /** Гнутый из листа профиль: наружный радиус гиба = внутренний + толщина. Иначе — прессованный. */
   formed?: boolean
+  /** Уровень детализации 0–3 (по умолчанию 0): из него берутся допуск прогиба дуг и число сегментов (tess.ts). */
   lod?: Lod
 }
 
+/** Параметры angleProfile(): сечение уголка. */
 export interface AngleProfileOptions extends SectionOptions {
   /** Полка вдоль +x, м. */
   width: number
   /** Полка вдоль +y, м. */
   height: number
+  /** Толщина полок, м. */
   thickness: number
 }
 
@@ -1866,6 +1452,7 @@ function checkFillet(r: number, room: number, what: string): void {
   if (r > room + 1e-12) throw new Error(`Галтель ${r} м не помещается в сечение ${what}`)
 }
 
+/** Параметры channelProfile(): сечение швеллера. */
 export interface ChannelProfileOptions extends SectionOptions {
   /** Ширина полок (вдоль +x), м. */
   width: number
@@ -1920,6 +1507,7 @@ export function channelProfile(o: ChannelProfileOptions): Profile {
   )
 }
 
+/** Параметры teeProfile(): сечение тавра. */
 export interface TeeProfileOptions extends SectionOptions {
   /** Ширина полки, м. */
   width: number
@@ -1962,6 +1550,7 @@ export function teeProfile(o: TeeProfileOptions): Profile {
   )
 }
 
+/** Параметры iBeamProfile(): сечение двутавра. */
 export interface IBeamProfileOptions extends SectionOptions {
   /** Ширина полок, м. */
   width: number
@@ -2008,11 +1597,13 @@ export function iBeamProfile(o: IBeamProfileOptions): Profile {
   )
 }
 
+/** Параметры zProfile(): сечение Z-профиля. */
 export interface ZProfileOptions extends SectionOptions {
   /** Ширина каждой полки (габарит), м. */
   width: number
   /** Полная высота, м. */
   height: number
+  /** Толщина стенки и полок, м. */
   thickness: number
 }
 
@@ -2061,6 +1652,7 @@ export function zProfile(o: ZProfileOptions): Profile {
   )
 }
 
+/** Параметры hatProfile(): сечение омега-профиля (шляпного стрингера) из гнутого листа. */
 export interface HatProfileOptions {
   /** Полная ширина от конца до конца отбортовок (полок-«ножек»), м. */
   width: number
@@ -2070,11 +1662,13 @@ export interface HatProfileOptions {
   topWidth: number
   /** Длина каждой отбортовки по средней линии, м. */
   flange: number
+  /** Толщина листа, м. */
   thickness: number
   /** Внутренний радиус гибов, м (по умолчанию — толщина). */
   bendRadius?: number
   /** Радиус притупления торцевых кромок, м. */
   edgeRadius?: number
+  /** Уровень детализации 0–3 (по умолчанию 0): из него берутся допуск прогиба дуг и число сегментов (tess.ts). */
   lod?: Lod
 }
 
@@ -2172,6 +1766,7 @@ function sheetSection(mid: readonly (readonly [number, number])[], t: number, r:
   return outline([...left, ...right.reverse()], { closed: true, lod })
 }
 
+/** Параметры rectTubeProfile(): сечение прямоугольной трубы. */
 export interface RectTubeProfileOptions {
   /** Габарит вдоль x, м. */
   width: number
@@ -2183,6 +1778,7 @@ export interface RectTubeProfileOptions {
   outerRadius?: number
   /** Радиус внутренних углов, м (по умолчанию наружный минус толщина, не меньше нуля). */
   innerRadius?: number
+  /** Уровень детализации 0–3 (по умолчанию 0): из него берутся допуск прогиба дуг и число сегментов (tess.ts). */
   lod?: Lod
 }
 
@@ -2235,7 +1831,3 @@ export function sectionArea(profile: Profile): number {
   return a
 }
 
-/** Все точки сечения подряд (как profilePoints из profile.ts) — для проверок. */
-export function sectionPoints(profile: Profile): ProfilePoint[] {
-  return profile.strips.flat()
-}

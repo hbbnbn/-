@@ -20,12 +20,15 @@
  *
  * Яркости — в единицах после предэкспозиции, как у всего кадра: множитель яркости takram
  * (luminanceScale) равен экспозиции (src/render/exposure.ts).
+ *
+ * Подключение к движку: `attach(scene)`, раз в кадр `update(...)`, выход цепочки кадра —
+ * `postNode(цвет, глубина)` прохода сцены; съёмка ждёт `whenAllReady()`.
  */
 
 import { Group, Matrix3, Matrix4, Quaternion, Vector3 } from 'three'
-import type { Camera, Object3D } from 'three'
+import type { Camera, Object3D, Scene } from 'three'
 import { Node } from 'three/webgpu'
-import type { LightsNode, Material, NodeBuilder, UniformNode, WebGPURenderer } from 'three/webgpu'
+import type { LightsNode, NodeBuilder, NodeMaterial, UniformNode, WebGPURenderer } from 'three/webgpu'
 import { Fn, context, dot, float, lights, min, normalWorldGeometry, select, uniform, vec2, vec3, vec4 } from 'three/tsl'
 import {
   AtmosphereContext,
@@ -37,7 +40,7 @@ import {
 } from '../../vendor/takram/three-atmosphere/build/webgpu.js'
 import { DEG, R_EARTH_EQ, R_EARTH_POLAR } from '../core/constants'
 import { LUMINANCE_LIMIT } from '../render/post'
-import { eciToEcef, eciToEcefMatrix } from '../sim/frames'
+import { eciToEcef, eciToEcefMatrix, geodeticFromEcef } from '../sim/frames'
 
 // ---------------------------------------------------------------------------------------------
 // Геометрия кадра (без видеокарты; проверяется тестами tests/environment-frame.test.ts)
@@ -48,7 +51,9 @@ export function cameraPositionEci(stationPosition: Vector3, cameraOffset: Vector
 }
 
 const _m3 = new Matrix3()
+const _m4 = new Matrix4()
 const _v = new Vector3()
+const _up = new Vector3()
 
 /**
  * Матрица «сцена → ГСК» для takram: M = R(jd)·T(камера). Точка сцены p (относительно камеры,
@@ -63,6 +68,13 @@ export function worldToEcefMatrix(jd: number, cameraEci: Vector3, out = new Matr
 /** Единичное направление из ИСК в ГСК. */
 export function directionToEcef(directionEci: Vector3, jd: number, out = new Vector3()): Vector3 {
   return eciToEcef(directionEci, jd, out).normalize()
+}
+
+/** Поворот ГСК → сцена (ИСК) на дату: для сеток, связанных с Землёй. */
+export function ecefToSceneQuaternion(jd: number, out = new Quaternion()): Quaternion {
+  // Обратный поворот — транспонированная матрица ИСК → ГСК.
+  _m4.setFromMatrix3(eciToEcefMatrix(jd, _m3)).transpose()
+  return out.setFromRotationMatrix(_m4)
 }
 
 /**
@@ -89,26 +101,15 @@ export function earthRayDistance(origin: Vector3, direction: Vector3): number {
   return qc / (-qb + Math.sqrt(disc))
 }
 
-/** Высота точки над эллипсоидом WGS-84 по нормали к сфере (приближение геодезической), м. */
-export function ellipsoidHeight(p: Vector3): number {
-  const r = p.length()
-  if (r === 0) return -R_EARTH_EQ
-  const sinLat = p.z / r
-  const cos2 = 1 - sinLat * sinLat
-  // Геоцентрический радиус эллипсоида на широте точки.
-  const a2 = R_EARTH_EQ * R_EARTH_EQ
-  const b2 = R_EARTH_POLAR * R_EARTH_POLAR
-  const radius = Math.sqrt((a2 * b2) / (b2 * cos2 + a2 * sinLat * sinLat))
-  return r - radius
-}
-
 /**
- * Параметры атмосферы для расчёта пропускания на процессоре — те же, что у takram по умолчанию
- * (Bruneton 2017): коэффициенты на метр для красного, зелёного, синего.
+ * Параметры атмосферы takram по умолчанию (Bruneton 2017) — для расчётов на процессоре.
+ * Коэффициенты — на метр для красного, зелёного, синего.
  */
 export const ATMOSPHERE = {
-  /** Толщина слоя над поверхностью, м (6420 − 6360 км). */
-  top: 60_000,
+  /** Радиус нижней границы (земной сферы модели), м. */
+  bottomRadius: 6_360_000,
+  /** Радиус верхней границы атмосферы, м. */
+  topRadius: 6_420_000,
   rayleighScattering: [5.802e-6, 13.558e-6, 33.1e-6],
   rayleighScaleHeight: 8000,
   mieExtinction: 4.44e-6,
@@ -123,32 +124,41 @@ function ozoneDensity(h: number): number {
 }
 
 /**
- * Пропускание атмосферы (RGB) вдоль луча из точки `origin` (ИСК, м) по направлению `direction`
- * (единичное) до выхода из атмосферы; 0, если луч упирается в Землю. Численное интегрирование
- * с параметрами takram — для расчётов на процессоре (цвет солнечного света на станции при заходе,
- * диск Солнца); в шейдерах то же даёт `FarEnvironment.skyTransfer`.
+ * Пропускание атмосферы (RGB) вдоль луча из точки `origin` (ИСК, м) по единичному направлению
+ * `direction` до выхода из атмосферы; 0, если луч упирается в Землю.
+ *
+ * Геометрия — как у takram с поправкой высоты: Земля модели — сфера радиуса 6360 км, касающаяся
+ * эллипсоида WGS-84 под точкой `origin` (по нормали), а точка стоит над ней на своей геодезической
+ * высоте. Так пропускание совпадает с тем, что видно на небе (таблица пропускания takram),
+ * с точностью до интерполяции таблицы. Численное интегрирование, `steps` шагов.
  */
-export function atmosphereTransmittance(origin: Vector3, direction: Vector3, out = new Vector3(), steps = 400): Vector3 {
-  if (earthRayDistance(origin, direction) >= 0) return out.set(0, 0, 0)
-  // Отрезок луча внутри сферы радиуса R_экв + верх атмосферы (охватывает весь слой).
-  const top = R_EARTH_EQ + ATMOSPHERE.top
-  const b = origin.dot(direction)
-  const c = origin.lengthSq() - top * top
-  const disc = b * b - c
-  if (disc <= 0) return out.set(1, 1, 1)
-  const s = Math.sqrt(disc)
-  const t0 = Math.max(0, -b - s)
-  const t1 = -b + s
+export function atmosphereTransmittance(origin: Vector3, direction: Vector3, out = new Vector3(), steps = 500): Vector3 {
+  const { bottomRadius, topRadius } = ATMOSPHERE
+  const g = geodeticFromEcef(origin)
+  const cosLat = Math.cos(g.latitude)
+  // Нормаль к эллипсоиду под точкой; ИСК и ГСК различаются поворотом вокруг Z — на высоту не влияет.
+  const longitude = Math.atan2(origin.y, origin.x)
+  _up.set(cosLat * Math.cos(longitude), cosLat * Math.sin(longitude), Math.sin(g.latitude))
+  // Начало относительно центра сферы модели.
+  const r = bottomRadius + g.altitude
+  const rmu = r * _up.dot(direction)
+  // Земля: ближнее пересечение со сферой модели впереди.
+  const discGround = rmu * rmu - r * r + bottomRadius * bottomRadius
+  if (r < bottomRadius || (rmu < 0 && discGround >= 0)) return out.set(0, 0, 0)
+  const discTop = rmu * rmu - r * r + topRadius * topRadius
+  if (discTop <= 0) return out.set(1, 1, 1)
+  const t1 = -rmu + Math.sqrt(discTop)
   if (t1 <= 0) return out.set(1, 1, 1)
+  const t0 = Math.max(0, -rmu - Math.sqrt(discTop))
   const dt = (t1 - t0) / steps
   let tauR = 0
   let tauM = 0
   let tauO = 0
-  const p = new Vector3()
   for (let i = 0; i < steps; i++) {
-    p.copy(origin).addScaledVector(direction, t0 + (i + 0.5) * dt)
-    const h = Math.max(0, ellipsoidHeight(p))
-    if (h > ATMOSPHERE.top) continue
+    const t = t0 + (i + 0.5) * dt
+    // Высота точки луча над сферой модели: |r·up + t·d| − R.
+    const h = Math.sqrt(r * r + 2 * rmu * t + t * t) - bottomRadius
+    if (h > topRadius - bottomRadius) continue
     tauR += Math.exp(-h / ATMOSPHERE.rayleighScaleHeight)
     tauM += Math.exp(-h / ATMOSPHERE.mieScaleHeight)
     tauO += ozoneDensity(h)
@@ -161,6 +171,47 @@ export function atmosphereTransmittance(origin: Vector3, direction: Vector3, out
     Math.exp(-(rg * tauR + m * tauM + og * tauO) * dt),
     Math.exp(-(rb * tauR + m * tauM + ob * tauO) * dt),
   )
+}
+
+/** Угловой радиус Солнца, рад (как у takram). */
+export const SUN_ANGULAR_RADIUS = 0.004675
+
+const _s = new Vector3()
+const _q = new Vector3()
+const _d = new Vector3()
+
+/**
+ * Доля солнечного света, доходящая до точки `origin` (ИСК, м), по каналам RGB: пропускание,
+ * усреднённое по диску Солнца, вместе с частью диска, закрытой Землёй модели. Диск делится на
+ * `strips` полос поперёк края Земли (вдоль края пропускание почти не меняется); в полосе — луч
+ * через её середину, вес — длина хорды. Годится как множитель солнечного света станции на заходе.
+ */
+export function sunDiscTransmittance(origin: Vector3, sunDirection: Vector3, out = new Vector3(), strips = 16): Vector3 {
+  const g = geodeticFromEcef(origin)
+  const cosLat = Math.cos(g.latitude)
+  const longitude = Math.atan2(origin.y, origin.x)
+  _s.copy(sunDirection).normalize()
+  // Направление поперёк края: в плоскости Солнца и вертикали (нормали к эллипсоиду) под точкой.
+  _q.set(cosLat * Math.cos(longitude), cosLat * Math.sin(longitude), Math.sin(g.latitude))
+  _q.addScaledVector(_s, -_q.dot(_s))
+  if (_q.lengthSq() < 1e-12) return atmosphereTransmittance(origin, _s, out)
+  _q.normalize()
+  let r = 0
+  let gr = 0
+  let b = 0
+  let total = 0
+  for (let i = 0; i < strips; i++) {
+    const u = -1 + (2 * (i + 0.5)) / strips
+    const weight = Math.sqrt(1 - u * u)
+    const a = u * SUN_ANGULAR_RADIUS
+    _d.copy(_s).multiplyScalar(Math.cos(a)).addScaledVector(_q, Math.sin(a))
+    atmosphereTransmittance(origin, _d, out)
+    r += out.x * weight
+    gr += out.y * weight
+    b += out.z * weight
+    total += weight
+  }
+  return out.set(r / total, gr / total, b / total)
 }
 
 /** Отношение освещённости от Луны к освещённости от Солнца в полнолуние (как у takram). */
@@ -199,6 +250,8 @@ export interface FarFrame {
 export interface FarState {
   jd: number
   exposure: number
+  /** Положение центра масс станции в ИСК, м. */
+  readonly stationPosition: Vector3
   /** Положение камеры в ИСК, м. */
   readonly cameraEci: Vector3
   /** Центр Земли в сцене (относительно камеры), м. */
@@ -213,7 +266,10 @@ export interface FarState {
   readonly moonDirection: Vector3
   readonly sunDirectionEcef: Vector3
   readonly moonDirectionEcef: Vector3
-  /** Пропускание атмосферы от камеры к Солнцу (RGB); 0 — Солнце за Землёй. */
+  /**
+   * Доля солнечного света у камеры (RGB): пропускание, усреднённое по диску Солнца, вместе с частью
+   * диска за Землёй модели (`sunDiscTransmittance`); 0 — Солнце за Землёй.
+   */
   readonly sunTransmittance: Vector3
   /** Блеск Луны относительно полнолуния. */
   moonPhase: number
@@ -225,7 +281,11 @@ export interface FarState {
  */
 export interface FarPart {
   readonly name: string
-  /** Объект для дальней группы (сетка Земли, облаков, Луны…). */
+  /**
+   * Объект для дальней группы (сетка Земли, облаков…). Дальняя плоскость камеры — 10 000 км
+   * (CAMERA_FAR в src/render/engine.ts): то, что дальше (Луна), рисуется в фоне или ставится
+   * ближе с тем же угловым размером.
+   */
   readonly object3d?: Object3D
   /**
    * Вклад в фон: яркость, кд/м² (без экспозиции), по единичному направлению взгляда в осях сцены.
@@ -234,6 +294,8 @@ export interface FarPart {
   background?(direction: Node<'vec3'>): Node<'vec3'>
   /** Обновление перед кадром, после пересчёта `env.state`. */
   update?(state: FarState): void
+  /** Готовность части (загрузка, генерация); съёмка кадра ждёт её через `whenAllReady`. */
+  readonly ready?: Promise<void>
   dispose?(): void
 }
 
@@ -322,7 +384,7 @@ export class FarEnvironment {
   private resolveReady: () => void = () => {}
 
   constructor(
-    private readonly renderer: WebGPURenderer,
+    readonly renderer: WebGPURenderer,
     readonly camera: Camera,
     options: FarEnvironmentOptions = {},
   ) {
@@ -356,6 +418,7 @@ export class FarEnvironment {
     this.state = {
       jd: 0,
       exposure: 1,
+      stationPosition: new Vector3(),
       cameraEci: new Vector3(),
       earthCenter: new Vector3(),
       earthQuaternion: new Quaternion(),
@@ -373,6 +436,18 @@ export class FarEnvironment {
       this.resolveReady = resolve
     })
     ctx.lutNode.addEventListener('update', this.onLutUpdate)
+  }
+
+  /** Ставит фон и дальнюю группу в сцену. */
+  attach(scene: Scene): void {
+    scene.backgroundNode = this.background
+    scene.add(this.group)
+  }
+
+  /** Убирает фон и дальнюю группу из сцены. */
+  detach(scene: Scene): void {
+    if (scene.backgroundNode === this.background) scene.backgroundNode = null
+    scene.remove(this.group)
   }
 
   /** Подключает часть: её объект — в дальнюю группу, её вклад — в фон. */
@@ -404,11 +479,19 @@ export class FarEnvironment {
     return this.parts
   }
 
-  /** Дальний материал: свет атмосферы вместо света сцены, без окружения сцены (свет от Земли — для станции). */
-  useFarLighting(material: Material): void {
-    const m = material as Material & { lightsNode?: LightsNode | null; envNode?: Node | null }
-    m.lightsNode = this.lightsNode
-    if ('envNode' in m) m.envNode = vec3(0)
+  /** Таблицы атмосферы и все подключённые части готовы. */
+  whenAllReady(): Promise<void> {
+    return Promise.all([this.ready, ...this.parts.map((p) => p.ready)]).then(() => undefined)
+  }
+
+  /**
+   * Дальний материал: свет атмосферы вместо света сцены. С `lights = false` к материалу не
+   * подключаются ни источники сцены, ни её карта окружения, ни затенение окружения: свет от Земли
+   * и тени станции — для станции, не для Земли и Луны.
+   */
+  useFarLighting(material: NodeMaterial): void {
+    material.lights = false
+    material.lightsNode = this.lightsNode
     material.needsUpdate = true
   }
 
@@ -418,18 +501,17 @@ export class FarEnvironment {
     const s = this.state
     s.jd = frame.jd
     s.exposure = frame.exposure
+    s.stationPosition.copy(frame.stationPosition)
     cameraPositionEci(frame.stationPosition, frame.cameraOffset, s.cameraEci)
     s.earthCenter.copy(s.cameraEci).negate()
     eciToEcefMatrix(frame.jd, s.eciToEcef)
     worldToEcefMatrix(frame.jd, s.cameraEci, s.worldToEcef)
-    // ГСК → сцена: обратный (транспонированный) поворот.
-    _m4.setFromMatrix3(s.eciToEcef).transpose()
-    s.earthQuaternion.setFromRotationMatrix(_m4)
+    ecefToSceneQuaternion(frame.jd, s.earthQuaternion)
     s.sunDirection.copy(frame.sunDirection)
     s.moonDirection.copy(frame.moonDirection)
     directionToEcef(frame.sunDirection, frame.jd, s.sunDirectionEcef)
     directionToEcef(frame.moonDirection, frame.jd, s.moonDirectionEcef)
-    atmosphereTransmittance(s.cameraEci, frame.sunDirection, s.sunTransmittance)
+    sunDiscTransmittance(s.cameraEci, frame.sunDirection, s.sunTransmittance)
     s.moonPhase = moonPhaseFactor(frame.sunDirection, frame.moonDirection)
 
     const ctx = this.context
@@ -450,7 +532,7 @@ export class FarEnvironment {
    * (небо в нём уже посчитано), ближние объекты не меняются: отрезок от камеры до них не задевает
    * атмосферу (проверка takram по ближайшей к центру Земли точке отрезка). После — предел яркости.
    */
-  postNode(color: Node<'vec4'>, depth: Node<'float'>): Node<'vec4'> {
+  postNode(color: Node<'vec4'>, depth: Node): Node<'vec4'> {
     const ap = aerialPerspective(color, depth)
     ap.skyNode = null
     // Поправка takram сдвигает далёкие точки на эллипсоид — для Луны и звёзд это неверно, а
@@ -463,10 +545,11 @@ export class FarEnvironment {
 
   /** 1, если луч из камеры по направлению (оси сцены) упирается в Землю (эллипсоид WGS-84), иначе 0. */
   earthOcclusion(direction: Node<'vec3'>): Node<'float'> {
-    // В километрах, приведённых к единичной сфере: так хватает одинарной точности.
-    const radii = vec3(R_EARTH_EQ / 1000, R_EARTH_EQ / 1000, R_EARTH_POLAR / 1000)
-    const ro = this.cameraEciKm.div(radii)
-    const rd = direction.div(radii)
+    // Эллипсоид, растянутый вдоль оси Z до сферы единичного радиуса; положение — в километрах:
+    // так хватает одинарной точности.
+    const stretch = vec3(1 / R_EARTH_EQ, 1 / R_EARTH_EQ, 1 / R_EARTH_POLAR).mul(1000)
+    const ro = this.cameraEciKm.mul(stretch)
+    const rd = direction.mul(vec3(1, 1, R_EARTH_EQ / R_EARTH_POLAR))
     const a = dot(rd, rd)
     const b = dot(ro, rd)
     const c = dot(ro, ro).sub(1)
@@ -490,7 +573,8 @@ export class FarEnvironment {
     const parts = this.parts.filter((p) => p.background)
     const moonScattering = this.moonScattering
     return Fn(() => {
-      // Точное направление пикселя: фоновая сфера three.js стоит в камере, нормаль = радиус-вектор.
+      // Точное направление пикселя: фоновая сфера three.js стоит в камере, нормаль = радиус-вектор,
+      // а линейная интерполяция по треугольнику с последующей нормировкой даёт ровно луч взгляда.
       const direction = normalWorldGeometry.normalize().toConst()
       const directionEcef = ctx.matrixWorldToECEF.mul(vec4(direction, 0)).xyz.normalize().toConst()
       const origin = ctx.cameraPositionUnit.add(ctx.altitudeCorrectionUnit).toConst()
@@ -540,5 +624,3 @@ export class FarEnvironment {
     finish()
   }
 }
-
-const _m4 = new Matrix4()

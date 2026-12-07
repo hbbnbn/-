@@ -30,7 +30,7 @@ import { SUN_ILLUMINANCE, exposureFromEv100 } from './exposure'
 import { type PickHit, Picker } from './picker'
 import { FramePipeline } from './post'
 import type { QualityPreset } from './quality'
-import { SunShadowNode } from './sunShadow'
+import { SunShadowNode, shadowAreaRadius } from './sunShadow'
 
 export type BackendKind = 'webgpu' | 'webgl2'
 
@@ -86,7 +86,11 @@ export class Engine {
   /** Экспозиция кадра, EV100. */
   ev100 = 14.7
 
-  /** Радиус области вокруг центра станции, накрываемой картой теней всего комплекса, м. */
+  /**
+   * Радиус области вокруг центра масс станции, накрываемой картой теней всего комплекса, м.
+   * Ставится по содержимому `stationRoot` (`fitShadowArea`) при каждой смене состава; 18 м —
+   * только до первой подгонки.
+   */
   shadowRadius = 18
 
   /** Тени от Солнца: каскады у камеры и карта всего комплекса (src/render/sunShadow.ts). */
@@ -206,6 +210,16 @@ export class Engine {
       cam.aspect = width / Math.max(1, height)
     }
     cam.updateProjectionMatrix()
+  }
+
+  /**
+   * Подгоняет область карты теней всего комплекса под содержимое `stationRoot`: шар вокруг центра
+   * масс `com` (в осях станции, м), в котором лежит вся геометрия. Звать после каждой смены
+   * содержимого (пересборка станции, стенд диагностики); заслонка или приёмник за пределами шара
+   * остались бы без тени.
+   */
+  fitShadowArea(com: Vector3): void {
+    this.shadowRadius = shadowAreaRadius(this.stationRoot, com)
   }
 
   /**

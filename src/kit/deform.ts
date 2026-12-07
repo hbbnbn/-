@@ -70,6 +70,7 @@ export function meshVolume(mesh: MeshData): number {
   return volume
 }
 
+/** Результат weldByPosition(): номер общей вершины для каждой вершины сетки и число общих вершин. */
 export interface WeldResult {
   /** Для каждой вершины — номер группы совпадающих по положению вершин. */
   ids: Uint32Array
@@ -124,6 +125,7 @@ export function weldByPosition(positions: Float32Array, tolerance = 1e-6): WeldR
   return { ids, count: reps.length }
 }
 
+/** Параметры recomputeNormals(). */
 export interface RecomputeNormalsOptions {
   /**
    * Угол между гранями, начиная с которого ребро считается жёстким, рад (по умолчанию 30°).
@@ -328,6 +330,7 @@ function angleBetween(ax: number, ay: number, az: number, bx: number, by: number
 /** Смещение вершины: положение, нормаль и развёртка → расстояние вдоль нормали, м. */
 export type DisplaceFn = (x: number, y: number, z: number, nx: number, ny: number, nz: number, u: number, v: number) => number
 
+/** Параметры displaceAlongNormals(). */
 export interface DisplaceOptions {
   /**
    * Склеить совпадающие по положению вершины (по умолчанию да): все копии смещаются одинаково вдоль
@@ -691,6 +694,7 @@ export function sliceTriangles(tris: ArrayLike<number>, f: number[], step: numbe
   return out
 }
 
+/** Параметры bendMesh(): изгиб плоской детали вокруг оси X. */
 export interface BendOptions {
   /**
    * Радиус цилиндра, на который ложится плоскость y = 0, м. Ось цилиндра — ось X станции.
@@ -791,9 +795,11 @@ export function bendMesh(mesh: MeshData, o: BendOptions): MeshData {
   return { positions, normals, uvs: refined.uvs, indices: refined.indices }
 }
 
+/** Параметры taperMesh(): линейное изменение масштаба сечения вдоль X. */
 export interface TaperOptions {
   /** Участок по X, на котором масштаб меняется линейно, м; до start — scaleStart, после end — scaleEnd. */
   start: number
+  /** Конец участка по X, м. */
   end: number
   /** Масштаб поперечного сечения (по Y и Z) в начале участка (по умолчанию 1). */
   scaleStart?: number
@@ -836,11 +842,13 @@ export function taperMesh(mesh: MeshData, o: TaperOptions): MeshData {
   return { positions, normals, uvs: new Float32Array(mesh.uvs), indices: new Uint32Array(mesh.indices) }
 }
 
+/** Параметры twistMesh(): закрутка вокруг оси X. */
 export interface TwistOptions {
   /** Полный угол закрутки на участке, рад (поворот вокруг оси X от +Y к +Z). */
   angle: number
   /** Участок по X, на котором угол растёт линейно от 0 до angle, м. */
   start: number
+  /** Конец участка по X, м. */
   end: number
 }
 

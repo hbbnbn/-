@@ -400,6 +400,7 @@ export function resample(points: readonly Vector3[], spacing: number, closed = f
   return out
 }
 
+/** Параметры framesAlong(). */
 export interface FramesAlongOptions {
   /**
    * Желаемое направление оси Y кадров (например, нормаль к поверхности, на которой стоят стойки);
@@ -462,6 +463,7 @@ export function framesAlong(points: readonly Vector3[], spacing: number, options
   return out
 }
 
+/** Параметры catmullRom(): сплайн Катмулла — Рома через опорные точки. */
 export interface CatmullRomOptions {
   /** Кривая замкнута: последняя точка соединяется с первой. */
   closed?: boolean
@@ -472,6 +474,7 @@ export interface CatmullRomOptions {
   alpha?: number
   /** Допустимое отклонение ломаной от кривой, м; по умолчанию — допуск прогиба уровня детализации. */
   tolerance?: number
+  /** Уровень детализации 0–3 (по умолчанию 0): из него берутся допуск прогиба дуг и число сегментов (tess.ts). */
   lod?: Lod
 }
 
@@ -593,6 +596,7 @@ function subdivideCatmullRom(
   subdivideCatmullRom(p0, p1, p2, p3, k, tm, tb, mid, pb, tol, depth + 1, out)
 }
 
+/** Параметры sagged(): провисший кабель между двумя точками. */
 export interface SaggedOptions {
   /** Запас длины относительно прямого пролёта: 0,05 — кабель на 5 % длиннее (по умолчанию). Ноль — натянут. */
   slack?: number
@@ -604,6 +608,7 @@ export interface SaggedOptions {
   direction?: Vector3
   /** Допустимое отклонение ломаной от кривой, м; по умолчанию — из уровня детализации. */
   tolerance?: number
+  /** Уровень детализации 0–3 (по умолчанию 0): из него берутся допуск прогиба дуг и число сегментов (tess.ts). */
   lod?: Lod
 }
 
@@ -649,6 +654,7 @@ export function sagged(a: Vector3, b: Vector3, options: SaggedOptions = {}): Vec
   return out
 }
 
+/** Параметры helix(): винтовая линия. */
 export interface HelixOptions {
   /** Радиус винтовой линии, м. */
   radius: number
@@ -658,6 +664,7 @@ export interface HelixOptions {
   turns: number
   /** Начальный азимут, рад; отсчитывается от +Y к +Z, как в телах вращения. */
   phase?: number
+  /** Уровень детализации 0–3 (по умолчанию 0): из него берутся допуск прогиба дуг и число сегментов (tess.ts). */
   lod?: Lod
 }
 
@@ -1037,7 +1044,9 @@ function checkRadius(radius: number, what = 'Радиус'): void {
 // Стержни и трубы
 // ---------------------------------------------------------------------------------------------
 
+/** Параметры strut(): прямой стержень или труба между двумя точками. */
 export interface StrutOptions {
+  /** Уровень детализации 0–3 (по умолчанию 0): из него берутся допуск прогиба дуг и число сегментов (tess.ts). */
   lod?: Lod
   /** Закрыть торец у точки a (по умолчанию да). */
   capStart?: boolean
@@ -1076,7 +1085,9 @@ export function strut(builder: MeshBuilder, a: Vector3, b: Vector3, radius: numb
   )
 }
 
+/** Параметры tube(): труба по ломаной со скруглёнными гибами. */
 export interface PathTubeOptions {
+  /** Уровень детализации 0–3 (по умолчанию 0): из него берутся допуск прогиба дуг и число сегментов (tess.ts). */
   lod?: Lod
   /**
    * Радиус изгиба по оси трубы в изломах пути, м. Ноль (по умолчанию) — излом срезан «на ус», как
@@ -1155,17 +1166,23 @@ export function tube(builder: MeshBuilder, points: readonly Vector3[], radius: n
 // Кабели
 // ---------------------------------------------------------------------------------------------
 
+/** Параметры cable(): кабель по сплайну через опорные точки. */
 export interface CableOptions {
+  /** Уровень детализации 0–3 (по умолчанию 0): из него берутся допуск прогиба дуг и число сегментов (tess.ts). */
   lod?: Lod
   /** Кабель замкнут в кольцо. */
   closed?: boolean
   /** Показатель параметризации сплайна (по умолчанию 0,5 — центростремительный). */
   alpha?: number
+  /** Закрыть торец в начале (по умолчанию да). */
   capStart?: boolean
+  /** Закрыть торец в конце (по умолчанию да). */
   capEnd?: boolean
   /** Скругление кромок торцов, м (по умолчанию 0,3 мм). */
   bevel?: number
+  /** Число сегментов по окружности; по умолчанию из допуска стрелки. */
   segments?: number
+  /** Направление, задающее поворот сечения в начале (по умолчанию выбирается само). */
   up?: Vector3
 }
 
@@ -1278,6 +1295,7 @@ function packCircles(radii: readonly number[], gap: number): [number, number][] 
   return pos.map(([x, y]) => [x - cx, y - cy] as [number, number])
 }
 
+/** Стяжки (бандажи) на жгуте. */
 export interface CableTiesOptions {
   /** Шаг бандажей вдоль жгута, м. */
   spacing: number
@@ -1291,7 +1309,9 @@ export interface CableTiesOptions {
   builder?: MeshBuilder
 }
 
+/** Параметры cableBundle(): жгут из параллельных или свитых жил со стяжками. */
 export interface CableBundleOptions {
+  /** Уровень детализации 0–3 (по умолчанию 0): из него берутся допуск прогиба дуг и число сегментов (tess.ts). */
   lod?: Lod
   /** Жгут замкнут в кольцо. */
   closed?: boolean
@@ -1304,7 +1324,9 @@ export interface CableBundleOptions {
   twist?: number
   /** Зазор между соседними жилами, м (по умолчанию 0). */
   gap?: number
+  /** Закрыть торцы жил в начале (по умолчанию да). */
   capStart?: boolean
+  /** Закрыть торцы жил в конце (по умолчанию да). */
   capEnd?: boolean
   /** Скругление кромок торцов жил, м (по умолчанию 0,3 мм). */
   bevel?: number
@@ -1314,6 +1336,7 @@ export interface CableBundleOptions {
   ties?: CableTiesOptions
 }
 
+/** Результат cableBundle(): радиус и ось жгута, смещения жил — для хомутов и бандажей. */
 export interface CableBundleResult {
   /** Радиус описанной окружности жгута (по жилам, без бандажей), м. */
   radius: number
@@ -1429,6 +1452,7 @@ export function cableBundle(builder: MeshBuilder, points: readonly Vector3[], ra
   return { radius: envelope, offsets, axis }
 }
 
+/** Параметры coiledCable(): витой шнур. */
 export interface CoiledCableOptions {
   /** Радиус витков по оси провода, м. */
   coilRadius: number
@@ -1436,6 +1460,7 @@ export interface CoiledCableOptions {
   pitch: number
   /** Радиус провода, м. */
   wireRadius: number
+  /** Уровень детализации 0–3 (по умолчанию 0): из него берутся допуск прогиба дуг и число сегментов (tess.ts). */
   lod?: Lod
   /** Показатель параметризации сплайна оси (по умолчанию 0,5). */
   alpha?: number
@@ -1495,6 +1520,7 @@ export function coiledCable(builder: MeshBuilder, points: readonly Vector3[], o:
 // Поручни и лестницы
 // ---------------------------------------------------------------------------------------------
 
+/** Параметры handrail(): поручень на стойках. */
 export interface HandrailOptions {
   /** Трасса поручня: точки на поверхности крепления, над которыми идёт ось трубы, м. */
   points: readonly Vector3[]
@@ -1523,9 +1549,11 @@ export interface HandrailOptions {
   up?: Vector3
   /** Замкнутая трасса (кольцевой поручень, например вокруг люка): только стойки, концов нет. */
   closed?: boolean
+  /** Уровень детализации 0–3 (по умолчанию 0): из него берутся допуск прогиба дуг и число сегментов (tess.ts). */
   lod?: Lod
 }
 
+/** Результат handrail(): отрезки захвата, пятки стоек и длина поручня. */
 export interface HandrailResult {
   /** Отрезки оси трубы, за которые можно взяться, в той же системе координат, что и points. */
   grab: GrabSegment[]
@@ -1660,6 +1688,7 @@ function sliceByLength(pts: readonly Vector3[], s0: number, s1: number): Vector3
   return out
 }
 
+/** Параметры ladder(): лестница из двух тетив с перекладинами. */
 export interface LadderOptions {
   /** Трасса средней линии лестницы на поверхности крепления, м. */
   points: readonly Vector3[]
@@ -1677,6 +1706,7 @@ export interface LadderOptions {
   standoffSpacing?: number
   /** Направление от поверхности (по умолчанию +Y). */
   up?: Vector3
+  /** Уровень детализации 0–3 (по умолчанию 0): из него берутся допуск прогиба дуг и число сегментов (tess.ts). */
   lod?: Lod
 }
 

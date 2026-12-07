@@ -12,6 +12,7 @@
 import { Matrix4, Quaternion, Vector3 } from 'three'
 import { bendMesh } from '../../kit/deform'
 import { lathe } from '../../kit/lathe'
+import { boltCircle, circleContour, roundedRectContour, translateContour } from '../../kit/contour'
 import { buildMesh } from '../../kit/mesh'
 import { cylinder, hollowCylinder, roundedBox } from '../../kit/primitives'
 import { outline } from '../../kit/profile'
@@ -20,15 +21,12 @@ import {
   type UnrolledSurface,
   bentPlate,
   blanketPanel,
-  boltCircle,
   capsule,
-  circleContour,
   curveVertices,
   dish,
   frustum,
   nozzle,
   revolvedPanel,
-  roundedRectContour,
   unrolledToWorld,
 } from '../../kit/shell'
 import type { PartDef } from '../part'
@@ -73,6 +71,7 @@ function sample(name: string, ru: string, en: string, build: PartDef['build']): 
   }
 }
 
+/** Образцы витрины оболочек вращения, гнутых листов и матов ЭВТИ (demo.shell). */
 export const parts: PartDef[] = [
   sample('frustum', 'Переходник: усечённый конус', 'Adapter: truncated cone', (out, ctx) => {
     const b = out.surface('paint.white')
@@ -122,7 +121,7 @@ export const parts: PartDef[] = [
     const frame = at(X.dish, 0, 0).multiply(axisTo([-0.3, 0.7, 0.65]))
     const b = out.surface('paint.white')
     b.withTransform(frame, () => {
-      dish(b, { diameter: 0.8, depth: 0.12, thickness: 0.004, lod: ctx.lod })
+      dish(b, { radius: 0.4, depth: 0.12, thickness: 0.004, lod: ctx.lod })
       // Облучатель в фокусе на трёх растяжках.
       const f = 0.4 ** 2 / (4 * 0.12)
       b.withTransform(at(f - 0.03, 0, 0), () => frustum(b, { radiusStart: 0.02, radiusEnd: 0.035, length: 0.05, bevel: 0.002, lod: ctx.lod }))
@@ -153,7 +152,7 @@ export const parts: PartDef[] = [
     const frame = at(X.nozzle, -0.1, -0.1).multiply(axisTo([-0.1, 0.65, 0.75]))
     const b = out.surface('metal.nozzle')
     b.withTransform(frame, () => {
-      nozzle(b, { throatRadius: 0.04, exitRadius: 0.2, length: 0.35, wall: 0.003, lod: ctx.lod })
+      nozzle(b, { throatRadius: 0.04, exitRadius: 0.2, length: 0.35, thickness: 0.003, lod: ctx.lod })
     })
     // Фланец на входе.
     const m = out.surface('metal.steel')
@@ -221,17 +220,19 @@ export const parts: PartDef[] = [
     // Развёртка: x вдоль оси, y — по дуге; лист 1,2 × 0,8 м.
     const centre: [number, number] = [0.38, 0]
     const portR = 0.115
-    const boltRing = boltCircle(centre[0], centre[1], 0.168, 16, Math.PI / 16)
+    const boltRing = translateContour(boltCircle(16, 0.168, Math.PI / 16), centre[0], centre[1])
+    const boltHole = circleContour(0.0055, lod)
     const holes = [
-      circleContour(centre[0], centre[1], portR, lod),
-      ...boltRing.map(([x, y]) => circleContour(x, y, 0.0055, lod)),
-      roundedRectContour(0.74, -0.16, 1.02, 0.16, 0.02, lod),
+      translateContour(circleContour(portR, lod), centre[0], centre[1]),
+      ...boltRing.map(([x, y]) => translateContour(boltHole, x, y)),
+      // Вырез 0,28 × 0,32 м под люк приборного отсека.
+      translateContour(roundedRectContour(0.28, 0.32, 0.02, lod), 0.88, 0),
     ]
     const frame = at(X.hullPanel, -R, 0)
     const b = out.surface('paint.grey.light')
     let surface: UnrolledSurface = { radius: R }
     b.withTransform(frame, () => {
-      surface = bentPlate(b, { contour: roundedRectContour(0, -0.4, 1.2, 0.4, 0.04, lod), holes, radius: R, thickness: t, lod })
+      surface = bentPlate(b, { contour: translateContour(roundedRectContour(1.2, 0.8, 0.04, lod), 0.6, 0), holes, radius: R, thickness: t, lod })
     })
     // Рама и стекло иллюминатора — по системе отсчёта в центре проёма на верхней грани.
     const port = frame.clone().multiply(unrolledToWorld(centre[0], centre[1], surface, t)).multiply(X_TO_Y)
