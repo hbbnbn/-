@@ -7,10 +7,17 @@ import type { App } from '../app/app'
 import { RAD } from '../core/constants'
 import { isoFromJd } from '../core/time'
 import { eciToEcef, geodeticFromEcef } from '../sim/frames'
-import { t } from './i18n'
+import { t, type StringKey } from './i18n'
 import { Vector3 } from 'three'
 
 const _ecef = new Vector3()
+
+/** Ускорение для индикации: целые без дробной части, малые — с одним-двумя знаками. */
+function formatRate(rate: number): string {
+  if (rate >= 10) return String(Math.round(rate))
+  if (rate >= 1) return String(Math.round(rate * 10) / 10)
+  return String(Math.round(rate * 100) / 100)
+}
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, parent: HTMLElement): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag)
@@ -55,6 +62,27 @@ export class Hud {
     if (node && node.textContent !== value) node.textContent = value
   }
 
+  /**
+   * Ускорение времени: запрошенное; при поиске события — куда идём; если фактическое ниже запрошенного —
+   * оба и причина; после посадки на событие — что и когда произойдёт.
+   */
+  private rateText(): string {
+    const { world } = this.app
+    if (this.app.paused) return t('hud.rate.paused')
+    const effective = `×${formatRate(world.effectiveRate)}`
+    if (world.seeking) return `${effective} → ${t('hud.rate.seek')}`
+    const requested = `×${formatRate(world.clock.rate)}`
+    const event = world.lastEvent
+    if (event && world.clock.t < event.t + 10) {
+      const at = isoFromJd(world.clock.jdAt(event.t)).slice(11, 19)
+      return `${requested} · ${t(event.kind === 'sunrise' ? 'event.sunrise' : 'event.sunset')} ${at}`
+    }
+    if (world.limitReason && world.effectiveRate < world.clock.rate * 0.95) {
+      return `${effective} ${t('hud.rate.of')} ${requested} · ${t(world.limitReason as StringKey)}`
+    }
+    return requested
+  }
+
   update(): void {
     const now = performance.now()
     if (now - this.lastUpdate < 200) return
@@ -76,7 +104,7 @@ export class Hud {
     const lit = world.sunVisibility
     this.set('light', t(lit >= 0.999 ? 'hud.light.sun' : lit <= 0.001 ? 'hud.light.shadow' : 'hud.light.penumbra'))
     this.set('exposure', `EV ${engine.ev100.toFixed(1)}`)
-    this.set('rate', `×${world.clock.rate}`)
+    this.set('rate', this.rateText())
     this.set('backend', engine.backend === 'webgpu' ? 'WebGPU' : 'WebGL2')
     this.set(
       'frame',

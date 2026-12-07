@@ -28,8 +28,8 @@ describe('время', () => {
   it('часы модели: ускорение и перенос эпохи', () => {
     const clock = new SimClock(julianDate(1984, 7, 25))
     clock.rate = 100
-    const dt = clock.advance(0.5)
-    expect(dt).toBe(50)
+    const steps = clock.advance(0.5)
+    expect(steps).toBe(6000)
     expect(clock.t).toBe(50)
     const jd = clock.jd
     clock.rebase()

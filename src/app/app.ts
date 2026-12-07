@@ -40,6 +40,13 @@ const DEVICE_LOST_KEY = 'salyut7.deviceLostAt'
 
 const TIME_RATES = [0, 0.1, 1, 10, 100, 1000] as const
 
+/**
+ * Бюджет динамики на кадр: не больше двух секунд модельного времени основными шагами и не больше 2 мс
+ * процессора. Причина: шаги делят кадр с подготовкой рендера, а в VR кадр длится 11 мс.
+ */
+const MAX_STEPS_PER_FRAME = 240
+const SIM_BUDGET_MS = 2
+
 const _sun = new Vector3()
 const _axis = new Vector3()
 const _normal = new Vector3()
@@ -111,7 +118,8 @@ export class App {
   readonly readiness = new Readiness()
 
   private lastTime = 0
-  private paused = false
+  /** Время остановлено клавишей P. */
+  paused = false
   private urlQuery = ''
   private urlSyncedAt = 0
   /** Снимает обработчики событий окна при `dispose`. */
@@ -128,6 +136,8 @@ export class App {
     const clock = new SimClock(jdFromIso(state.t))
     clock.rate = state.shot ? 0 : state.rate
     this.world = new World(clock, orbit)
+    this.world.maxStepsPerAdvance = MAX_STEPS_PER_FRAME
+    this.world.budgetMs = SIM_BUDGET_MS
     this.world.stationCom.set((S7_X.frontPlane + S7_X.aftPlane) / 2, 0, 0)
     this.world.update()
 
@@ -230,11 +240,16 @@ export class App {
         break
       case 'BracketLeft':
       case 'BracketRight': {
+        if (this.world.seeking) this.world.seekEvent()
         const i = TIME_RATES.findIndex((r) => r >= clock.rate)
         const next = Math.min(TIME_RATES.length - 1, Math.max(1, (i < 0 ? 2 : i) + (e.code === 'BracketRight' ? 1 : -1)))
         clock.rate = TIME_RATES[next] ?? 1
         break
       }
+      case 'KeyN':
+        this.paused = false
+        this.world.seekEvent()
+        break
       case 'KeyH':
         this.hud?.toggle()
         break
@@ -253,8 +268,7 @@ export class App {
    * диагностике и будущим закладкам.
    */
   applyView(view: Pick<UrlState, 't' | 'frame' | 'pos' | 'tgt' | 'up' | 'fov'>): void {
-    this.world.clock.setJd(jdFromIso(view.t))
-    this.world.update()
+    this.world.jumpTo(jdFromIso(view.t))
     const rig = this.rig
     rig.frame = view.frame
     rig.position.fromArray(view.pos)

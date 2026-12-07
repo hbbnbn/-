@@ -5,7 +5,8 @@
  * на картинку и динамику это не влияет.
  *
  * Юлианская дата в числе двойной точности имеет шаг около 40 микросекунд, поэтому шаги физики
- * в неё не накапливаются: текущее время хранится как «эпоха сценария + секунды от эпохи» (SimClock).
+ * в неё не накапливаются: текущее время хранится как «эпоха сценария + целые шаги от эпохи» (SimClock),
+ * а дата собирается только для эфемерид и вывода.
  */
 import { DEG, JD_J2000, SECONDS_PER_DAY, TAU } from './constants'
 
@@ -59,39 +60,81 @@ export function gmst(jd: number): number {
 /** Угловая скорость вращения Земли относительно звёзд, рад/с. */
 export const EARTH_ROTATION_RATE = (360.98564736629 * DEG) / SECONDS_PER_DAY
 
-/** Часы модели: эпоха сценария и секунды от неё. */
+/** Основных шагов модели в секунде модельного времени. */
+export const STEPS_PER_SECOND = 120
+
+/** Основной шаг модели, с. */
+export const STEP = 1 / STEPS_PER_SECOND
+
+/**
+ * Часы модели.
+ *
+ * Модельное время — эпоха сценария плюс целое число основных шагов и доля следующего шага:
+ * `t = (step + alpha) / STEPS_PER_SECOND` секунд от эпохи. Время выводится из счётчика шагов, а не
+ * копится суммой кусков реального времени. Поэтому шаг n наступает в один и тот же момент модели,
+ * какими бы кадрами к нему ни пришли, и динамика, которая шагает по счётчику, не зависит от частоты кадров.
+ */
 export class SimClock {
-  /** Юлианская дата начала сценария. */
+  /** Юлианская дата эпохи — момента шага 0. */
   epochJd: number
-  /** Секунды модельного времени от эпохи. */
-  t = 0
-  /** Множитель ускорения времени. */
+  /** Целые основные шаги от эпохи. */
+  step = 0
+  /** Прошедшая к кадру доля следующего шага, 0 ≤ alpha < 1. По ней кадр интерполирует динамику. */
+  alpha = 0
+  /** Запрошенное ускорение времени. Фактическое бывает ниже: его ограничивают динамика и бюджет кадра (`World.advance`). */
   rate = 1
 
   constructor(epochJd: number) {
     this.epochJd = epochJd
   }
 
+  /** Секунды модельного времени от эпохи на текущий кадр. */
+  get t(): number {
+    return (this.step + this.alpha) / STEPS_PER_SECOND
+  }
+
+  /** Юлианская дата текущего кадра. */
   get jd(): number {
-    return this.epochJd + this.t / SECONDS_PER_DAY
+    return this.jdAt(this.t)
   }
 
-  /** Сдвинуть модельное время на dt секунд реального времени с учётом ускорения. Возвращает шаг модельного времени. */
-  advance(realDt: number): number {
-    const dt = realDt * this.rate
-    this.t += dt
-    return dt
+  /** Юлианская дата момента `t` секунд от эпохи. */
+  jdAt(t: number): number {
+    return this.epochJd + t / SECONDS_PER_DAY
   }
 
-  /** Перенести эпоху на текущий момент, чтобы секунды от эпохи оставались небольшими. */
-  rebase(): void {
-    this.epochJd = this.jd
-    this.t = 0
+  /**
+   * Сдвигает часы на `realDt` секунд реального времени при ускорении `rate` и возвращает число пройденных
+   * целых шагов. Если их больше `maxSteps`, часы проходят ровно `maxSteps`, а остаток отбрасывается:
+   * модель отстаёт и ускорение фактически ниже, но шаг не растёт.
+   */
+  advance(realDt: number, rate = this.rate, maxSteps = Infinity): number {
+    const total = this.alpha + Math.max(0, realDt * rate) * STEPS_PER_SECOND
+    let whole = Math.floor(total)
+    if (whole > maxSteps) {
+      whole = Math.max(0, Math.floor(maxSteps))
+      this.alpha = 0
+    } else {
+      this.alpha = total - whole
+    }
+    this.step += whole
+    return whole
   }
 
-  setJd(jd: number): void {
+  /**
+   * Переход на дату: эпоха переносится на `jd`, счёт шагов начинается с нуля. Это не прокрутка:
+   * динамический слой после перехода берётся заново из номинального состояния (`World.jumpTo`).
+   */
+  jumpTo(jd: number): void {
     this.epochJd = jd
-    this.t = 0
+    this.step = 0
+    this.alpha = 0
+  }
+
+  /** Переносит эпоху на начало текущего шага, чтобы счётчик оставался небольшим; доля шага сохраняется. */
+  rebase(): void {
+    this.epochJd = this.jdAt(this.step / STEPS_PER_SECOND)
+    this.step = 0
   }
 }
 
