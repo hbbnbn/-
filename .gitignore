@@ -8,11 +8,13 @@ coverage/
 
 # Android / Gradle
 .gradle/
+.kotlin/
 local.properties
 *.apk
 *.aab
 captures/
 .cxx/
+packages/app/dist-apk/
 
 # secrets: never commit (public repository)
 .env
@@ -20,6 +22,8 @@ captures/
 !.env.example
 *.keystore
 *.jks
+*.p12
+*.pfx
 keystore.properties
 google-services.json
 *service-account*.json

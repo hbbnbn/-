@@ -1,0 +1,10 @@
+# Утверждённые разрешения «Тобол демо» (app.kktreis.demo).
+# tools/verify-apk.sh требует точного совпадения со списком из готового APK (aapt2 dump badging).
+# Новое разрешение — только правкой этого файла с причиной. Остальное убирает app/src/demo/AndroidManifest.xml.
+android.permission.INTERNET
+# @capacitor/network: состояние связи
+android.permission.ACCESS_NETWORK_STATE
+# @capacitor/haptics: вибро-отклик
+android.permission.VIBRATE
+# androidx.core: защита внутренних приёмников широковещательных сообщений (уровень signature, только своё приложение)
+app.kktreis.demo.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION

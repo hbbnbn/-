@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  «Тобол демо» нельзя спутать с рабочей сборкой: другой цвет значка и заставки (docs/PROMPT.md, раздел 15).
+  Заготовка; метку «демо» на самом значке добавит задача дизайна.
+-->
+<resources>
+    <color name="ic_launcher_background">#9A4F00</color>
+    <color name="splash_background">#9A4F00</color>
+</resources>

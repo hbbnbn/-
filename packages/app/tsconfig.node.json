@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "//": "Файлы настройки сборки: выполняются в Node 24.",
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2024"],
+    "types": ["node"]
+  },
+  "include": ["vite.config.ts", "capacitor.config.ts"]
+}

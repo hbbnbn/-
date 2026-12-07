@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Заготовка: цвета значка и заставки рабочей сборки «Тобол». У демо свои — src/demo/res/values/colors.xml. -->
+<resources>
+    <color name="ic_launcher_background">#13607C</color>
+    <color name="splash_background">#13607C</color>
+</resources>

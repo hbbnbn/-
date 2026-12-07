@@ -1,0 +1,15 @@
+{
+  "name": "@tobol/core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Доменное ядро «Тобол»: без зависимостей, без сети, без часов",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "check": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
+    "test": "vitest run"
+  }
+}

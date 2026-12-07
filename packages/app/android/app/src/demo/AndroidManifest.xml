@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  «Тобол демо» работает без сервера и без сети: в его манифесте нет разрешений, которыми демо не пользуется
+  (docs/PROMPT.md, 14.5). Плагины геопозиции и напоминаний остаются в коде (одна веб-сборка на обе версии),
+  но без этих разрешений не могут ни запуститься в фоне, ни показать уведомление.
+  Здесь убираются только разрешения, которые объявляют подключённые библиотеки (иначе сборка предупреждает);
+  любое новое разрешение поймает tools/verify-apk.sh — итог сверяется с android/permissions-demo.txt.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- геопозиция: @capgo/background-geolocation -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" tools:node="remove" />
+    <uses-feature android:name="android.hardware.location.gps" tools:node="remove" tools:ignore="UnnecessaryRequiredFeature" />
+
+    <!-- служба переднего плана: @capgo/background-geolocation, androidx.work -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" tools:node="remove" />
+
+    <!-- уведомления: @capacitor/local-notifications, @capgo/background-geolocation -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" tools:node="remove" />
+
+    <!-- запуск после перезагрузки: @capacitor/local-notifications, @capgo/background-geolocation, androidx.work -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" tools:node="remove" />
+
+    <!-- точные будильники (убраны и в основном манифесте) -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
+
+    <!-- удержание процессора: @capacitor/local-notifications, @capgo/background-geolocation, androidx.work -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" tools:node="remove" />
+</manifest>

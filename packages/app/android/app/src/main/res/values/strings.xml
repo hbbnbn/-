@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Название под значком (app_name) задаёт app/build.gradle для каждой сборки из packages/app/brand.json:
+  «Тобол демо» и «Тобол». Здесь его не объявлять — будет дубль ресурса.
+-->
+<resources>
+</resources>

@@ -1,0 +1,43 @@
+/*
+ * Базовые стили оболочки. Дизайн-система (токены, темы, компоненты) придёт из design/.
+ * Нижняя граница браузеров — Chrome 98 и Safari 15.4: без :has(), @container, dvh, color-mix(),
+ * light-dark() и вложенности CSS (проверяет npm run check:floor).
+ */
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1c2024;
+  --muted: #5b636b;
+  --note-bg: #fdf0d5;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.45;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111417;
+    --fg: #e8eaed;
+    --muted: #a3abb3;
+    --note-bg: #3a3020;
+  }
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+body {
+  box-sizing: border-box;
+  min-height: 100vh;
+  /* вёрстка «от края до края»: viewport-fit=cover в index.html */
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+a {
+  color: inherit;
+}

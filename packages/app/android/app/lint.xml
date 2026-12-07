@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Настройки Android lint: ./gradlew -I <tools/gradle/…init.gradle.kts> :app:lintDemoRelease :app:lintWorkRelease -->
+<lint>
+    <!--
+      «Тобол демо» намеренно без POST_NOTIFICATIONS (src/demo/AndroidManifest.xml): демо не показывает уведомлений,
+      а код плагина напоминаний в APK остаётся. Рабочая сборка разрешение объявляет; полный список разрешений
+      каждой сборки сверяет tools/verify-apk.sh.
+    -->
+    <issue id="NotificationPermission" severity="ignore" />
+    <!-- res/xml/config.xml создаёт npx cap sync (настройки плагинов Cordova, которых в проекте нет). -->
+    <issue id="UnusedResources">
+        <ignore path="src/main/res/xml/config.xml" />
+    </issue>
+</lint>

@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "//": "Только исходники ядра: ни DOM, ни типов Node. Ядро работает и на сервере, и в браузере (нижняя граница — Chrome 98, Safari 15.4).",
+  "compilerOptions": {
+    "rootDir": "src",
+    "lib": ["ES2022"],
+    "types": []
+  },
+  "include": ["src/**/*.ts"]
+}

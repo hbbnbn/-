@@ -1,0 +1,10 @@
+{
+  "extends": "../tsconfig.base.json",
+  "//": "Тесты Playwright выполняются в Node 24; колбэки page.evaluate — в браузере (DOM).",
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "types": ["node"]
+  },
+  "include": ["playwright.config.ts", "tests/**/*.ts"]
+}

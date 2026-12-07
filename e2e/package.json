@@ -1,0 +1,14 @@
+{
+  "name": "@tobol/e2e",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Сквозные проверки «Тобол» (Playwright, Chromium из окружения)",
+  "type": "module",
+  "scripts": {
+    "check": "tsc -p tsconfig.json",
+    "e2e": "playwright test --trace off"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}

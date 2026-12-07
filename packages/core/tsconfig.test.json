@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "//": "Тесты ядра. Типы Node сюда приходят вместе с vitest, поэтому исходники ядра проверяются отдельно (tsconfig.json).",
+  "compilerOptions": {
+    "lib": ["ES2022"],
+    "types": []
+  },
+  "include": ["test/**/*.ts", "vitest.config.ts"]
+}
