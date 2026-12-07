@@ -1,49 +1,27 @@
 /**
  * ВРЕМЕННЫЙ габаритный макет станции (этап M0), оформленный как настоящие детали с паспортами:
- * на нём проверяется весь путь от паспорта до сцены. Размеры предварительные (общеизвестные
- * округлённые значения) и заменяются таблицей досье 01; макет не является источником чисел.
+ * на нём проверяется весь путь от паспорта до сцены. Обводы и батареи построены по опорным
+ * размерам `dims.ts` (досье 01); подробностей нет. Заменяется настоящей моделью на этапе M2.
  */
 
 import { lathe, outline, roundedBox } from '../../kit'
 import { azimuthRotation, compose, translation } from '../place'
-import type { MountDef, PartDef } from '../part'
+import type { MountDef, PartDef, SourceRef } from '../part'
+import { S7_ARRAY, S7_ARRAY_ROOT_RADIUS, S7_RADIUS, S7_X } from './dims'
 
-/** Предварительные размеры, м. */
-export const MOCK = {
-  dockingRadius: 0.675,
-  transferRadius: 1.0,
-  smallRadius: 1.45,
-  largeRadius: 2.075,
-  /** Координаты X характерных сечений. */
-  x: {
-    frontPlane: 0,
-    transferStart: 0.45,
-    transferEnd: 3.0,
-    smallStart: 3.4,
-    smallEnd: 6.9,
-    largeStart: 8.1,
-    largeEnd: 13.8,
-    aftPlane: 14.4,
-  },
-  /** Продольная координата оси поворота солнечных батарей. */
-  arrayX: 5.3,
-  arrayLength: 6.9,
-  arrayWidth: 2.9,
-  /** Зазор между корпусом и корнем панели. */
-  arrayGap: 0.25,
-} as const
+const SOURCES: SourceRef[] = [{ dossier: '01-salyut7-exterior', section: '2.2' }]
 
 const ARRAYS = [
   { key: 'dorsal', azimuthDeg: 0, ru: 'Солнечная батарея, верхняя (макет)', en: 'Solar array, dorsal (mock-up)' },
-  { key: 'starboard', azimuthDeg: 90, ru: 'Солнечная батарея, боковая (макет)', en: 'Solar array, side (mock-up)' },
-  { key: 'port', azimuthDeg: 270, ru: 'Солнечная батарея, боковая (макет)', en: 'Solar array, side (mock-up)' },
+  { key: 'starboard', azimuthDeg: 90, ru: 'Солнечная батарея, плоскость II (макет)', en: 'Solar array, plane II (mock-up)' },
+  { key: 'port', azimuthDeg: 270, ru: 'Солнечная батарея, плоскость IV (макет)', en: 'Solar array, plane IV (mock-up)' },
 ] as const
 
 /** Узлы приводов батарей: местная ось Y — вдоль панели от корпуса, она же ось поворота. */
 export const mockMounts: MountDef[] = ARRAYS.map((a) => ({
   id: `salyut7.array.${a.key}`,
   parent: 'salyut7.hull',
-  matrix: compose(azimuthRotation(a.azimuthDeg), translation(MOCK.arrayX, MOCK.smallRadius + MOCK.arrayGap, 0)),
+  matrix: compose(azimuthRotation(a.azimuthDeg), translation(S7_ARRAY.x, S7_ARRAY_ROOT_RADIUS, 0)),
   joint: { kind: 'hinge', axis: [0, 1, 0], min: -Math.PI, max: Math.PI },
   name: { ru: a.ru, en: a.en },
 }))
@@ -51,31 +29,32 @@ export const mockMounts: MountDef[] = ARRAYS.map((a) => ({
 const hull: PartDef = {
   id: 'salyut7.mock.hull',
   name: { ru: 'Корпус станции (габаритный макет)', en: 'Station hull (dimensional mock-up)' },
-  sources: [],
+  sources: SOURCES,
   confidence: 'D',
   fidelity: 'typical',
   mount: 'salyut7.hull',
   label: [8, 2.2, 0],
-  bounds: [0, -2.1, -2.1, 14.4, 2.1, 2.1],
+  bounds: [S7_X.frontPlane, -S7_RADIUS.large, -S7_RADIUS.large, S7_X.aftPlane, S7_RADIUS.large, S7_RADIUS.large],
   build(out, ctx) {
-    const d = MOCK
+    const x = S7_X
+    const r = S7_RADIUS
     lathe(
       out.surface('mock.hull'),
       outline(
         [
-          { x: d.x.frontPlane, y: 0 },
-          { x: d.x.frontPlane, y: d.dockingRadius, fillet: 0.02 },
-          { x: d.x.transferStart, y: d.dockingRadius },
-          { x: d.x.transferStart + 0.35, y: d.transferRadius, fillet: 0.05 },
-          { x: d.x.transferEnd, y: d.transferRadius, fillet: 0.05 },
-          { x: d.x.smallStart, y: d.smallRadius, fillet: 0.05 },
-          { x: d.x.smallEnd, y: d.smallRadius, fillet: 0.08 },
-          { x: d.x.largeStart, y: d.largeRadius, fillet: 0.08 },
-          { x: d.x.largeEnd, y: d.largeRadius, fillet: 0.05 },
-          { x: d.x.largeEnd + 0.15, y: d.dockingRadius + 0.2 },
-          { x: d.x.aftPlane - 0.3, y: d.dockingRadius },
-          { x: d.x.aftPlane, y: d.dockingRadius, fillet: 0.02 },
-          { x: d.x.aftPlane, y: 0 },
+          { x: x.frontPlane, y: 0 },
+          { x: x.frontPlane, y: r.dockingFlange, fillet: 0.02 },
+          { x: x.frontUnitEnd, y: r.dockingFlange },
+          { x: x.transferCylinder, y: r.transfer, fillet: 0.05 },
+          { x: x.transferEnd, y: r.transfer, fillet: 0.05 },
+          { x: x.smallStart, y: r.small, fillet: 0.05 },
+          { x: x.smallEnd, y: r.small, fillet: 0.08 },
+          { x: x.largeStart, y: r.large, fillet: 0.08 },
+          { x: x.aftRim, y: r.large, fillet: 0.03 },
+          { x: x.aftRim, y: r.intermediate },
+          { x: x.aftRim + 0.1, y: r.aftDockingFace + 0.1 },
+          { x: x.aftPlane, y: r.aftDockingFace, fillet: 0.02 },
+          { x: x.aftPlane, y: 0 },
         ],
         { lod: ctx.lod },
       ),
@@ -87,16 +66,16 @@ const hull: PartDef = {
 const arrays: PartDef[] = ARRAYS.map((a) => ({
   id: `salyut7.mock.array.${a.key}`,
   name: { ru: a.ru, en: a.en },
-  sources: [],
+  sources: [{ dossier: '01-salyut7-exterior', section: '4.1' }],
   confidence: 'D',
   fidelity: 'typical',
   mount: `salyut7.array.${a.key}`,
-  label: [0, MOCK.arrayLength / 2, 0],
+  label: [0, S7_ARRAY.length / 2, 0],
   build(out, ctx) {
     // Панель лежит в плоскости XY узла: длина вдоль Y, рабочая сторона смотрит по +Z.
     const b = out.surface('mock.solar')
-    b.withTransform(translation(0, MOCK.arrayLength / 2, 0), () => {
-      roundedBox(b, { size: [MOCK.arrayWidth, MOCK.arrayLength, 0.03], radius: 0.005, lod: ctx.lod })
+    b.withTransform(translation(0, S7_ARRAY.length / 2, 0), () => {
+      roundedBox(b, { size: [S7_ARRAY.chord, S7_ARRAY.length, S7_ARRAY.thickness], radius: 0.005, lod: ctx.lod })
     })
   },
 }))

@@ -337,6 +337,8 @@ Columns: x (m) · az (°) · R = radial position or stand-off (m) · dimensions 
 | rdataspace.github.io/stations_salyut | Wikipedia-derived text plus SpaceFacts images; states the brown-red/white striping and the inward-opening hatch. |
 | SpaceFacts (spacefacts.de) photo pages | The photographs used for all [C] colour and layout statements. |
 
+Hosts that could not be used (network policy or anti-bot pages): epizodyspace.ru, epizodsspace.airbase.ru, www.buran.ru, www.energia.ru, web.archive.org, www.astronautix.com, www.svengrahn.pp.se, rgantd.ru, www.roscosmos.ru, www.globalsecurity.org, ru.ruwiki.ru, cyberleninka.ru, images-assets.nasa.gov, live.staticflickr.com. Wikimedia APIs and full-size uploads were rate-limited; thumbnails worked.
+
 Method notes. Photo measurements assume weak perspective; the 1986 aft photo was taken from roughly 10–20 m, so objects forward of the aft plane (arrays) appear at about 0.6 scale. The 1985 photos are oblique, so axial positions carry ± 0.15–0.3 m.
 
 ## 15. Reference images
@@ -361,6 +363,9 @@ Local copies: `/tmp/claude-0/s/134213740655/scratchpad/refs/station/` (file name
 | 14 | https://www.kosmonavtika.com/vaisseaux/dos/tech/saliout4/fig1-1.jpg, fig1-5a.jpg, fig1-5b.jpg, fig1-5c.jpg, fig1-5f.jpg | © RGANTD | layout «Рис. 9» (23 100 / 14 450 / 8275 mm), antenna layout and table, porthole scheme and table, sensor end view and table | Source of the tables quoted in §6 and §7. The porthole scheme is not to scale. |
 | 15 | https://commons.wikimedia.org/wiki/File:Model_of_Salyut-7_with_two_Soyuz_spacecrafts.JPEG [c_s7_vdnkh_model_1985_1920.jpg] | Public domain (US Navy, 1985) | VDNKh exhibit | Full-size exhibit with green ПхО, white РО, red «САЛЮТ -7-», «СССР», flag. Exhibit finish, not flight. |
 | 16 | http://ruscosmos.narod.ru/KA/glavnaia/SALUT/okssalut.htm, image V7 [ruscosmos_V7.jpg] | unknown | official scheme «Салют-7» – «Союз Т» – «Прогресс» | Side cutaway with the 26-item legend; cartoon proportions. |
+| 17 | https://ntrs.nasa.gov/api/citations/19870012563/downloads/19870012563.pdf, PDF pages 46 and 50 [bluth_analogs.pdf] | US Government report, reproduces Soviet/Western artwork | Soviet labelled schematic; Salyut-6 cutaway with 56-item key | Key names rendezvous antenna, EVA handrails, external thermal-control panel, sun sensor, protective screen, telemetry antennas, visual docking target, TV camera for aft docking, attitude engines. Schematic, not to scale. |
+| 18 | https://www.spacefacts.de/graph/drawing/drawings2/soyuz-t-6_salyut.jpg [sf_drawing_drawings2_soyuz-t-6_salyut.jpg] | as #1 | Salyut-7 in 1982 from Soyuz T-6 | Oblique distant view; three bare arrays showing their white gridded backs; no add-on panels. |
+| 19 | https://commons.wikimedia.org/wiki/Category:Salyut_7 — line drawing of Salyut-7 with Космос-1686 and girder, dated 31 May 1986 [c_s7_k1686_mayak.jpg] | see Commons page | girder «Маяк» configuration | Schematic line drawing: Космос-1686 on the front port, lattice girder from the ПхО, Soyuz T on the aft port. Proportions schematic. |
 
 ## 16. Open questions
 

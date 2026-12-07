@@ -29,6 +29,13 @@ import { SUN_ILLUMINANCE, exposureFromEv100 } from './exposure'
 
 export type BackendKind = 'webgpu' | 'webgl2'
 
+/** Какая схема глубины реально включилась: от неё зависит восстановление расстояния в постобработке. */
+export type DepthMode = 'reversed' | 'logarithmic' | 'standard'
+
+/** Ближняя и дальняя плоскости камеры, м. Обратная и логарифмическая глубина выдерживают такой размах. */
+export const CAMERA_NEAR = 0.01
+export const CAMERA_FAR = 1e7
+
 export interface EngineOptions {
   canvas: HTMLCanvasElement
   /** Какой бэкенд запросить; `auto` — WebGPU, если доступен, иначе WebGL2. */
@@ -52,8 +59,9 @@ const _v = new Vector3()
 export class Engine {
   readonly renderer: WebGPURenderer
   readonly backend: BackendKind
+  readonly depthMode: DepthMode
   readonly scene = new Scene()
-  readonly camera = new PerspectiveCamera(45, 16 / 9, 0.05, 20000)
+  readonly camera = new PerspectiveCamera(45, 16 / 9, CAMERA_NEAR, CAMERA_FAR)
   readonly sky = new SkyPlaceholder()
 
   /** Корень станции: локальные оси — связанная система SF. */
@@ -81,9 +89,10 @@ export class Engine {
    */
   readonly keyLight = new Vector3()
 
-  private constructor(renderer: WebGPURenderer, backend: BackendKind, options: EngineOptions) {
+  private constructor(renderer: WebGPURenderer, backend: BackendKind, depthMode: DepthMode, options: EngineOptions) {
     this.renderer = renderer
     this.backend = backend
+    this.depthMode = depthMode
 
     renderer.toneMapping = ACESFilmicToneMapping
     renderer.toneMappingExposure = 1
@@ -113,16 +122,21 @@ export class Engine {
       canvas: options.canvas,
       antialias: options.antialias,
       forceWebGL: !wantWebGpu,
-      // Обратная глубина даёт равномерную точность от сантиметров до километров. На WebGL2 она требует
-      // расширения EXT_clip_control; если его нет, three.js сам возвращается к обычной глубине.
+      // Запрашиваются обе схемы (досье 06, раздел 3): обратная глубина с плавающим буфером выигрывает
+      // там, где доступна; на WebGL2 без расширения EXT_clip_control рендерер переходит на
+      // логарифмическую, а не на обычную, которая на таких расстояниях непригодна.
       reversedDepthBuffer: true,
+      logarithmicDepthBuffer: true,
     })
     await renderer.init()
     const isWebGpu = (renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend === true
     if (options.backend === 'webgpu' && !isWebGpu) {
       console.warn('WebGPU запрошен, но недоступен: используется WebGL2')
     }
-    return new Engine(renderer, isWebGpu ? 'webgpu' : 'webgl2', options)
+    const flags = renderer as unknown as { reversedDepthBuffer?: boolean; logarithmicDepthBuffer?: boolean }
+    const depthMode: DepthMode = flags.reversedDepthBuffer ? 'reversed' : flags.logarithmicDepthBuffer ? 'logarithmic' : 'standard'
+    if (depthMode === 'standard') console.warn('Точная схема глубины недоступна: возможны артефакты на дальних объектах')
+    return new Engine(renderer, isWebGpu ? 'webgpu' : 'webgl2', depthMode, options)
   }
 
   setSize(width: number, height: number, pixelRatio: number): void {

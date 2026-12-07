@@ -9,7 +9,7 @@ import { buildCraft } from '../craft/build'
 import type { ComplexConfig } from '../craft/part'
 import { getCraft } from '../craft/registry'
 import { SALYUT7_ARRAY_MOUNTS, salyut7 } from '../craft/salyut7'
-import { MOCK } from '../craft/salyut7/mock'
+import { S7_X } from '../craft/salyut7/dims'
 import { CameraRig } from '../modes/cameraRig'
 import { FreeCameraController } from '../modes/freeCamera'
 import { Engine } from '../render/engine'
@@ -90,7 +90,7 @@ export class App {
     const clock = new SimClock(jdFromIso(state.t))
     clock.rate = state.shot ? 0 : state.rate
     this.world = new World(clock, orbit)
-    this.world.stationCom.set((MOCK.x.frontPlane + MOCK.x.aftPlane) / 2, 0, 0)
+    this.world.stationCom.set((S7_X.frontPlane + S7_X.aftPlane) / 2, 0, 0)
     this.world.update()
 
     const craft = getCraft(state.craft)

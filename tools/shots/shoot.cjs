@@ -28,7 +28,11 @@ const http = require('node:http')
 
 const ROOT = path.resolve(__dirname, '..', '..')
 const WEBGPU_FLAGS = ['--enable-unsafe-webgpu', '--use-angle=vulkan', '--enable-features=Vulkan']
-const IGNORED_CONSOLE = [/GL Driver Message \(OpenGL, Performance/]
+const IGNORED_CONSOLE = [
+  /GL Driver Message \(OpenGL, Performance/,
+  // Обе схемы глубины запрашиваются намеренно: рендерер сообщает, какую из них отбросил.
+  /Logarithmic depth buffer is ignored when reversed depth buffer is enabled/,
+]
 
 function parseArgs(argv) {
   const o = { backend: 'both', w: 1280, h: 720, out: path.join(__dirname, 'out'), timeout: 600000 }

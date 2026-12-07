@@ -4,7 +4,7 @@ import { buildCraft, builtBounds } from '../src/craft/build'
 import { type ComplexConfig, type CraftDef, validateCraft } from '../src/craft/part'
 import { polar, surfaceFrame } from '../src/craft/place'
 import { salyut7 } from '../src/craft/salyut7'
-import { MOCK } from '../src/craft/salyut7/mock'
+import { S7_ARRAY, S7_ARRAY_ROOT_RADIUS, S7_LENGTH, S7_RADIUS, S7_X } from '../src/craft/salyut7/dims'
 import { analyzeMesh, roundedBox } from '../src/kit'
 
 const config: ComplexConfig = { jd: 2445907, flags: new Set() }
@@ -54,10 +54,40 @@ describe('сборка геометрии', () => {
   it('габариты макета корпуса совпадают с заданными', () => {
     const built = buildCraft(salyut7, config, 1)
     const b = builtBounds(built, 'salyut7.hull')
-    expect(b.min[0]).toBeCloseTo(MOCK.x.frontPlane, 3)
-    expect(b.max[0]).toBeCloseTo(MOCK.x.aftPlane, 3)
-    expect(b.max[1]).toBeCloseTo(MOCK.largeRadius, 2)
-    expect(b.min[2]).toBeCloseTo(-MOCK.largeRadius, 2)
+    expect(b.min[0]).toBeCloseTo(S7_X.frontPlane, 3)
+    expect(b.max[0]).toBeCloseTo(S7_X.aftPlane, 3)
+    expect(b.max[1]).toBeCloseTo(S7_RADIUS.large, 2)
+    expect(b.min[2]).toBeCloseTo(-S7_RADIUS.large, 2)
+  })
+
+  it('опорные размеры станции образуют согласованную размерную цепочку', () => {
+    const order = [
+      S7_X.frontPlane,
+      S7_X.frontUnitEnd,
+      S7_X.transferCylinder,
+      S7_X.transferEnd,
+      S7_X.smallStart,
+      S7_X.smallEnd,
+      S7_X.largeStart,
+      S7_X.serviceJoint,
+      S7_X.aftRim,
+      S7_X.aftPlane,
+    ]
+    for (let i = 1; i < order.length; i++) expect(order[i]!).toBeGreaterThan(order[i - 1]!)
+    // Длины отсеков по официальному описанию (досье 01, таблица 2.2).
+    expect(S7_X.transferEnd - S7_X.transferCylinder).toBeCloseTo(1.7, 6)
+    expect(S7_X.smallEnd - S7_X.smallStart).toBeCloseTo(3.5, 6)
+    expect(S7_X.largeStart - S7_X.smallEnd).toBeCloseTo(1.2, 6)
+    expect(S7_X.serviceJoint - S7_X.largeStart).toBeCloseTo(2.7, 6)
+    expect(S7_LENGTH).toBeCloseTo(13.4, 6)
+    expect(S7_RADIUS.hatch).toBeLessThan(S7_RADIUS.dockingFlange)
+    expect(S7_RADIUS.transfer).toBeLessThan(S7_RADIUS.small)
+    expect(S7_RADIUS.small).toBeLessThan(S7_RADIUS.large)
+    // Батареи стоят на зоне малого диаметра, корень панели — вне корпуса, размах по боковым 16,55 м.
+    expect(S7_ARRAY.x).toBeGreaterThan(S7_X.smallStart)
+    expect(S7_ARRAY.x).toBeLessThan(S7_X.smallEnd)
+    expect(S7_ARRAY_ROOT_RADIUS).toBeGreaterThan(S7_RADIUS.small)
+    expect(2 * S7_ARRAY.tipRadius).toBeCloseTo(16.55, 6)
   })
 
   it('чем грубее уровень детализации, тем меньше треугольников', () => {
