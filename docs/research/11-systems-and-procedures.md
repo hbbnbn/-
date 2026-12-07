@@ -950,6 +950,7 @@ Scripts in `/tmp/claude-0/s/134213740655/scratchpad/refs-tools/systems/` (scratc
 - `vis_check.mjs`: НИП passes above a minimum elevation.
 - `beta.mjs`: β, the day/night split and the geodetic height range.
 - `qcheck.py`: checks that quoted phrases occur in source texts (normalises case, ё, quotes, dashes, spaces); phrase lists `phr*.txt`.
+- `quote_audit.py`: extracts every straight-quoted passage of a Markdown file, splits it at ellipses and checks each fragment against the source texts; used for the final pass on this dossier (remaining misses are OCR column breaks in MHH and BLU, a soft hyphen in E50 and typographic quotes, all checked by hand).
 - `h2t.py`, `get.sh`, `wikitext.sh`, `pdfpages.py`, `tx_dump.py`: fetch and text helpers.
 
 Downloads are in `/tmp/claude-0/s/134213740655/scratchpad/refs/systems/` (CrewManual1999.pdf, S13138.txt, energia50/, igla_antennas_800.jpg, globus-w600.jpg, wiki and HTML sources). Rendered manual pages are in `scratchpad/work/soycom_pages/` and `scratchpad/work/crops11/`.

@@ -4,3 +4,6 @@ dist/
 *.log
 .DS_Store
 tools/shots/out/
+# Кеш исходных данных окружения (tools/assets/fetch.mjs) и высокий уровень текстур: в git не входят
+.cache/
+public/assets/env/high/
