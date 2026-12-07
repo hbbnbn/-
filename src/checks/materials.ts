@@ -11,10 +11,10 @@
  *
  * Числовые пункты (все вместе — один и тот же свет и экспозиция, что у кадра; считаются, пока не `items=0`):
  *   rig.sun, rig.earth, rig.interior (+ .tint)  серая карточка при каждом свете: проверка самого стенда.
- *   dark.all, light.<id>      без света всё чёрное; светящиеся материалы дают паспортную яркость.
+ *   dark.all, emissive.<id>   без света всё чёрное; светящиеся материалы дают паспортную яркость.
  *   albedo.<id>               средняя яркость образца при нормальном падении Солнца = ρ·E/π·k, 5 %.
- *   earth.metal.<id>          металл и фольга под одним диском Земли не чёрные.
- *   solar.far.<id>.*          батареи с 8 м: тёмно-синие, а не серо-лавандовые (яркость, тон, цветность).
+ *   earth.<id>                металл и фольга (металличность от 0,4) под одним диском Земли не чёрные.
+ *   far.<id>.luma|hue|chroma  батареи с 8 м: тёмно-синие, а не серо-лавандовые (яркость, тон, цветность).
  *   finite.<кадр>             в буфере нет NaN и бесконечностей.
  * Проваленный пункт — это находка для рецепта, а не ошибка стенда: его текст говорит, что и с чем сравнено.
  */
@@ -117,7 +117,7 @@ export async function runMaterials(canvas: HTMLCanvasElement, state: UrlState): 
   overlay.header(pageCaption(params, frame, ids.length, ev))
   const pixels = cellPixels(view.w, width)
   if (frame.mode === 'cells') {
-    overlay.footer('в клетке: плоский образец и шар (сверху), полоса со складками и панель с зазорами (снизу); серая подложка 0,18')
+    overlay.footer('клетка: образец и шар; полоса со складками и панель с зазорами; подложка серая 0,18')
     if (labelsVisible(params.labels, pixels.w)) {
       ids.slice(frame.first, frame.first + frame.count).forEach((id, slot) => {
         const [x, y] = cellCenter(frame, slot)

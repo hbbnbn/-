@@ -41,10 +41,13 @@ export function swatchGeometry(): BufferGeometry {
   return finish(plateMesh(PART))
 }
 
-/** Шар: полюса вдоль Y, передняя точка касается плоскости образцов (z = 0). */
+/**
+ * Шар: полюса вдоль Y. Центр чуть позади плоскости образцов: впереди остаётся 0,11 м (камера может стоять в 0,15 м),
+ * а сдвиг от перспективы у боковых клеток невелик.
+ */
 export function sphereGeometry(): BufferGeometry {
   const rotated = transformMesh(buildMesh((b) => sphere(b, PART / 2, 1)), new Matrix4().makeRotationZ(Math.PI / 2))
-  return finish(transformMesh(rotated, new Matrix4().makeTranslation(0, 0, -PART / 2)))
+  return finish(transformMesh(rotated, new Matrix4().makeTranslation(0, 0, -0.04)))
 }
 
 /** Четыре плиты с зазором `gap`; развёртка продолжается через зазоры, как у листа, разрезанного на четыре. */

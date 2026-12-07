@@ -258,7 +258,7 @@ async function darkStage(ctx: Context): Promise<void> {
     const spec = materialSpec(id)
     const m = ctx.mean(shot, `sw.${id}`)
     if (spec.kind === 'light') {
-      ctx.items.push(compare(`light.${id}`, `светящийся материал без света: цвет × ${spec.luminance} кд/м² × k`, emissiveLuma(spec, k), m.luma, 0.03, true))
+      ctx.items.push(compare(`emissive.${id}`, `светящийся материал без света: цвет × ${spec.luminance} кд/м² × k`, emissiveLuma(spec, k), m.luma, 0.03, true))
     } else worst = Math.max(worst, Math.abs(m.luma))
   }
   ctx.items.push(compare('dark.all', 'без света все несветящиеся образцы чёрные (наибольшая яркость)', 0, worst, 1e-4, false))
@@ -319,7 +319,7 @@ async function earthStage(ctx: Context): Promise<void> {
     if (!isMetallic(spec)) continue
     const m = ctx.mean(shot, `sw.${id}`)
     ctx.items.push(
-      atLeast(`earth.metal.${id}`, `металл под одним диском Земли не чёрный: не меньше ${fmt(EARTH_METAL_FRACTION, 1)} · F0 (${fmt(specularF0Luma(spec), 3)}) · L·k (${fmt(lk, 3)})`, specularF0Luma(spec) * lk, m.luma, earthMetalMinimum(spec, lk)),
+      atLeast(`earth.${id}`, `металл под одним диском Земли не чёрный: не меньше ${fmt(EARTH_METAL_FRACTION, 1)} · F0 (${fmt(specularF0Luma(spec), 3)}) · L·k (${fmt(lk, 3)})`, specularF0Luma(spec) * lk, m.luma, earthMetalMinimum(spec, lk)),
     )
   }
 }
@@ -369,12 +369,12 @@ async function solarStage(ctx: Context): Promise<void> {
     const range = solarFarField(spec)
     const mid = (r: { lo: number; hi: number }): [number, number] => [(r.lo + r.hi) / 2, (r.hi - r.lo) / 2]
     const [lm, lh] = mid(range.luma)
-    ctx.items.push(compare(`solar.far.${id}.luma`, `издали ${FAR_DIST} м: яркость отражения ${fmt(luma709(...rho), 4)} в пределах ${fmt(range.luma.lo, 4)}…${fmt(range.luma.hi, 4)} (паспорт)`, lm, luma709(...rho), lh, false))
+    ctx.items.push(compare(`far.${id}.luma`, `издали ${FAR_DIST} м: яркость отражения ${fmt(luma709(...rho), 4)} в пределах ${fmt(range.luma.lo, 4)}…${fmt(range.luma.hi, 4)} (паспорт)`, lm, luma709(...rho), lh, false))
     if (range.hue && range.chroma) {
       const [hm, hh] = mid(range.hue)
       const [cm, ch] = mid(range.chroma)
-      ctx.items.push(compare(`solar.far.${id}.hue`, `издали: тон Oklab ${fmt(color.h, 1)}° в пределах ${fmt(range.hue.lo, 1)}…${fmt(range.hue.hi, 1)}° (синий, не лавандовый)`, hm, color.h, hh, false))
-      ctx.items.push(compare(`solar.far.${id}.chroma`, `издали: цветность Oklab ${fmt(color.C, 4)} в пределах ${fmt(range.chroma.lo, 4)}…${fmt(range.chroma.hi, 4)} (не серый)`, cm, color.C, ch, false))
+      ctx.items.push(compare(`far.${id}.hue`, `издали: тон Oklab ${fmt(color.h, 1)}° в пределах ${fmt(range.hue.lo, 1)}…${fmt(range.hue.hi, 1)}° (синий, не лавандовый)`, hm, color.h, hh, false))
+      ctx.items.push(compare(`far.${id}.chroma`, `издали: цветность Oklab ${fmt(color.C, 4)} в пределах ${fmt(range.chroma.lo, 4)}…${fmt(range.chroma.hi, 4)} (не серый)`, cm, color.C, ch, false))
     }
   }
 }

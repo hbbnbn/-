@@ -32,12 +32,12 @@ export const BENCH_PARTS: readonly BenchPart[] = ['swatch', 'sphere', 'strip', '
 /** Размер образца, м. */
 export const PART = 0.3
 /** Шаг образцов внутри клетки, м. */
-export const PART_PITCH = 0.34
+export const PART_PITCH = 0.33
 /** Шаг клеток по горизонтали и вертикали, м. */
-export const CELL_W = 0.76
-export const CELL_H = 0.84
+export const CELL_W = 0.68
+export const CELL_H = 0.7
 /** Полоса под подпись сверху клетки, м. */
-export const LABEL_BAND = 0.08
+export const LABEL_BAND = 0.07
 /** Поле зрения камеры, градусы по вертикали. */
 export const BENCH_FOV = 40
 /** Наибольшее число клеток в кадре по строке и по столбцу: больше подписи уже не прочесть. */
