@@ -471,7 +471,7 @@ Photo measurements are on the Sept 1985 top view (#2), with scales from the Ø4.
 ### 17.1 Internal consistency
 
 - Section chain 0.30 + 1.00 + 1.70 + 0.40 + 3.50 + 1.20 + 2.70 + 2.20 + 0.40 = 13.40, stations monotonic, ПхО = 3.0 m with the docking unit as the official text says. OK.
-- Array and add-on values now agree in §0, §2.1, §4.1, §4.2, §8 and §12 (x 5.4, 2.95 × 6.55, R 1.7 → 8.275, add-ons 1.17 × 4.6 from R 3.1). `src/craft/salyut7/dims.ts` still carries the old values (x 5.3, chord 2.75, length 6.3); this dossier does not edit code.
+- Array and add-on values now agree in §0, §2.1, §4.1, §4.2, §8 and §12 (x 5.4, 2.95 × 6.55, R 1.7 → 8.275, add-ons 1.17 × 4.6 from R 3.1). `src/craft/salyut7/dims.ts` was brought in line on 2026-12-07 (x 5.4, 2.95 × 6.55, R 1.725, add-ons 1.17 × 4.6, EVA hatch x 1.0 az 270, waste airlocks az 330/30); the project's disputed choices are listed in `docs/accuracy.md`.
 - Thrusters: 8 aft-facing (P2) + 24 side (P3) = 32. OK.
 - Portholes: 7 (ПхО) + >20 (РО) + 2 (ПрК) ≥ 29 conflicts with the press kit's ">20" for the whole station; flagged in §7.
 - Dates: §4.2 and §13 agree after the edits. The §5 repair date (26 Apr "cut open") was fixed to 23 Apr (cover opened) / 26 Apr (skin holes). The Космос-1686 date agrees with dossier 03.
