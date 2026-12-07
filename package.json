@@ -1,0 +1,28 @@
+{
+  "name": "salyut7",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Салют-7: процедурная реконструкция орбитального комплекса 1982–1986 гг. в браузере",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm run test && npm run build",
+    "shots": "node tools/shots/shoot.cjs"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.187.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
+  }
+}
