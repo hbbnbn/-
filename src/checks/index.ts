@@ -60,6 +60,7 @@ export function atLeast(name: string, about: string, expected: number, measured:
 
 const CHECKS: Record<string, (canvas: HTMLCanvasElement, state: UrlState) => Promise<CheckReport>> = {
   earthcap: runEarthcap,
+  materials: (canvas, state) => import('./materials').then((m) => m.runMaterials(canvas, state)),
   photometry: runPhotometry,
   shadows: runShadows,
 }

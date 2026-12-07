@@ -138,8 +138,9 @@ describe('пропускание атмосферы на процессоре', 
     expect(-1 / ATMOSPHERE.mieScaleHeight).toBeCloseTo(p.mieDensity.layers[1].expScale, 15)
   })
 
-  it('освещённость от Солнца в таблицах takram — 132 542 лк (досье 05, 6.1)', () => {
+  it('освещённость от Солнца в таблицах takram — 132 541 лк (в досье 05, 6.1 — 132 542 лк)', () => {
     const p = new AtmosphereParameters()
+    expect(atmosphereSunIlluminance(p)).toBeCloseTo(132_541.19, 1)
     expect(Math.abs(atmosphereSunIlluminance(p) - 132_542)).toBeLessThan(1)
     // Цвет солнечного света модели относительно яркости: 1,093 / 0,977 / 0,959.
     const e = atmosphereSunIlluminance(p)
