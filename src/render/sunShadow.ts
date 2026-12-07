@@ -40,7 +40,11 @@
  *      до центра каждого текселя по нормали поверхности (наклон не больше 2), с допуском
  *      «четверть текселя + 0,2 × удаление выборки». Иначе широкое ядро на наклонной поверхности
  *      затеняет её саму. Настоящая заслонка отбрасывается этим допуском, только если она ниже
- *      0,2 × удаление; заслонки, чья полутень достаёт до точки, выше в 215 раз.
+ *      0,2 × удаление; заслонки, чья полутень достаёт до точки, выше в 215 раз. Круче 2 (у края
+ *      освещённой стороны выпуклых тел, где косинус падения меньше 0,45) плоскость отстаёт от
+ *      поверхности, и тонкие стойки покрывались тёмным крапом; его снимает сдвиг точки выборки
+ *      по нормали на один тексель уровня (`normalBias` встроенного узла): на грани, обращённой
+ *      к Солнцу, это сдвиг по глубине, у края — вбок не больше текселя.
  *   5. Поворот диска выборок от пикселя к пикселю (шум с чередующимся градиентом): вместо
  *      полос — мелкое зерно в полутени.
  *
@@ -117,6 +121,9 @@ const BIAS_CONE = 0.2
 /** Запас глубины теневых камер за шаром комплекса с каждой стороны, м. */
 const DEPTH_MARGIN = 1
 
+/** Сдвиг точки выборки по нормали поверхности, текселей уровня (см. п. 4 в начале файла). */
+const NORMAL_BIAS_TEXELS = 1
+
 type F = Node<'float'>
 type V2 = Node<'vec2'>
 type V3 = Node<'vec3'>
@@ -173,6 +180,7 @@ const _corner = new Vector3()
 const _basis = new Matrix4()
 const _origin = new Vector3()
 const _up = new Vector3(0, 1, 0)
+const _tangents: [number, number] = [0, 0]
 
 /**
  * Узел тени Солнца: ставится в `sun.shadow.shadowNode`. Создаётся один раз на всё время жизни
@@ -221,7 +229,8 @@ export class SunShadowNode extends ShadowBaseNode {
     light.castShadow = true
     const shadow = light.shadow
     shadow.mapSize.set(mapSize, mapSize)
-    // Смещения встроенного узла не нужны: допуск сравнения считает фильтр (п. 4 в начале файла).
+    // Смещение по глубине не нужно: допуск сравнения считает фильтр; сдвиг по нормали ставит refit
+    // (п. 4 в начале файла).
     shadow.bias = 0
     shadow.normalBias = 0
     const level: ShadowLevel = {
@@ -377,7 +386,9 @@ export class SunShadowNode extends ShadowBaseNode {
 
     const radius = Math.max(0.1, this.radius)
     const lift = radius + DEPTH_MARGIN
-    const [tanX, tanY] = frustumTangents(camera.fov, camera.aspect, camera.zoom)
+    frustumTangents(camera.fov, camera.aspect, camera.zoom, _tangents)
+    const tanX = _tangents[0]
+    const tanY = _tangents[1]
     this.refit(tanX, tanY, camera.near, radius)
 
     _fwd.set(0, 0, -1).transformDirection(camera.matrixWorld)
@@ -447,6 +458,7 @@ export class SunShadowNode extends ShadowBaseNode {
       cam.updateProjectionMatrix()
       level.width.value = width
       level.depth.value = depth
+      level.shadow.normalBias = (NORMAL_BIAS_TEXELS * width) / level.mapSize
     }
   }
 

@@ -41,7 +41,7 @@ import { setMaterialExposure } from '../materials/library'
 import { CAMERA_FAR, CAMERA_NEAR, Engine } from '../render/engine'
 import { SUN_ILLUMINANCE, exposureFromEv100 } from '../render/exposure'
 import { QUALITY } from '../render/quality'
-import { levelAt, penumbraWidth1090 } from '../render/shadowMath'
+import { edgeWidth1090, levelAt, penumbraWidth1090 } from '../render/shadowMath'
 import { type CheckItem, type CheckReport, atLeast, compare } from './index'
 
 const EV100 = 15
@@ -65,34 +65,6 @@ const ROWS = 16
 /** Яркость по Rec. 709 из линейных RGB. */
 function luma(d: Float32Array, i: number): number {
   return 0.2126 * (d[i] ?? 0) + 0.7152 * (d[i + 1] ?? 0) + 0.0722 * (d[i + 2] ?? 0)
-}
-
-/**
- * Ширина перехода профиля края от 10 до 90 %: `xs` по возрастанию (от тени к свету), `fs` — доля
- * света. Уровень 10 % ищется от тени, 90 % — от света, так что шум на плато не мешает.
- */
-export function edgeWidth1090(xs: readonly number[], fs: readonly number[]): number {
-  const n = Math.min(xs.length, fs.length)
-  const at = (i: number, level: number): number => {
-    const a = fs[i - 1]!
-    const b = fs[i]!
-    return xs[i - 1]! + ((level - a) / Math.max(1e-12, b - a)) * (xs[i]! - xs[i - 1]!)
-  }
-  let x10 = Number.NaN
-  for (let i = 1; i < n; i++) {
-    if (fs[i - 1]! < 0.1 && fs[i]! >= 0.1) {
-      x10 = at(i, 0.1)
-      break
-    }
-  }
-  let x90 = Number.NaN
-  for (let i = n - 1; i > 0; i--) {
-    if (fs[i - 1]! < 0.9 && fs[i]! >= 0.9) {
-      x90 = at(i, 0.9)
-      break
-    }
-  }
-  return x90 - x10
 }
 
 function mm(metres: number): string {

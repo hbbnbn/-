@@ -1,7 +1,8 @@
 /**
  * Чистая геометрия теней от Солнца: ширина полутени от солнечного диска, пределы ядра фильтра,
- * охват и вес каскадов. Без three.js, чтобы считаться в тестах (tests/shadow.test.ts); шейдер
- * и расстановка карт в src/render/sunShadow.ts повторяют эти формулы.
+ * охват и вес каскадов, ширина измеренного профиля края. Без three.js, чтобы считаться в тестах
+ * (tests/shadow.test.ts); шейдер и расстановка карт в src/render/sunShadow.ts повторяют эти
+ * формулы, проверка src/checks/shadows.ts меряет ими же.
  */
 
 import type { SunShadowPreset } from './quality'
@@ -61,6 +62,36 @@ export function vogelEdgeWidth1090(samples: number): number {
   return bisect(fraction, 0.9, -1, 1) - bisect(fraction, 0.1, -1, 1)
 }
 
+/**
+ * Ширина перехода профиля края от 10 до 90 %: `xs` по возрастанию (от тени к свету), `fs` — доля
+ * света. Уровень 10 % — первое пересечение со стороны тени, 90 % — первое со стороны света: если
+ * шум внутри полутени пересекает уровень несколько раз, берётся самая широкая оценка, а не
+ * случайная из них. NaN, если профиль не доходит до одного из уровней.
+ */
+export function edgeWidth1090(xs: readonly number[], fs: readonly number[]): number {
+  const n = Math.min(xs.length, fs.length)
+  const at = (i: number, level: number): number => {
+    const a = fs[i - 1]!
+    const b = fs[i]!
+    return xs[i - 1]! + ((level - a) / Math.max(1e-12, b - a)) * (xs[i]! - xs[i - 1]!)
+  }
+  let x10 = Number.NaN
+  for (let i = 1; i < n; i++) {
+    if (fs[i - 1]! < 0.1 && fs[i]! >= 0.1) {
+      x10 = at(i, 0.1)
+      break
+    }
+  }
+  let x90 = Number.NaN
+  for (let i = n - 1; i > 0; i--) {
+    if (fs[i - 1]! < 0.9 && fs[i]! >= 0.9) {
+      x90 = at(i, 0.9)
+      break
+    }
+  }
+  return x90 - x10
+}
+
 /** Наибольший радиус ядра, текселей, который выдерживают n выборок (среднее расстояние между ними — SAMPLE_SPACING_TEXELS). */
 export function maxKernelTexels(samples: number): number {
   return SAMPLE_SPACING_TEXELS * Math.sqrt(samples / Math.PI)
@@ -75,10 +106,15 @@ export function kernelRadius(blockerDistance: number, texel: number, samples: nu
   return Math.min(maxKernelTexels(samples) * texel, Math.max(MIN_KERNEL_TEXELS * texel, physical))
 }
 
-/** Тангенсы половин углов поля зрения камеры: по горизонтали и по вертикали. */
-export function frustumTangents(fovDeg: number, aspect: number, zoom = 1): [number, number] {
+/**
+ * Тангенсы половин углов поля зрения камеры: по горизонтали и по вертикали. Пишет в `out`,
+ * если он дан: обновление теней зовёт это каждый кадр и не выделяет память.
+ */
+export function frustumTangents(fovDeg: number, aspect: number, zoom = 1, out: [number, number] = [0, 0]): [number, number] {
   const ty = Math.tan((fovDeg * Math.PI) / 360) / zoom
-  return [ty * aspect, ty]
+  out[0] = ty * aspect
+  out[1] = ty
+  return out
 }
 
 /**

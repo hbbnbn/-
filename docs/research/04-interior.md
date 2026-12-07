@@ -4,18 +4,63 @@ Research date: 2026-12-07. Units: metres, degrees, kilograms. `x` = distance fro
 
 No dimensioned drawing of the Salyut-7 interior was found. Every interior x, azimuth and size below is therefore [C] or [D] unless it carries another tag; the official numbers are compartment diameters, lengths and volumes only.
 
+Fact-check pass (topic key `interior-verify`, 2026-12-07): 36 claims and consistency checks re-done against sources independent of the ones first cited. The main new sources are the Soviet-supplied Salyut-6 description in US OTA, *Salyut* (1983), Appendix A ("OTA"), the 1987 book «Космическое содружество» ("KS87", same press-kit family as OTA, so one line of evidence), Portree's *Mir Hardware Heritage*, Woods Figs. 35–36, and my own looks at R5, R8–R10, R13–R16 and six photos the first pass did not use. Errors are corrected in place and marked "(corrected, §14)"; evidence and verdicts are in §14. Biggest changes:
+- EVA hatch moved onto the ПхО cone, x ≈ 1.0 ± 0.3, as in dossiers 01 and 03.
+- Posts renumbered after OTA/KS87: 7 posts, with 5 and 6 in the ПхО and 7 in the middle of the small zone.
+- Condensate water regeneration moved to the small zone, IV wall, at the table; the onboard computer sits behind the II wall opposite.
+- Bunks are on the upper left and right walls near the aft end.
+- The shower is in the forward part of the large zone.
+- The station has 20–23 windows in all, so about 14 are in the РО, not ">20".
+- The ПрК has 2 portholes.
+- The ПхО free octagon pierced the hull and has been shrunk.
+- Several [A] tags that rested only on Savinykh's diary are now [B].
+
 ## Ten-line summary
 
 1. Orientation [A]: horizontal layout kept from Salyut-6; floor = plane I (az 180°, Earth side: МКФ-6М/КАТЭ-140 ports, science cone rises from it); ceiling = plane III (az 0°); left wall facing the bow = plane II (az 90°); right wall = plane IV (az 270°), per Dzhanibekov 9 Jun 1985 («та панель, которая находится по правому борту… Это — четвертая плоскость»); the crew at пост № 1 face the bow.
-2. Volumes and hatches: ПхО x 0.3–3.0, ≈7 m³ (8 m³ on Salyut-6); РО x ≈3.0–11.3, 39 m³ ("a room with about 16 m² of floor"); ПрК Ø2.0 × 1.6 m (1.3 m in BH) inside the АО; front, РО–ПхО and РО–ПрК hatches on the axis, EVA hatch in the ПхО side wall at az ≈270°, x ≈2.1; all clear Ø0.8 m [A].
-3. Small zone (Ø2.9, x 3.4–6.9), front to aft: пост № 1 under the РО–ПхО hatch (console, «Глобус», signal panel); two light removable bicycle-type seats (commander left/II, flight engineer right/IV, «Дельта» panel to his right); the table with food heater and water tap; a 50 L +3 °C refrigerator; two astro-orientation posts with floor ports.
-4. Large zone (Ø4.15, x 8.1–10.8): unpressurised science cone (ОНА) rising from the floor at x ≈9.2 with the treadmill beside it; shower stowed on the ceiling by the cone; two sleeping places and food containers on the ceiling; three more posts; aft, two standardised airlocks (ceiling on Salyut-6, a "left" one named on Salyut-7) and the toilet behind a zipped rubber curtain at the aft bottom.
-5. ПхО: 7 windows (≈360° view) incl. one UV window and the large astronomy port; attitude hand controllers on the left wall and the ceiling; small portable tables; two Orlan suits (side by side, facing aft, July 1984); EVA control panel (white, marked «2»); umbilical sockets; «КВД РО-ПхО» equalisation valve.
+2. Volumes and hatches: ПхО x 0.3–3.0, ≈7 m³ (8 m³ on Salyut-6); РО x ≈3.0–11.3, 39 m³ ("a room with about 16 m² of floor"); ПрК Ø2.0 × 1.6 m (1.3 m in OTA, copied by BH) inside the АО. The front, РО–ПхО and РО–ПрК hatches are on the axis, clear Ø0.8 m [A]. The EVA hatch is on the CONE of the ПхО at x ≈1.0 ± 0.3, az ≈270°, clear Ø0.8 [B] (corrected, §14; was x ≈2.1 on the cylinder).
+3. Small zone (Ø2.9, x 3.4–6.9), front to aft:
+   - пост № 1 under the РО–ПхО hatch (console, «Глобус», signal panel), with air regenerators and cooler-dryers (ХСА) to its left and right;
+   - two light removable bicycle-type seats: commander left (II), flight engineer right (IV), «Дельта» panel to his right;
+   - the table with food heater, drinking-water container and tap;
+   - the condensate water-regeneration units on the right (IV) wall beside the table, the onboard computer behind the left (II) panels (corrected, §14);
+   - post 7 mid-zone;
+   - a 50 L +3 °C refrigerator, place unknown;
+   - post 2 (astro, two floor ports) at the aft end, close to the cone.
+4. Cone and large zone (x 6.9–10.8):
+   - post 4 on the cone-zone floor (two ports, one with МКФ-6М);
+   - the cycle ergometer on the ceiling near it [D];
+   - the shower in the forward large zone;
+   - the unpressurised science cone (ОНА) rising from the floor at x ≈9.2, with the treadmill beside it;
+   - two bunks on the upper left and right walls near the aft end (corrected, §14);
+   - post 3 low near the aft end;
+   - two standardised airlocks on the upper aft side (a "left" one named on Salyut-7);
+   - the toilet behind a zipped curtain at the aft bottom.
+5. ПхО:
+   - 7 windows (≈360° view), incl. one UV window and the large astronomy port;
+   - posts 5 and 6: astro-instruments on windows, with attitude hand controllers on the left wall and the ceiling [A] (corrected, §14);
+   - small portable tables;
+   - two Orlan suits (side by side, facing aft, July 1984);
+   - EVA control panel (white, marked «2»);
+   - umbilical sockets;
+   - light cream quilted lining [C];
+   - «КВД РО-ПхО» equalisation valve.
 6. Finish: Salyut-6's soft bright cloth gave way to washable "leather" [A]; ceiling white [A]; Konovalov (trainer) gives left apple green, right beige [B], photos show green on the right (IV) and beige on the left (II): conflict K1, resolved if he described the room facing aft as one enters [D]; measured [C]: bulkhead pale sage ≈#bfc9b3, pads beige ≈#c2b296, small-zone floor pale aqua ≈#8cbec9, maroon-red seats with white piping, maroon-brown/cream hatch rims.
-7. Windows: >20 in the РО (23 on Salyut-6), 7 in the ПхО, ≥1 aft-facing in the ПрК; two 14 mm quartz panes, thin removable inner glass, inner shutters and plugs (шторки, заглушки), electrically driven transparent outer covers on the main windows, hoods; positions of individual windows unknown.
+7. Windows (corrected, §14):
+   - 20–23 for the whole station (Salyut-6 had 23), so ≈14 in the РО [B]/[D]; OFF's ">20 in the РО" is the outlier;
+   - 7 in the ПхО and 2 in the ПрК (at least one aft-facing);
+   - two quartz panes (14 mm each [B]); thin removable inner glass;
+   - inner shutters and plugs (шторки, заглушки); electrically driven transparent outer covers on the main windows; hoods;
+   - individual positions only partly known.
 8. Lighting and air [A]: same lamp count as Salyut-6 but rearranged, brighter and balanced for colour film; daylight lamps at every post, box lamps on the ceiling chamfers, round spotlights, sockets for portable lamps; quieter fans with dust collectors; air flows from пост № 1 aft and back along both sides, 0–0.32 m/s measured, weakest at the sleeping places.
 9. June 1985: 8 Jun dark, silent, no power, ПхО +3…+4 °C, 693 mm Hg; plugs and a floor shutter opened for daylight, torches at night; clean, dry, fastened, crackers taped to the table; 10 Jun frost on windows and on metal near the hull; 11 Jun light at пост № 1; 14 Jun windows fogged; 16 Jun «Родник» thawing; 19 Jun +15 °C and the crew back on the ceiling sleeping places.
-10. Weakest points: K1 wall colours; no lamp count; x and az of posts, airlocks, windows and sleeping places are [D]; ПрК 1.6 vs 1.3 m; no dimensioned Salyut-7 interior drawing.
+10. Weakest points:
+    - K1 wall colours: the text says the opposite of the photos;
+    - no lamp count;
+    - the order of the posts is now known [B], but every x and az is [D];
+    - ПрК 1.6 vs 1.3 m;
+    - the cycle ergometer's place;
+    - no dimensioned Salyut-7 interior drawing.
 
 ## 1. Conventions and interior orientation
 
@@ -37,10 +82,10 @@ No dimensioned drawing of the Salyut-7 interior was found. Every interior x, azi
 | Claim | Evidence | Conf. |
 |---|---|---|
 | Horizontal layout | ALE: "The horizontal layout, in which the 'floor' and 'ceiling' are parallel to the station's longitudinal axis, has been preserved in the 'Salyut-7'". BH: "The floor, ceiling and walls are in different colors to make it easy for the cosmonaut to orient himself"; some exercise and sleeping equipment is "on the ceiling" | [A] |
-| Floor = Earth side = plane I | OFF cutaway draws МКФ-6М (item 16) on the floor. Salyut-6 had the МКФ-6М and КАТЭ-140 view ports in the floor (Woods Fig. 35; CRS: "On the 'floor' of this section are the MKF-6M and KATE-140 cameras"). MHH: the science cone opens "on the bottom", which is why there is no fourth array. The ОНА opening is at az 180 (01) and the cone rises from the floor in OFF and SG | [A] |
-| Right wall facing the bow = plane IV | Dzhanibekov to the ground, 9 Jun 1985 (SAV): «та панель, которая находится по правому борту, ее солнечные батареи направлены вниз. Это — четвертая плоскость». Three RGANTD sheets put IV at az 270 (01) | [A], two independent lines; this upgrades dossier 01's [B] handedness and outvotes its conflicting porthole sheet |
+| Floor = Earth side = plane I | OFF cutaway draws МКФ-6М (item 16) on the floor. Salyut-6 had the МКФ-6М and КАТЭ-140 view ports in the floor (Woods Fig. 35; CRS: "On the 'floor' of this section are the MKF-6M and KATE-140 cameras"). OTA (Soviet text, independent of these): post No. 4, "in the lower central portion of the operations section near the conical shell", has two portholes, one carrying the МКФ-6М; the infrared vertical and the other Earth sensors sit "outside the lower portion" (§14 #1). MHH: the science cone opens "on the bottom", which is why there is no fourth array. The ОНА opening is at az 180 (01) and the cone rises from the floor in OFF and SG | [A] |
+| Right wall facing the bow = plane IV | Dzhanibekov to the ground, 9 Jun 1985 (SAV): «та панель, которая находится по правому борту, ее солнечные батареи направлены вниз. Это — четвертая плоскость». The quote is verbatim in SAV ch. 3; «панель» there means the outer solar ARRAY, and the talk is about how the arrays stood during the fly-around (§14 #2). Three RGANTD sheets put IV at az 270 (01) | [A], two independent lines; this upgrades dossier 01's [B] handedness and outvotes its conflicting porthole sheet |
 | "Left" means facing the bow | Berezovoy in KON: "on the left side, in case we are looking toward the bow of the station (from now on, we will use 'left' when we mean this side)" | [B] |
-| Crew at пост № 1 face the bow; console under the hatch | SG (Salyut-6): "almost immediately in front of the access hatch, is the station's central control post… Directly in front of us is the central panel". OFF: «В передней части отсека у люка для перехода в ПО расположен центральный пост управления». Photos R5, R7, R9 show the hatch with its lid above the console | [A] |
+| Crew at пост № 1 face the bow; console under the hatch | SG (Salyut-6): "almost immediately in front of the access hatch, is the station's central control post… Directly in front of us is the central panel". OFF: «В передней части отсека у люка для перехода в ПО расположен центральный пост управления». MHH (Mir): "Mir's control console faces the forward docking unit, as on earlier DOS-type Salyuts". Photos R5, R7, R9 show the hatch with its lid above the console | [A] |
 
 ## 2. Compartments, stations and free cross-sections
 
@@ -48,16 +93,16 @@ No dimensioned drawing of the Salyut-7 interior was found. Every interior x, azi
 |---|---|---|---|---|---|
 | Front docking unit and tunnel | 0.00–0.30 | tunnel | hatch clear Ø0.8 [A] | circle Ø0.8 | — |
 | ПхО cone | 0.30–1.30 | ≈1.35 → 2.0 | ПО «цилиндро-конической формы», total length with docking unit 3 m [B] | cone from Ø0.9 up to the cylinder section | ≈2.0 |
-| ПхО cylinder | 1.30–3.00 | 2.0 | Ø2 m, 1.7 m long; free volume of the whole ПО ≈7 m³ (OFF); ≈8 m³ on Salyut-6 (SG) | octagon 1.60 wide × 1.65 high: floor −0.80, ceiling +0.85, walls ±0.80, 45° chamfers with 0.20 legs; area 2.56 m² | 4.4 (ПхО total ≈6.4 vs 7 [B]) |
+| ПхО cylinder | 1.30–3.00 | 2.0 | Ø2 m, 1.7 m long (OFF; OTA "cylindrical (2 m diameter)"); free volume of the whole ПО ≈7 m³ (OFF); ≈8 m³ on Salyut-6 (SG, BH) | octagon 1.56 wide × 1.60 high: floor −0.78, ceiling +0.82, walls ±0.78, 45° chamfers with 0.32 legs; area 2.29 m²; corners at R ≤0.94 (corrected, §14 #6: the first octagon, ±0.80/−0.80/+0.85 with 0.20 legs, put its upper corners at R 1.03–1.04, outside the Ø2.0 hull) | 3.9 (ПхО total ≈5.9 vs 7 [B]; the official figure suggests a thin lining, so do not shrink further) |
 | РО front dome | 3.00–3.40 | 2.0 → 2.9 | hatch «в центре сферической оболочки», clear Ø0.8 [B] | flat lined bulkhead face at x ≈3.25 around the hatch | ≈0.5 |
-| Small zone | 3.40–6.90 | 2.9 | Ø2.9 × 3.5 m (OFF) | octagon 1.70 × 1.95: floor −0.95, ceiling +1.00, walls ±0.85, chamfers 0.35; area 3.07 m². Depth behind the lining: floor 0.48, ceiling 0.43, walls 0.58 | 10.7 |
+| Small zone | 3.40–6.90 | 2.9 | Ø2.9 × 3.5 m (OFF; OTA) [A] | octagon 1.70 × 1.95: floor −0.95, ceiling +1.00, walls ±0.85, chamfers 0.35; area 3.07 m². Depth behind the lining: floor 0.48, ceiling 0.43, walls 0.58. Check on R5 [C] (scale: hatch rim outer Ø ≈0.88 m; the walls end ≈0.3 m nearer the camera than the hatch): free width where the walls meet the forward bulkhead ≈1.5–1.65 m; ceiling ≈+1.0 above the axis. Consistent | 10.7 |
 | Cone zone | 6.90–8.10 | 2.9 → 4.15 | cone 1.2 m (OFF) | linear blend of the two octagons; the floor steps down (OFF cutaway) | 6.8 |
 | Large zone | 8.10–10.80 | 4.15 | Ø4.15 × 2.7 m (OFF) | octagon 3.10 × 2.90: floor −1.45, ceiling +1.45, walls ±1.55, chamfers 0.60; area 8.27 m² | 22.3 gross; 18.5 net of the ОНА housing (≈3.8) |
 | РО aft dome | 10.80–≈11.30 | 4.15 → 2.0 | «торцевые поверхности отсека образованы сферическими оболочками» | lined aft bulkhead face at x ≈10.9, with the ПрК hatch in its centre | ≈1.5 |
-| ПрК | ≈11.30–12.90 | 2.0 max | Ø2 m, 1.6 m long, welded to the aft dome of the РО (OFF); 1.3 m (BH) | circle Ø1.7 | ≈3 |
+| ПрК | ≈11.30–12.90 | 2.0 max | Ø2 m, 1.6 m long, welded to the aft dome of the РО (OFF); "2 m in diameter with a total length 1.3 m" (OTA, Soviet-supplied; BH copies it) (corrected, §14 #30); an air line runs through it to the aft ship (OTA) | circle Ø1.7 | ≈3 |
 | Aft docking unit | 12.90–13.40 | — | hatch clear Ø0.8 [A] | — | — |
 
-- Volume check: 10.7 + 6.8 + 18.5 + 0.5 + 1.5 = 38 m³, against the official РО free volume of 39 m³ [B]. SG gives "about 40 cubic meters" and compares it to "a room with a floor area of about 16 square meters".
+- Volume check: 10.7 + 6.8 + 18.5 + 0.5 + 1.5 = 38 m³, against the official РО free volume of 39 m³ [A] (OFF 39; SG "about 40 cubic meters", compared to "a room with a floor area of about 16 square meters"). OFF's 74 m³ "by the inner contours" also checks: the hull geometry gives ≈22.5 + 11.5 + 35.6 + ≈4 for the domes = 74 m³ (§14 #12).
 - A "2.5 m ceiling height" sometimes seen in retellings is just 40 m³ divided by 16 m². It is not a measured dimension: do not use it.
 - OFF's РО length of 9.1 m does not fit the project frame (x 3.0 → ≈11.3 = 8.3 m). Dossier 01 already rejects OFF's 9.1 m and 3.5 m chain; keep the 01 stations.
 - The ОНА (отсек научной аппаратуры) is unsealed [A]:
@@ -75,19 +120,21 @@ Russian: OFF calls it ПО. It is the airlock for EVAs, the observation room, an
 |---|---|---|---|---|---|---|---|
 | P1 | Front hatch in the docking unit (люк стыковочного агрегата) | 0.0–0.3 | axis | clear Ø0.8 | bare metal | [A] size | 01; OFF |
 | P2 | Windows on the forward cone | ≈0.6–1.2 | two high on the cone, roughly az 30 and 330 as seen in R13 | glass Ø≈0.25 in a metal ring; hinged round cover | bare-metal rings, grey covers | [C] | R13 |
-| P3 | Windows, total: 7 ("almost a full 360° view" in gravity-gradient attitude; instruments can be "stuck onto" them) | 0.6–2.9 | all round | Ø0.23 typical (01) | — | [B] | KON (BH copies the sentence under the wrong compartment) |
+| P3 | Windows, total: 7 ("almost a full 360° view" in gravity-gradient attitude; instruments can be "stuck onto" them; "Some carry instruments for astro-orientation", OTA) | 0.6–2.9 | all round; exterior candidates from 01: a dark 2 × 3-pane gridded hood ≈0.5 × 0.6 at x ≈2.0–2.6, az ≈300–330 [C] | Ø0.23 typical (01) | thick metal ring with a hinged round cover (soyuz-t-13_1, R13) [C] | [A] (corrected, §14 #7) | KON; OTA; KS87 «семь иллюминаторов» (BH copies KON under the wrong compartment) |
 | P4 | UV-transparent window (one of two on the station) | ? | ? | — | — | [A] exists | KON, BH, MHH |
-| P5 | Large astronomy porthole | ? | ? | larger than Ø0.23 [D] | — | [B] | MHH |
+| P5 | Large astronomy porthole | ? | ? | larger than Ø0.23 [D]; candidate: the large port with a gold-anodised bolted ring, clear Ø ≈0.4 [D], beside an instrument on a second port in R21 (1982, French mission) | gold ring, bolt circle [C] if R21 shows it | [B] exists / [D] identification | MHH; R21 |
 | P6 | Window plugs (заглушки) | — | on the windows | — | — | [B] | SAV: removed on 8 Jun 1985 to let daylight in |
-| P7 | Attitude hand controllers (two control knobs) | ≈1.5–2.8 [D] | one on the LEFT wall (II), one on the CEILING (III) | grip ≈0.15 [D] | — | [B] | KON |
+| P7 | Attitude hand controllers (two control knobs); with the astro-instruments on the windows and their control panels they form posts No. 5 and 6 (OTA, KS87) | ≈1.5–2.8 [D] | one on the LEFT wall (II), one on the CEILING (III) | grip ≈0.15 [D] | — | [A] two posts with knobs (OTA, KS87, KON) / [B] sides (KON) (corrected, §14 #8) | KON, OTA, KS87 |
 | P8 | Work places with small portable tables | — | sockets on the walls | ≈0.4 × 0.3 [D] | — | [B] | KON |
 | P9 | Two suits (скафандр, OFF item 21): «Орлан-Д» 1982–84 (№45 red, №46/№47 blue), «Орлан-ДМ» 1985–86 (№10 red, №8 blue) (03) | ≈1.6–2.4 | July 1984 (EVA preparations): upright, side by side, facing aft, backs toward the forward cone, either side of the axis | ≈0.7 wide × 1.9 tall | white, coloured stripes | [A] stowed in the ПхО (OFF, SG, KON, 03) / [C] posture | R13; 03 |
 | P10 | EVA control panel (пульт управления системой выхода в открытый космос, OFF item 20; SG: "airlock control panels") | ≈2.3–2.9 | left wall (II) [D]: R13 shows a grey keyed panel there | ≈0.4 × 0.3 [D] | R14: white panel marked with a large «2»; R13: grey panel with rotary switches and a keypad | [B] exists / [C] look / [D] place | OFF, SG, R13, R14 |
-| P11 | EVA hatch (люк выхода в открытый космос, OFF item 22) | 1.7–2.5 (centre 2.1 ± 0.4) | az 270 ± 20 (right wall, IV) | clear Ø0.8; ring outer Ø≈1.0 | inside: lid with a central mechanism [D]; outside the ring is gold-orange (01); opens inward | [A] size / [B] inward / [C] az / [D] x | 01, 03, OFF |
+| P11 | EVA hatch (люк выхода в открытый космос, OFF item 22) | centre 1.0 ± 0.3, in the forward CONE; the hatch face is tilted ≈18° forward from radial (corrected, §14 #9; was 1.7–2.5 on the cylinder) | az 270 ± 20 (IV side; disputed, see 01/03: WtO "port side") | clear Ø0.8 [B] (only OFF gives it for this hatch); ring outer Ø≈1.0 | inside: lid with a central mechanism [D]; outside the ring is gold-orange (01); opens inward | [B] size / [B] x (OTA "a hatch in the conical envelope of the transit section … to allow the crew to exit into space"; KS87 «на ее [конической оболочки] боковой поверхности») / [B] inward / [C] az | 01, 03, OFF, OTA, KS87 |
 | P12 | Electrical-umbilical sockets (электрофал) and suit test system | — | near P11 [D] | — | — | [A] sockets (03) / [B] test system (KON) | 03, KON |
 | P13 | Other equipment: thermal control, life support, science apparatus, cameras, biology blocks | — | behind lining | — | — | [B] | OFF |
 | P14 | Salyut-6 ПхО contents: astro-photography camera, ventilation blower, sextant port, horizon-studies station, storage container | — | — | — | — | [B] for Salyut-6 | Woods Fig. 34 (R2) |
-| P15 | Lining | — | all | — | light grey and white panels, bare-metal window rings, beige padded rolls | [C], weak | R13, R14 |
+| P15 | Lining | — | all | — | light cream-white quilted (puckered) fabric on the walls (R21 1982, R22 1985); light grey and white panels; bare-metal window rings; tan padded rolls across the upper cone (R13; light-brown ones also in R20, location not proven) | [C], two photos three years apart (added, §14 #36) | R13, R14, R21, R22 |
+| P16 | Lamps | ≈2.0–2.8 [D] | upper wall | rectangular box lamp ≈0.2 × 0.12 with a grille over the diffuser [C] | white, lit | [C] (added, §14) | R22 |
+| P17 | Suit servicing (1985) | ≈1.6–2.8 | — | one suit lies across the compartment with its backpack door open while the other stands upright facing the camera | — | [C] (added, §14) | R22 |
 
 - On 2 Aug 1985 Savinykh called the ПхО «тесновато» (cramped) with two suited men. When the EVA hatch opened, all the loose debris went out with the air: cellophane scraps, strings, bits of foam, dust and a long-lost screwdriver (SAV).
 
@@ -109,34 +156,38 @@ Russian: OFF calls it ПО. It is the airlock for EVAs, the observation room, an
 |---|---|---|---|---|---|---|---|
 | C1 | Central console (центральный пульт управления, OFF item 19), facing aft | 3.25–3.6 | lower forward bulkhead under the hatch, az 135–225; side wings up both walls | ≈1.5 wide × 0.5–0.6 high below the hatch; side panels up to y ≈+0.6 | grey panels with keys, small screens and signal lamps | [A] position / [C] look | OFF, SG, R5, R7, R9 |
 | C2 | «Глобус» Earth-position indicator and a green/yellow/red signal panel beside it | 3.3–3.5 | upper left of the central panel | globe Ø≈0.15 | — | [B], Salyut-6 | SG |
-| C3 | Contents of post 1 (ref 525 of BH): command-signal devices; two indicators (attitude to the Earth; execution of automatic programmes); optical instruments for visual attitude control; onboard-computer panel; information unit; part of air-composition control; coolers and dryers of the thermal-control system | 3.25–4.4 | both walls | — | — | [B] | BH |
+| C3 | Contents of post 1 (ref 525 of BH): command-signal devices; two indicators (attitude to the Earth; execution of automatic programmes); optical instruments for visual attitude control; onboard-computer panel; information unit; part of air-composition control; coolers and dryers of the thermal-control system. OTA (Salyut-6): two working places with chairs, communications, control panels, an attitude lever, optical sights and "portholes with no equipment"; "To the left and right of the control panel are the regenerator cartridges … as well as the refrigeration and drying units"; "Near the forward end … beyond control panel No. 1 are the gyroscopic instruments … mounted on a rigid frame". KS87 adds the «Строка» teleprinter at the commander's place | 3.25–4.4; gyro frame behind the console at ≈3.0–3.4 | both walls; regenerators and ХСА in the II and IV walls beside the console | — | — | [A] (BH; OTA/KS87) (corrected, §14 #3) | BH, OTA, KS87 |
 | C4 | Side panels: life-support control on the left, refuelling with a propulsion mimic diagram on the right | 3.3–4.2 | II left, IV right | — | — | [B], Salyut-6 | SG |
 | C5 | Lighting control panel (пульт освещения) with toggle switch, and the clock (часы на пульте) | 3.3–3.6 | at the main post | — | — | [B] | SAV 8 Jun and 14 Jun 1985 |
-| C6 | Two seats (Salyut-6: swivel or aircraft-type chairs) | 3.9–4.3 | floor; commander left (az ≈120), flight engineer right (az ≈240) | pad ≈0.30 × 0.30 on a post ≈0.35 high; backrest ≈0.30 × 0.35; removable | maroon-red leatherette with white piping: 1982 maroon-brown; 1985 faded ≈#a45752 / #96564f | [A] light, removable, bicycle type (KON, ALE, FD) / [B] sides (KON) / [C] colour | KON, ALE, FD, R9, R15 |
+| C6 | Two seats (Salyut-6: swivel or aircraft-type chairs) | 3.9–4.3 | floor; commander left (az ≈120), flight engineer right (az ≈240) | pad ≈0.30 × 0.30 on a post ≈0.35 high; backrest ≈0.30 × 0.35; removable | maroon-red leatherette with white piping: 1982 maroon-brown (R10); 1985 faded ≈#a45752 / #96564f (R15); R24 (1986, probably Salyut-7, not proven) shows the same red pads, one wrapped in a black-and-white twisted cord | [A] light, removable, bicycle type (KON, ALE, FD) / [B] sides (KON) / [C] colour | KON, ALE, FD, R9, R10, R15, R24 |
 | C7 | «Дельта» navigation control panel | 3.5–4.3 | right of the flight engineer's seat (IV) | — | — | [B] | KON; OFF (Дельта standard on Salyut-7) |
-| C8 | Leg restraint: rubber cord around the whole lower perimeter of the main panel | 3.5–3.7 | floor edge of C1 | cord Ø≈0.01 | black [D] | [B] | KON |
+| C8 | Leg restraint: rubber cord around the whole lower perimeter of the main panel | 3.5–3.7 | floor edge of C1 | cord Ø≈0.015 | black [D]; R24 (probably Salyut-7, 1986) shows a twisted black-and-white cord at the console | [B] exists / [D] look | KON, R24 |
 | C9 | Protective gratings over the panels | — | all panels | — | — | [B] | KON |
 
 ### 4.3 Table and galley, x ≈4.4–5.6
 
 | ID | Item | x (m) | Wall / az | Size (m) [D] | Colour / finish | Conf. | Source |
 |---|---|---|---|---|---|---|---|
-| T1 | Table (стол для приёма пищи); also a workbench (BH) | 4.5–5.1 | free-standing on the floor centre, immediately behind пост № 1 | top ≈0.6 × 0.45, about 0.75 above the floor | white top ≈#d0ccc3 (1985); recesses for cans and tubes (R7) | [A] place (OFF, SG) / [C] look | OFF, SG, BH, R7, R15 |
+| T1 | Table (стол для приёма пищи); also a workbench (BH) | 4.5–5.1 | free-standing on the floor centre, immediately behind пост № 1 | top ≈0.6 × 0.45, about 0.75 above the floor | white top ≈#d0ccc3 (1985); recesses for cans and tubes (R7); white pedestal with a small brown pouch on its front (R10, R15) | [A] place (OFF, SG, OTA "Between post Nos. 1 and 2 in the small diameter end"; KS87) / [C] look | OFF, SG, OTA, KS87, BH, R7, R10, R15 |
 | T2 | Food heater (подогреватель пищи): a "range" in the table, two heaters | at T1 | — | — | — | [A] | OFF, BH |
 | T3 | Cold-water tap of the «Родник» line ("the 'kitchen' and a faucet"); the two «Родник» tanks (>400 L) are in the АО | at T1 | — | — | — | [B] tap (ALE) / [A] tanks in the АО (ALE, FD) | ALE, FD |
-| T4 | Hot water from the atmospheric-moisture condensate regeneration system; the crew called the dispenser «самовар» | near T1 [D] | — | — | — | [B] | ALE; SAV |
-| T5 | Drinking-water tank (бак с питьевой водой, OFF); spherical on Salyut-6 (SG). In June 1985 there were also two small portable containers of frozen water (SAV) | near T1 | — | Ø≈0.4 [D] | — | [B] | OFF, SG, SAV |
+| T4 | Hot water from the atmospheric-moisture condensate regeneration system; the crew called the dispenser «самовар» | at T1 | dispenser on the IV wall beside the table (see T9) [B] | — | — | [A] (ALE, OTA) / [B] place | ALE; OTA; SAV |
+| T5 | Drinking-water tank (бак с питьевой водой, OFF); spherical on Salyut-6 (SG); "A drinking water container is attached to the table" (OTA). In June 1985 there were also two small portable containers of frozen water (SAV) | at T1, fixed to the table | — | Ø≈0.4 [D] | — | [A] (OFF, SG, OTA) | OFF, SG, OTA, SAV |
 | T6 | Refrigerator (бортовой холодильник): 50 L, +3 °C. OFF also lists «шкафы-холодильники» in the aft part (K15) | 5.1–5.6 [D] | wall | ≈0.5 × 0.45 × 0.45 [D] | — | [A] exists (FD, OFF) / [D] place | FD, OFF |
 | T7 | Library (библиотечка), tape recorder (магнитофон «Весна»); later the «Нива» TV system | small zone | — | — | — | [B] | OFF, SAV |
 | T8 | Food cupboards, left and right | 4.5–6.5 | II and IV | — | — | [B], Salyut-6 | CRS |
+| T9 | Water regeneration from atmospheric condensate (СРВ-К): "Along the right side in this area is the system which regenerates water from atmospheric moisture condensate. The cosmonauts obtain hot and cold water from this system" (OTA); «Рядом со столиком на боковой стенке» (KS87). It includes the purification block of 5 columns of 1.5 L each (BH), the dispensing and heating unit («самовар») and the condensate pump. On 17 Jun 1985 Savinykh opened «панели по правому борту» to replace the burst column block (SAV) | 4.4–5.6 [D] | IV wall (right facing the bow), behind removable panels; tap and dispenser on the panel face | column block ≈0.4 × 0.3 × 0.2 [D] | — | [A] place by the table (OTA, KS87) / [A] right side (OTA, SAV) (added, §14 #18) | OTA, KS87, SAV, BH |
+| T10 | Onboard computer (БЦВК) units: "Behind the interior panels on the left side is the onboard computer apparatus"; «На противоположной стене размещена аппаратура бортового вычислительного комплекса. Здесь же имеется специальная укладка с бортовым инструментом и столик для проведения профилактических и ремонтных работ» | 4.4–5.6 [D] | II wall, behind panels; tool stowage on the same wall | — | — | [B] (OTA and KS87 are one press-kit family) (added, §14 #19) | OTA, KS87 |
+| T11 | Post No. 7: science-equipment control panels and the water-regeneration control; "Control panels are mounted on the interior to the left and right; the cosmonaut who works here is restrained in a reinforced seat" | 5.0–6.0 [D] | II and IV panels, mid small zone | — | — | [B] (added, §14 #14) | OTA, KS87 |
 
 ### 4.4 Rest of the small zone and the cone zone, x 5.6–8.1
 
 | ID | Item | x (m) | Wall / az | Size (m) [D] | Colour / finish | Conf. | Source |
 |---|---|---|---|---|---|---|---|
-| S1 | Two astro-orientation posts (OFF). BH places Post 2 ("astro-orientation and astro-navigational instruments") in the "lower part" | 5.4–6.9 | floor windows and ceiling | — | — | [B] / [D] x | OFF, BH |
-| S2 | МКФ-6М multispectral camera (OFF item 16) and КАТЭ-140 port. On Salyut-6 both were in the floor at the aft end of the small cylinder (Woods Fig. 35) | 6.3–7.6 | floor, az 180 | camera ≈0.6 × 0.5 × 0.5 | grey drums in the OFF cutaway | [A] floor / [C] x | R1, R3, CRS |
-| S3 | Cycle ergometer (велоэргометр): "located on the ceiling, upside down" (BH); on the small-cylinder ceiling on Salyut-6 (Woods). OFF lists it with the aft equipment (K3) | 5.5–6.3 recommended | ceiling, az 0 | ≈0.6 × 0.4 × 0.4 | — | [B] ceiling / [D] x | BH, R3, OFF |
+| S1 | Post No. 2 (астропост): "also in the lower, small diameter portion of the operations section, closer to its conical portion … equipped with communications equipment, an orientation control panel, and astro-instruments (installed on two portholes)" (OTA); «В конической части … находится второй пост … Астроприборы установлены на двух иллюминаторах» (KS87); "lower part" (BH). OFF counts two astro posts in the front part of the РО (K13) | 6.3–7.5 (corrected, §14 #15; was 5.4–6.9) | floor, two ports at az ≈180 ± 30 [D] | — | — | [B] place / [D] x | OTA, KS87, BH, OFF |
+| S2 | МКФ-6М multispectral camera (OFF item 16) and КАТЭ-140 port. On Salyut-6 both were in the floor at the aft end of the small cylinder (Woods Fig. 35). OTA: the МКФ-6М sits on "one of the two portholes at post No. 4", and the porthole's electrically driven outer cover is "outside the conical portion" | 6.9–7.8 (corrected, §14 #16; was 6.3–7.6) | floor of the cone zone, az 180 | camera ≈0.6 × 0.5 × 0.5 | grey drums in the OFF cutaway | [A] floor / [B] cone zone / [C] x | R1, R3, CRS, OTA |
+| S3 | Cycle ergometer (велоэргометр): "located on the ceiling, upside down" (BH); on the small-cylinder ceiling on Salyut-6 (Woods). "Near post No. 4 is the system … a bicycle ergometer" (OTA, so by the cone); KS87 and OFF put it in the large zone (K3) | 6.5–7.8 recommended (corrected, §14 #23; was 5.5–6.3) | ceiling, az 0 | ≈0.6 × 0.4 × 0.4 | — | [B] ceiling / [D] x, disputed | BH, R3, OTA, KS87, OFF |
+| S7 | Post No. 4: "in the lower central portion of the operations section near the conical shell. Here is the equipment used for most of the medical experiments, still and motion picture cameras, and the scientific apparatus control panel … cosmonaut restrainers and communications equipment"; "On the left and right sides near post No. 4 are the refrigeration and drying units of the temperature control system, the onboard radio apparatus, electronic units of the orientation system" (OTA; KS87 the same) | 6.9–8.1 | floor of the cone zone; ХСА and radio units in the II and IV walls | — | — | [B] (moved here from L4, corrected, §14 #14) | OTA, KS87, BH |
 | S4 | Body-mass meter (измеритель массы тела): aft end of the small cylinder on Salyut-6; installed on Salyut-7 on 19 Jun 1985 | 6.4–6.9 [D] | wall | — | — | [B] | Woods Fig. 35; SAV |
 | S5 | Behind the lining (Salyut-6): gyros, oxygen-regenerator compartment, solar-array drives (3) at the array station x ≈5.3 | 4–6.9 | — | — | — | [B], Salyut-6 | Woods Fig. 35 |
 | S6 | Floor step from −0.95 down to −1.45 through the cone zone; handrails along it | 6.9–8.1 | floor | — | — | [C] | R1 |

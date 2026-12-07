@@ -58,15 +58,14 @@ export const CAPABILITIES = {
     en: 'Sun shadow: penumbra from the solar disk, widening with occluder height (PCSS)',
     status: 'ready',
     support: (q) =>
-      q === 'low'
-        ? fallback('8 + 16 выборок вместо 16 + 32; ближе 3 м тексель 2,8 мм, и полутень от заслонок ниже 0,6 м шире настоящей (на «Высоком» — ниже 0,25 м)')
-        : full,
+      q === 'low' ? fallback('8 + 16 выборок вместо 16 + 32: полутень зернистее') : full,
   },
   'shadow.nested': {
     ru: 'Вложенные уровни теней: каскады, подогнанные к виду, и карта всего комплекса',
     en: 'Nested shadow levels: view-fitted cascades and a whole-complex map',
     status: 'ready',
-    support: (q) => (q === 'low' ? fallback('один каскад до 3 м и карта комплекса 2048² вместо двух-трёх каскадов') : full),
+    support: (q) =>
+      q === 'low' ? fallback('два каскада до 4 м и карта комплекса 2048²: дальше 4 м тексель 17,8 мм вместо 8,9 мм на «Высоком»') : full,
   },
   'aa.temporal': {
     ru: 'Временное сглаживание и масштабирование',

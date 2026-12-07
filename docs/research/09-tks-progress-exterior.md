@@ -20,7 +20,7 @@ Topic key `tks-progress`. Units: metres, degrees, kilograms, seconds, newtons. S
    - 12.5: nose tip;
    - −0.76: probe tip.
 4. **ВА.** A truncated cone with half-angle ≈30–33° [C] and base Ø2.8 (published 2.79 / 2.8 / 2.9 / 3.05). On Kosmos-1443 the НО carried the descent thrusters (РСУ) and parachutes, ending in a solid ТДУ with four nozzles canted back along the cone [B]. The escape tower (АДУ) sat above the ТДУ and was jettisoned during launch, so it was never at Salyut-7.
-5. **TKS arrays.** Two sun-tracking folding wings of 17 m² each [B] at planes II/IV, 6 panels [C], chord ≈2.9 over x 2.8–5.8 [C], tip-to-tip span 16 [A]. A fixed 6 m² panel lies on the tank cover at plane III [B area; C place]. Total 40 m² [A]; 3.5 kW [B] or 2.4 kW average [B].
+5. **TKS arrays.** Two sun-tracking folding wings of 17 m² each [B] at planes II/IV, 6 panels [C], chord ≈2.9 over x 2.9–5.8 [C] (stowed package; deployed root [D]), tip-to-tip span 16 [A]. A fixed 6 m² panel lies on the tank cover at plane III [B area; C place]. Total 40 m² [A]; 3.5 kW [B] or 2.4 kW average [B].
 6. **TKS propulsion.** 8 cylindrical tanks in a 0.55 m annular zone about 4 m long under a «кожух», 3822 kg N2O4/UDMH [A]. 2 × 11Д442 (turbopump-fed; 400–447 kgf = 3.9–4.4 kN each) sit in wedge fairings at planes I and III at the ВА end, canted 37° to the axis [B]. Their nozzles open toward the ВА [C weak + D]. There are 20 × 40 kgf (392 N) RCS thrusters [B]; the only layout evidence is a pair of thruster rosettes on the exhibition model [C].
 7. **Kosmos-1443 vs Kosmos-1686.** 1443 carried a complete ВА 103/4, which landed on 23 Aug 1983 with 350 kg. 1686 (ФГБ 16501 + ВА 103/8) had its retro-rocket and parachute packages replaced by 1255 kg of instruments [B]: «Пион-К» telescope, «Октант» target launchers on the outside of «74П», corner reflectors, МРСФ-ИК, «Озон» and others. MHH gives 15 m for 1686: unresolved.
 8. **TKS on the station.** X_st = −x and θ = θ0 − φ. Default θ0 = 180 [C weak], from a British artwork and MHH Fig. 3-7: the plane-III side (Igla mast, control-post windows, fixed panel) faces the dorsal array, and the wings lie in the plane of the station's lateral arrays. The only flight photo (1986) instead shows a TKS wing within about 20° of dorsal, so roll is an open question.
@@ -344,6 +344,7 @@ Contents behind the shells (not visible, but set the shapes):
 | Docking unit | 0 → 0.22 | axis | — | SSVP active probe as D02, plus two ducted refuelling connectors (UDMH, N2O4) in the collar | [B] | T3 |
 | External propellant ducts | 0.22 → 2.40 along the ГО, continuing over the ОКД | not established | off ≈0.05 | 2 ducts, Ø≈0.05–0.08 [D] | [B] count / [C] look | T3; P1, P2 (several pipes and bundles visible on the mock-ups) |
 | ГО windows | — | — | — | None identified on P1–P3. T4 lists "Windows: Four" for the cargo module, probably a value copied from the Soyuz template | open | T4 |
+
 ## B5. Externally visible differences from Soyuz T (D02)
 
 | # | Progress 7К-ТГ | Soyuz T | Conf. |

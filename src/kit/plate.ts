@@ -22,7 +22,7 @@
 import { Matrix4, ShapeUtils, Vector2, Vector3 } from 'three'
 import { MeshBuilder } from './mesh'
 import { type OutlineVertex, type Profile, type ProfilePoint, outline } from './profile'
-import { type Lod, arcSegments, circleSegments } from './tess'
+import { type Lod, arcSegments, chordTolerance, circleSegments } from './tess'
 
 const HALF_PI = Math.PI / 2
 const TWO_PI = Math.PI * 2
@@ -1642,7 +1642,8 @@ export interface CorrugatedSheetOptions {
 
 /**
  * Гофрированный лист с синусоидальным гофром: гребни идут вдоль X, волна — поперёк (вдоль Z).
- * Лист центрирован по X и Z и лежит впадинами на y = 0; гребни — на y = depth + thickness.
+ * Лист центрирован по X и Z и лежит впадинами на y = 0; гребни — на y = depth + thickness (с точностью
+ * до допуска разбиения). Толщина листа точная: стороны — эквидистанты ломаной средней линии.
  */
 export function corrugatedSheet(builder: MeshBuilder, o: CorrugatedSheetOptions): void {
   positive(o.width, 'Ширина листа')
@@ -1661,20 +1662,52 @@ function corrugatedProfile(o: CorrugatedSheetOptions): Profile {
   // Наименьший радиус кривизны средней линии — у гребней: 1/(A k²). Внутренняя эквидистанта не должна выворачиваться.
   const rhoMin = 1 / (A * k * k)
   if (!(rhoMin > t / 2)) throw new Error('Гофр слишком крутой для этой толщины листа: уменьшите глубину или увеличьте шаг')
-  const perWave = Math.max(8, arcSegments(rhoMin - t / 2, 4 * Math.atan(A * k), lod, 8))
+  // Точки средней линии стоят равномерно по ширине. Их столько, чтобы и общий поворот волны был разбит
+  // по допуску прогиба, и хорда у гребня (радиус стороны листа там rhoMin − t/2) давала стрелку не больше допуска.
+  const inner = rhoMin - t / 2
+  const bySag = Math.ceil(o.pitch / Math.sqrt(8 * inner * chordTolerance(lod)) - 1e-9)
+  const perWave = Math.max(8, arcSegments(inner, 4 * Math.atan(A * k), lod, 8), bySag)
   const segs = Math.max(4, Math.ceil((o.width / o.pitch) * perWave))
+  const xs = new Float64Array(segs + 1)
+  const ys = new Float64Array(segs + 1)
+  for (let i = 0; i <= segs; i++) {
+    xs[i] = -o.width / 2 + (o.width * i) / segs
+    ys[i] = t / 2 + A * (1 - Math.cos(k * (xs[i]! + o.width / 2)))
+  }
+  // Стороны листа — эквидистанты ломаной средней линии на ±t/2 со срезом «на ус» во внутренних точках:
+  // толщина точная на каждом отрезке (смещение по нормалям кривой в точках утончало бы лист между ними).
+  // Торцы — по нормали к кривой.
   const top: OutlineVertex[] = []
   const bottom: OutlineVertex[] = []
   for (let i = 0; i <= segs; i++) {
-    const x = -o.width / 2 + (o.width * i) / segs
-    const y = t / 2 + A * (1 - Math.cos(k * (x + o.width / 2)))
-    const slope = A * k * Math.sin(k * (x + o.width / 2))
-    const len = Math.hypot(1, slope)
-    const nx = -slope / len
-    const ny = 1 / len
+    const x = xs[i]!
+    const y = ys[i]!
+    let mx: number
+    let my: number
+    if (i === 0 || i === segs) {
+      const slope = A * k * Math.sin(k * (x + o.width / 2))
+      const len = Math.hypot(1, slope)
+      mx = -slope / len
+      my = 1 / len
+    } else {
+      let ax = xs[i]! - xs[i - 1]!
+      let ay = ys[i]! - ys[i - 1]!
+      let bx = xs[i + 1]! - xs[i]!
+      let by = ys[i + 1]! - ys[i]!
+      const la = Math.hypot(ax, ay)
+      const lb = Math.hypot(bx, by)
+      ax /= la
+      ay /= la
+      bx /= lb
+      by /= lb
+      // Нормали отрезков (влево от направления +x — вверх) и вектор среза «на ус».
+      const denom = 1 + ay * by + ax * bx
+      mx = (-ay - by) / denom
+      my = (ax + bx) / denom
+    }
     const smooth = i > 0 && i < segs
-    top.push({ x: x + (nx * t) / 2, y: y + (ny * t) / 2, smooth })
-    bottom.push({ x: x - (nx * t) / 2, y: y - (ny * t) / 2, smooth })
+    top.push({ x: x + (mx * t) / 2, y: y + (my * t) / 2, smooth })
+    bottom.push({ x: x - (mx * t) / 2, y: y - (my * t) / 2, smooth })
   }
   // По часовой стрелке: верх слева направо, вниз по правому торцу, низ справа налево, вверх по левому.
   return outline([...top, ...bottom.reverse()], { closed: true, lod })
