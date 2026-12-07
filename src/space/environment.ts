@@ -29,7 +29,7 @@ import { Group, Matrix3, Matrix4, Quaternion, Vector3 } from 'three'
 import type { Camera, Object3D, Scene } from 'three'
 import { Node } from 'three/webgpu'
 import type { LightsNode, NodeBuilder, NodeMaterial, UniformNode, WebGPURenderer } from 'three/webgpu'
-import { Fn, context, dot, float, lights, min, normalWorldGeometry, select, uniform, vec2, vec3, vec4 } from 'three/tsl'
+import { Fn, If, context, dot, float, lights, min, normalWorldGeometry, select, uniform, vec2, vec3, vec4 } from 'three/tsl'
 import {
   AtmosphereContext,
   AtmosphereLight,
@@ -216,6 +216,13 @@ export function sunDiscTransmittance(origin: Vector3, sunDirection: Vector3, out
 
 /** Отношение освещённости от Луны к освещённости от Солнца в полнолуние (как у takram). */
 export const MOON_TO_SUN = 2.5e-6
+
+/**
+ * Порог свечения неба от Луны: множитель Луны (MOON_TO_SUN · фаза) × экспозиция. Небо, освещённое
+ * как Солнцем, не ярче примерно 1e5 кд/м², так что ниже порога вклад Луны в кадре меньше 1e-4 —
+ * его не считаем (днём и в узкую фазу).
+ */
+export const MOON_SKY_MIN = 1e-9
 
 /**
  * Блеск Луны относительно полнолуния по фазовому углу (Allen: m = −12,73 + 0,026·|α| + 4·10⁻⁹·α⁴,
@@ -579,10 +586,13 @@ export class FarEnvironment {
       const directionEcef = ctx.matrixWorldToECEF.mul(vec4(direction, 0)).xyz.normalize().toConst()
       const origin = ctx.cameraPositionUnit.add(ctx.altitudeCorrectionUnit).toConst()
       const solar = getIndirectLuminance(origin, directionEcef, vec2(0), ctx.sunDirectionECEF).toConst()
-      let inscattering: Node<'vec3'> = solar.get('luminance')
+      const inscattering = solar.get('luminance').toVar()
       if (moonScattering) {
-        const lunar = getIndirectLuminance(origin, directionEcef, vec2(0), ctx.moonDirectionECEF)
-        inscattering = inscattering.add(lunar.get('luminance').mul(this.moonSky))
+        // Ветвление по uniform-у: днём и в узкую фазу второй проход по таблицам пропускается.
+        If(this.moonSky.mul(ctx.luminanceScaleUniform).greaterThan(MOON_SKY_MIN), () => {
+          const lunar = getIndirectLuminance(origin, directionEcef, vec2(0), ctx.moonDirectionECEF)
+          inscattering.addAssign(lunar.get('luminance').mul(this.moonSky))
+        })
       }
       let luminance: Node<'vec3'> = vec3(0)
       for (const part of parts) luminance = luminance.add(part.background!(direction))

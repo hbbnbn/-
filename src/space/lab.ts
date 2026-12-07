@@ -17,6 +17,8 @@
  *   probe=x,y;x,y           пиксели замера (пиксели буфера от левого верхнего угла); центр кадра — всегда;
  *   near=1                  пластины на 1, 10 и 100 м: перспектива не должна их менять;
  *   earth=test              серый эллипсоид WGS-84 (альбедо 0,3) со светом атмосферы и дымкой;
+ *   sun=test                диск Солнца в фоне (средняя яркость диска, без потемнения к краю):
+ *                           заход за край Земли и окраска пропусканием;
  *   bg=takram|black         фон skyBackground() takram или чёрный вместо своего — для сравнения;
  *   ap=0                    без воздушной перспективы;
  *   moon=0                  без свечения неба от Луны в фоне;
@@ -51,7 +53,7 @@ import {
   WebGPURenderer,
 } from 'three/webgpu'
 import type { Node } from 'three/webgpu'
-import { Fn, context, int, min, pass, rtt, screenCoordinate, uniformArray, vec3, vec4 } from 'three/tsl'
+import { Fn, context, dot, int, min, pass, rtt, screenCoordinate, select, uniform, uniformArray, vec3, vec4 } from 'three/tsl'
 import { bloom } from 'three/addons/tsl/display/BloomNode.js'
 import { skyBackground } from '../../vendor/takram/three-atmosphere/build/webgpu.js'
 import { parseUrlState, type UrlState } from '../app/urlState'
@@ -60,14 +62,14 @@ import { isoFromJd, jdFromIso, SimClock } from '../core/time'
 import { S7_X } from '../craft/salyut7/dims'
 import { CameraRig } from '../modes/cameraRig'
 import { FreeCameraController } from '../modes/freeCamera'
-import { exposureFromEv100 } from '../render/exposure'
+import { exposureFromEv100, SUN_ILLUMINANCE } from '../render/exposure'
 import { BLOOM, LUMINANCE_LIMIT } from '../render/post'
 import { QUALITY } from '../render/quality'
 import { ElementArchive } from '../sim/elementArchive'
 import { geodeticFromEcef } from '../sim/frames'
 import { AnalyticOrbit, elementsFromAltitudes, type OrbitSource } from '../sim/orbit'
 import { World } from '../sim/world'
-import { ATMOSPHERE, FarEnvironment, type FarPart, atmosphereTransmittance, earthRayDistance, registeredFarParts } from './environment'
+import { ATMOSPHERE, FarEnvironment, type FarPart, SUN_ANGULAR_RADIUS, atmosphereTransmittance, earthRayDistance } from './environment'
 
 /** Ближняя и дальняя плоскости камеры, м — как CAMERA_NEAR и CAMERA_FAR в src/render/engine.ts. */
 const CAMERA_NEAR = 0.01
@@ -163,6 +165,7 @@ interface LabParams {
   probes: [number, number][]
   near: boolean
   earth: boolean
+  sun: boolean
   background: 'own' | 'takram' | 'black'
   aerialPerspective: boolean
   moon: boolean
@@ -184,6 +187,7 @@ function parseLabParams(search: string): LabParams {
     probes,
     near: q.get('near') === '1',
     earth: q.get('earth') === 'test',
+    sun: q.get('sun') === 'test',
     background: bg === 'takram' ? 'takram' : bg === 'black' ? 'black' : 'own',
     aerialPerspective: q.get('ap') !== '0',
     moon: q.get('moon') !== '0',
@@ -306,6 +310,24 @@ function testEarth(env: FarEnvironment): FarPart {
   }
 }
 
+/**
+ * Диск Солнца в фоне для проверки: средняя яркость диска E/Ω (освещённость SUN_ILLUMINANCE,
+ * угловой радиус как у takram), без потемнения к краю. Окружение умножает его на пропускание
+ * атмосферы вдоль луча, а лучи в Землю модели дают 0 — так видно заход диска за край Земли.
+ */
+function testSun(): FarPart {
+  const direction = uniform(new Vector3(1, 0, 0))
+  const cosRadius = Math.cos(SUN_ANGULAR_RADIUS)
+  const luminance = SUN_ILLUMINANCE / (2 * Math.PI * (1 - cosRadius))
+  return {
+    name: 'test-sun',
+    background: (view) => select(dot(view, direction).greaterThan(cosRadius), vec3(luminance), vec3(0)),
+    update(state) {
+      direction.value.copy(state.sunDirection)
+    },
+  }
+}
+
 /** Загружает модули частей (части регистрируются при загрузке). Ошибки — в список, а не в исключение. */
 async function loadPartModules(): Promise<string[]> {
   const modules = import.meta.glob(['./**/*.ts', '!./lab.ts', '!./environment.ts', '!./**/*.worker.ts'])
@@ -406,6 +428,7 @@ async function main(): Promise<void> {
   const partErrors = lab.parts === 'none' ? [] : await loadPartModules()
   if (lab.parts !== 'none') env.addRegistered(lab.parts === 'all' ? undefined : lab.parts)
   if (lab.earth) env.add(testEarth(env))
+  if (lab.sun) env.add(testSun())
   if (lab.background === 'takram') {
     const sky = skyBackground()
     sky.showSun = false
@@ -457,11 +480,32 @@ async function main(): Promise<void> {
     stats.triangles = r.triangles ?? 0
     stats.drawCalls = r.drawCalls ?? r.calls ?? 0
   }
+  const pixel = new Uint8Array(4)
+  /** Ждёт, пока видеокарта выполнит кадр. */
   const finish = async (): Promise<void> => {
     const b = renderer.backend as { device?: { queue: { onSubmittedWorkDone(): Promise<void> } }; gl?: WebGL2RenderingContext }
-    if (b.device) await b.device.queue.onSubmittedWorkDone()
-    else if (b.gl) b.gl.finish()
+    if (b.device) {
+      await b.device.queue.onSubmittedWorkDone()
+      return
+    }
+    const gl = b.gl
+    if (!gl) return
+    // gl.finish() в браузере видеокарту не ждёт; синхронное чтение пикселя холста — ждёт.
+    // Привязки возвращаются как были: three.js хранит их у себя.
+    const readFramebuffer = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING) as WebGLFramebuffer | null
+    const packBuffer = gl.getParameter(gl.PIXEL_PACK_BUFFER_BINDING) as WebGLBuffer | null
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null)
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null)
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel)
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, readFramebuffer)
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, packBuffer)
   }
+  /**
+   * Следующий кадр браузера. Новый кадр узлов three.js (проходы, обновляемые раз в кадр: сцена,
+   * перспектива) начинается в цикле анимации рендерера; без этого ожидания повторный render() в той
+   * же задаче рисует только выходной проход.
+   */
+  const nextFrame = (): Promise<void> => new Promise((resolve) => requestAnimationFrame(() => resolve()))
 
   // Пластины проверки воздушной перспективы: неподвижны относительно камеры.
   const plates: { mesh: Mesh; distance: number; sx: number; sy: number }[] = []
@@ -531,7 +575,7 @@ async function main(): Promise<void> {
   window.clearTimeout(timer)
   let frames = 1
   for (let i = 0; i < SHOT_FRAMES; i++) {
-    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+    await nextFrame()
     sync()
     render()
     await finish()
@@ -539,6 +583,7 @@ async function main(): Promise<void> {
   }
   const times: number[] = []
   for (let i = 0; i < lab.frames; i++) {
+    await nextFrame()
     const start = performance.now()
     sync()
     render()

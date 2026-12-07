@@ -58,7 +58,12 @@
  *      уже самой карты комплекса (у «Высокого» заслонки дальше ~18 м при радиусе 10,5 м). Если
  *      тексель карты комплекса крупнее предела каскада («Низкий» с кораблями), переход идёт
  *      от предела каскада до её текселя: там одно ядро уже, другое шире физического, и при
- *      линейной доле их среднее — ровно физическое (`shadowMath.handoffShare`).
+ *      линейной доле их среднее — ровно физическое (`shadowMath.handoffShare`). Полутень высокой
+ *      заслонки тянется и дальше предела ядра каскада, куда его поиск заслонок не достаёт: точку
+ *      без заслонок рядом каскад проверяет ещё кольцом из восьми выборок на пределе ядра карты
+ *      комплекса и, если там есть заслонка с полутенью шире его предела, тоже отдаёт её карте
+ *      комплекса — та сама решает, достаёт ли полутень. Без кольца у заслонки в 5 м полутень
+ *      обрывалась в 16 мм от края вместо 23 мм, и ширина 10–90 % была на 10 % меньше.
  *   4. Плоскость приёмника: высота заслонки отсчитывается от плоскости приёмника, продолженной
  *      до центра каждого текселя по нормали поверхности, с допуском «четверть текселя +
  *      0,2 × удаление выборки». Иначе широкое ядро на наклонной поверхности затеняет её саму.
@@ -127,6 +132,7 @@ import {
   If,
   Loop,
   clamp,
+  cos,
   dot,
   float,
   floor,
@@ -142,6 +148,7 @@ import {
   renderGroup,
   screenCoordinate,
   select,
+  sin,
   texture,
   uniform,
   vec2,
@@ -172,6 +179,12 @@ const BIAS_CONE = 0.2
 
 /** Сдвиг точки выборки по нормали поверхности, текселей уровня (п. 4 в начале файла). */
 const NORMAL_BIAS_TEXELS = 1
+
+/**
+ * Выборок в кольце, которым каскад ищет высокие заслонки за пределом своего ядра (п. 3): полуплоскость
+ * заслонки, край которой ближе cos 22,5° ≈ 0,92 радиуса кольца, кольцо находит при любом повороте.
+ */
+const RING_TAPS = 8
 
 /** Глубина, начиная с которой тексель считается очищенным (пустым), в долях глубины карты. */
 const EMPTY_TEXEL = 1 - 1e-6
@@ -447,9 +460,9 @@ export class SunShadowNode extends ShadowBaseNode {
           addBlocker(vogelDiskSample(i, int(blockerSamples), sampleTurn).mul(kernelMax / n))
         })
 
-        If(blockerCount.greaterThan(0), () => {
+        const limit = texelM.mul(kernelMax)
+        const found = If(blockerCount.greaterThan(0), () => {
           const physical = blockerSum.div(blockerCount).mul(D).mul(tanSun).toVar()
-          const limit = texelM.mul(kernelMax)
           const filter = (): void => {
             const radius = clamp(physical, texelM.mul(MIN_KERNEL_TEXELS), limit).div(W)
             const sum = float(0).toVar()
@@ -471,6 +484,22 @@ export class SunShadowNode extends ShadowBaseNode {
             filter()
           }
         })
+        if (level.cascade) {
+          // Рядом заслонок нет, но высокая заслонка дальше предела ядра может бросать сюда полутень,
+          // которой каскад не нарисует. Кольцо выборок на пределе ядра карты комплекса (дальше её
+          // полутень не рисует и она): нашлась заслонка с полутенью шире предела каскада — точку
+          // считает карта комплекса и решает сама, достаёт ли полутень.
+          found.Else(() => {
+            const reach = complexTexel.mul(kernelMax).div(W)
+            Loop(RING_TAPS, ({ i }) => {
+              const angle = sampleTurn.add(float(i).mul((2 * Math.PI) / RING_TAPS))
+              const p = probe(vec2(cos(angle), sin(angle)).mul(reach))
+              If(p.gap.greaterThan(p.tolerance).and(p.gap.mul(D).mul(tanSun).greaterThan(limit)), () => {
+                handoff.assign(1)
+              })
+            })
+          })
+        }
       })
       // Точка вне каскада (у подогнанных каскадов не бывает) — к карте комплекса; вне карты
       // комплекса — освещена.
