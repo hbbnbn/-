@@ -656,7 +656,13 @@ None of these is free to reuse as texture; all are reference only. Local copies 
 | R16 | https://www.kosmonavtika.com/vaisseaux/ssvp/tech/2/fig6-3.jpg | From Glushko 1985 | Opened docking tunnel | Section through the mated rings with both hatch doors swung open, the probe on the ship's door and the cone on the station's door |
 | R17 | https://www.russianspaceweb.com/soyuz_bo.html | © A. Zak and credited agencies | БО interior photos of an early Soyuz and of Soyuz TMA, toilet | Not downloaded; captions confirm «сервант» and «диван» sides as seen from above |
 
-Measurement aids made for this dossier (not downloads): gridded enlargements of R1 at `/tmp/claude-0/s/134213740655/scratchpad/refs-tools/si/derived/t42_L.png` and `/tmp/claude-0/s/134213740655/scratchpad/refs-tools/si/derived/t42_R.png`; the pixel boxes and the conversion to metres are in `/tmp/claude-0/s/134213740655/scratchpad/refs-tools/si/panel_measure.py`.
+Measurement aids made for this dossier (not downloads): gridded enlargements of R1 at `/tmp/claude-0/s/134213740655/scratchpad/refs-tools/si/derived/t42_L.png` and `/tmp/claude-0/s/134213740655/scratchpad/refs-tools/si/derived/t42_R.png`; the pixel boxes and the conversion to metres are in `/tmp/claude-0/s/134213740655/scratchpad/refs-tools/si/panel_measure.py`. The check's gridded crops are in `/tmp/claude-0/s/134213740655/scratchpad/refs-tools/siv/render/`:
+- ROP Fig. 8 at 400 dpi: `rop_II_whole.png`, `rop_slab.png`, `rop_III_whole.png`, `rop_III_panel.png`, `rop_hatch_II.png`.
+- V21 Fig. 4: `vas_panel_top.png`.
+- T-6 interior and exterior: `t6_2e_meter.png`, `t6_1b_window.png`.
+- T-3 exterior: `t3_1_window.png`, `t3_1_base.png`, `t3_1_open.png`.
+
+The check's downloads are in `/tmp/claude-0/s/134213740655/scratchpad/refs/soyuz-interior-verify/`.
 
 ## 15. Open questions
 
