@@ -65,7 +65,7 @@ export interface UrlState {
 }
 
 export const DEFAULT_STATE: UrlState = {
-  t: '1984-07-25T15:10:00Z',
+  t: '1984-07-25T15:20:00Z',
   rate: 1,
   frame: 'station',
   pos: [-14, 9, 22],

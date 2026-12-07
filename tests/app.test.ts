@@ -5,14 +5,16 @@ import { DEG, R_EARTH_MEAN } from '../src/core/constants'
 import { SimClock, jdFromIso } from '../src/core/time'
 import { CameraRig } from '../src/modes/cameraRig'
 import { ExposureAdapter, ev100FromCamera, ev100FromLuminance, exposureFromEv100 } from '../src/render/exposure'
-import { elementsFromAltitudes } from '../src/sim/orbit'
+import { AnalyticOrbit, elementsFromAltitudes } from '../src/sim/orbit'
 import { World, makeFramePose } from '../src/sim/world'
 import { allKeys, tableFor } from '../src/ui/i18n'
 
 function makeWorld(iso = '1984-07-25T15:10:00Z'): World {
   return new World(
     new SimClock(jdFromIso(iso)),
-    elementsFromAltitudes({ epochJd: jdFromIso('1984-07-25T12:00:00Z'), perigeeAltitude: 340e3, apogeeAltitude: 360e3, inclinationDeg: 51.6, raanDeg: 140 }),
+    new AnalyticOrbit(
+      elementsFromAltitudes({ epochJd: jdFromIso('1984-07-25T12:00:00Z'), perigeeAltitude: 340e3, apogeeAltitude: 360e3, inclinationDeg: 51.6, raanDeg: 140 }),
+    ),
   )
 }
 

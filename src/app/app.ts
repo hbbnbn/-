@@ -14,7 +14,8 @@ import { CameraRig } from '../modes/cameraRig'
 import { FreeCameraController } from '../modes/freeCamera'
 import { Engine } from '../render/engine'
 import { ExposureAdapter } from '../render/exposure'
-import { elementsFromAltitudes } from '../sim/orbit'
+import { ElementArchive } from '../sim/elementArchive'
+import { AnalyticOrbit, elementsFromAltitudes, type OrbitSource } from '../sim/orbit'
 import { trackingAngle } from '../sim/solarTracking'
 import { World } from '../sim/world'
 import { Hud } from '../ui/hud'
@@ -29,6 +30,29 @@ const _sun = new Vector3()
 const _axis = new Vector3()
 const _normal = new Vector3()
 const _q = new Quaternion()
+
+/**
+ * Орбита станции: исторические элементы из архива; если архив не загрузился — круговая орбита
+ * с характерными для «Салюта-7» высотой и наклонением (и предупреждение в консоли).
+ */
+async function loadOrbit(): Promise<OrbitSource> {
+  try {
+    const response = await fetch(new URL('assets/data/salyut7-elements.bin', document.baseURI))
+    if (!response.ok) throw new Error(`HTTP ${response.status}`)
+    return ElementArchive.fromBuffer(await response.arrayBuffer())
+  } catch (error) {
+    console.warn('Архив орбитальных элементов не загружен, используется условная орбита:', error)
+    return new AnalyticOrbit(
+      elementsFromAltitudes({
+        epochJd: jdFromIso('1984-07-25T12:00:00Z'),
+        perigeeAltitude: 340e3,
+        apogeeAltitude: 360e3,
+        inclinationDeg: 51.6,
+        raanDeg: 140,
+      }),
+    )
+  }
+}
 
 export interface ShotResult {
   backend: string
@@ -59,25 +83,13 @@ export class App {
     readonly canvas: HTMLCanvasElement,
     readonly state: UrlState,
     engine: Engine,
+    orbit: OrbitSource,
   ) {
     this.engine = engine
 
-    // Предварительная орбита: высоты и наклонение характерны для «Салюта-7»; точные элементы на каждую
-    // дату придут из досье 03 и 11 вместе с лентой времени (этап M4).
     const clock = new SimClock(jdFromIso(state.t))
     clock.rate = state.shot ? 0 : state.rate
-    this.world = new World(
-      clock,
-      elementsFromAltitudes({
-        epochJd: jdFromIso('1984-07-25T12:00:00Z'),
-        perigeeAltitude: 340e3,
-        apogeeAltitude: 360e3,
-        inclinationDeg: 51.6,
-        raanDeg: 140,
-        argpDeg: 0,
-        meanAnomalyDeg: 0,
-      }),
-    )
+    this.world = new World(clock, orbit)
     this.world.stationCom.set((MOCK.x.frontPlane + MOCK.x.aftPlane) / 2, 0, 0)
     this.world.update()
 
@@ -133,7 +145,7 @@ export class App {
       studio: state.sky === 'studio',
       shadowMapSize: state.q === 'ultra' ? 8192 : state.q === 'high' ? 4096 : 2048,
     })
-    return new App(canvas, state, engine)
+    return new App(canvas, state, engine, await loadOrbit())
   }
 
   /**

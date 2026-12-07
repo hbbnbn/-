@@ -16,7 +16,7 @@ import { R_EARTH_MEAN } from '../core/constants'
 import { SimClock, gmst } from '../core/time'
 import { moonPositionEci, sunPositionEci } from './ephemeris'
 import { lvlhBasis, type LvlhBasis } from './frames'
-import { propagate, type OrbitElements, type OrbitState } from './orbit'
+import type { OrbitSource, OrbitState } from './orbit'
 import { sunVisibility } from './shadow'
 
 /** Система отсчёта, в которой задаётся положение камеры или предмета рядом со станцией. */
@@ -45,8 +45,8 @@ const _z = new Vector3()
 export class World {
   readonly clock: SimClock
 
-  /** Элементы орбиты центра масс станции. */
-  orbit: OrbitElements
+  /** Орбита центра масс станции: исторические элементы либо аналитическая модель. */
+  orbit: OrbitSource
 
   /** Положение и скорость центра масс станции в ECI, м и м/с. */
   readonly station: OrbitState = { position: new Vector3(), velocity: new Vector3() }
@@ -80,7 +80,7 @@ export class World {
   /** Гринвичское звёздное время, рад: угол поворота ECEF относительно ECI вокруг оси Z. */
   earthRotation = 0
 
-  constructor(clock: SimClock, orbit: OrbitElements) {
+  constructor(clock: SimClock, orbit: OrbitSource) {
     this.clock = clock
     this.orbit = orbit
     this.update()
@@ -95,7 +95,7 @@ export class World {
   /** Пересчитывает всё производное состояние на текущий момент часов. */
   update(): void {
     const jd = this.clock.jd
-    propagate(this.orbit, jd, this.station)
+    this.orbit.stateAt(jd, this.station)
     lvlhBasis(this.station.position, this.station.velocity, this.lvlh)
 
     sunPositionEci(jd, this.sun)

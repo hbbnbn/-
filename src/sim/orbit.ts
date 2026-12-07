@@ -38,6 +38,11 @@ export interface OrbitState {
   velocity: Vector3
 }
 
+/** Источник положения и скорости центра масс аппарата на произвольный момент. */
+export interface OrbitSource {
+  stateAt(jd: number, out: OrbitState): OrbitState
+}
+
 /** Элементы по высотам перигея и апогея над экваториальным радиусом. Углы в градусах. */
 export function elementsFromAltitudes(params: {
   epochJd: number
@@ -189,5 +194,14 @@ export function elementsFromTle(line1: string, line2: string): OrbitElements {
     raan: raan * DEG,
     argp: argp * DEG,
     m0: meanAnomaly * DEG,
+  }
+}
+
+/** Орбита по аналитической модели (кеплерово движение с вековыми возмущениями) как источник положения. */
+export class AnalyticOrbit implements OrbitSource {
+  constructor(readonly elements: OrbitElements) {}
+
+  stateAt(jd: number, out: OrbitState): OrbitState {
+    return propagate(this.elements, jd, out)
   }
 }

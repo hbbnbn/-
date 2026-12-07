@@ -73,7 +73,7 @@ No photograph of a Soyuz T trainer was obtained (trainer-holding hosts were bloc
 | Windows, СА and БО | Ø0.228 | ROP Fig. 13 | [B] | Presumably the clear aperture |
 | СА side window station | x ≈ 3.3–3.55, φ 90° and 270° | ROP Figs 8 and 13 disagree by 0.3 | [C] scale: СА Ø2.2 | Dossier 02 uses 3.4 |
 | БО window station (TM) | x ≈ 0.55, same azimuth as the side hatch | ROP Fig. 13 | [C] scale: БО length 2.40 | |
-| БО side hatch centre | x ≈ 1.9, φ ≈ 180° | ROP Fig. 13 for x; azimuth from §10.1 | [C] | |
+| БО side hatch centre | x ≈ 1.9, φ ≈ 180° | ROP Fig. 13 for x; azimuth from §9.1 | [C] | |
 | Crew | 3 in suits, or 2 plus 100 kg cargo | MHH | [B] | |
 
 ## 4. СА interior layout
@@ -407,7 +407,7 @@ Screen graphics [C, AL photo, proportions relative to the glass diameter]: degre
 | Therefore the side hatch is on the plane III side, φ ≈ 180° | [C] | Follows from the two rows above; ROP Fig. 2-1 also draws the hatch on the periscope side |
 | Side hatch is in the lower (aft) hemisphere, centre ≈ 0.25 above floor level | [C] | B73, scale: inner width 2.15 |
 | Toilet АСУ sits beside the «сервант» | [B] | BI; ROP Fig. 7 puts it in the left part of the «сервант» |
-| Windows | Disagreement | B73 and BF draw four equal windows at φ 0°, 90°, 180°, 270°; RSW says "originally two"; ROP (TM) shows one window plus the cupola. Dossier 02 saw at least one from outside |
+| Windows | Disagreement | B73 and BF draw four equal windows at φ 0°, 90°, 180°, 270°; RSW says "originally two"; ROP (TM) Fig. 13 dimensions one Ø0.228 window on the hatch side forward of the hatch, and Figs 6–7 list a window in the «сервант» views plus the cupola; dossier 02 saw at least one from outside. Working reading for Soyuz T: two windows, one above the «сервант» niche (φ 270°) and one on the hatch side (φ ≈ 180°, x ≈ 0.55–0.8) [D] |
 | No forward-view blister on Soyuz T | [B] | RSW, ROP (blister is a TM feature) |
 
 ### 9.2 Dimensions read from Balashova's 1973 sheet [C]
@@ -547,7 +547,7 @@ What a viewer sees from the БО looking forward [D, assembled from the rows abo
 | BI | https://daily.afisha.ru/culture/5978-poznakomtes-s-galinoy-balashovoy-dizaynerom-sovetskih-kosmicheskih-korabley/ and https://aif.ru/society/people/kosmicheskiy_dizayn_galina_balashova_proektirovala_interer_soyuza_i_mira |
 | AL | https://www.alacona.com/flown-in-space/flown-soyuz-descent-navigational-periscope-vzor-module |
 
-- **T1 (Tiapchenko, part 1).** Written by the chief designer of the display systems. Gives the «Нептун» history, panel physical data, block diagram, and drawings of both command fields, the annunciators, the critical-key covers, ИРВИ/ПРВИ, ИНК-2С, clock, ИНТ. States explicitly that the command lists are from one of the last Soyuz TM vehicles. Photos Fig. 1.1–1.4 put the Soyuz-7К, Zond, Soyuz-T and Soyuz-TM panels side by side. Local copy `cw_neptun_1.pdf`, figures in `nep1/`.
+- **T1 (Tiapchenko, part 1).** Written by the chief designer of the display systems. Gives the «Нептун» history, panel physical data, block diagram, and drawings of both command fields, the annunciators, the critical-key covers, ИРВИ/ПРВИ, ИНК-2С, clock, ИНТ. States explicitly that the command lists are from one of the last Soyuz TM vehicles. Photos Fig. 1.1–1.4 put the Soyuz-7К, Zond, Soyuz-T and Soyuz-TM panels side by side. Local copy `cw_neptun_1.pdf`; its extracted figures are in `/tmp/claude-0/s/134213740655/scratchpad/refs-tools/si/derived/from-pdf/nep1/`.
 - **T2 (Tiapchenko, part 2).** Opens with the statement that «Нептун» was created for Soyuz T to replace «Сириус» of Soyuz 7К, driven by the on-board digital computer. Figures 2.1.1–2.1.11 are the Soyuz T ВКУ formats with the overlay scale device; 2.2.x are Soyuz TM. A third part was announced; its file is absent from the host (404).
 - **TE (MIT essay page).** Same author in English; photo `ess-tiap4-2.jpg` is the only frontal view of a Soyuz T panel found. All positions in §5.3 come from it.
 - **ROP (SoyCOM ROP-19).** Training manual produced by the Gagarin centre for NASA; describes Soyuz TM. Used for cabin and БО layouts (Figs 4–8), principal dimensions (Fig. 13), ССВП, СКГС, ВСК-4, controller curves, panel behaviour and Appendix A panel views. Internally inconsistent on the СА/БО hatch diameter and the БО luminaire type. Every row tagged "TM" needs confirmation for Soyuz T.
@@ -561,7 +561,7 @@ What a viewer sees from the БО looking forward [D, assembled from the rows abo
 
 ## 14. Reference images
 
-None of these is free to reuse as texture; all are reference only. Local copies are in `/tmp/claude-0/s/134213740655/scratchpad/refs/soyuz-interior/`.
+None of these is free to reuse as texture; all are reference only. Local copies are in `/tmp/claude-0/s/134213740655/scratchpad/refs/soyuz-interior/` (downloads only). Text extractions and page or figure renders made from the downloaded PDFs are kept apart in `/tmp/claude-0/s/134213740655/scratchpad/refs-tools/si/derived/from-pdf/`.
 
 | # | URL | Licence | Shows | What is visible |
 |---|---|---|---|---|
@@ -578,7 +578,7 @@ None of these is free to reuse as texture; all are reference only. Local copies 
 | R11 | https://www.planet4589.org/space/articles/pao/CrewManual1999.pdf | Contract document, no licence stated | ROP-19: Fig. 2-1 module breakdown with dimensions; Figs 4–7 БО furniture with and without panels; Fig. 8 four СА sections; Fig. 13 principal dimensions; Figs 5, 9 РУО curves; Appendix A panel and unit views | Line drawings. Fig. 8 shows the panel as an inclined slab on the periscope side, the round sight housing below its centre, three seats fanned across the base, the long periscope tube outside the hull |
 | R12 | https://cdn.mos.cms.futurecdn.net/tohuH5WpS3zRe5MjUydwja.jpg | © G. Balashova archive | Soyuz T БО, colour-scheme sheet, 1973, two elevations | Left: «сервант» in pale sage-grey with three lower doors, a round grille, a row of five small round fittings, a recessed tan niche holding a cream-ringed window and three stalk lamps, a pale green control panel with a dark green rectangle and a 3 × 4 knob field, a large yellow-ringed gauge and a yellow star handwheel at right. Right: red sofa with back cushion on a grey base, window above, long cream handrail. Both: red floor, cream walls darkening to ochre at the top, a window in section on each side, lens-shaped side hatch lid with a red lever at the lower edge |
 | R13 | https://www.mos.ru/upload/newsfeed/newsfeed/glavnaya(12626).jpg | © G. Balashova, Museum of Cosmonautics | «Окончательный вариант интерьера орбитального отсека корабля „Союз Т“» | Same two elevations at small size: light grey cupboard, darker control panel, green ribbed sofa on a grey base, olive-green floor, cream walls |
-| R14 | https://cdn.mos.cms.futurecdn.net/Eicu89niGVg7ckKvoQsAri.jpg | © G. Balashova archive | Control panel details for the Soyuz orbital module, 1964–1965 (first Soyuz, not Soyuz T) | Downloaded, not analysed |
+| R14 | https://cdn.mos.cms.futurecdn.net/Eicu89niGVg7ckKvoQsAri.jpg | © G. Balashova archive | Control panel details for the Soyuz orbital module, 1964–1965 (first Soyuz 7К-ОК, not Soyuz T; usable only as a guide to what a БО panel carries and to the lettering style) | Turquoise panel set in a wood-grain surround with three raised cream lines. Top: a three-cell signal strip «ВЫЗОВ НА СВЯЗЬ», «СЕАНС СВЯЗИ», «ТЕЛ. РЕЖ. ДРК», a small dome lamp. Centre: square-cased pressure gauge with a round dial 300–1000 and red, yellow and blue arcs. Right: round honeycomb loudspeaker grille, round slatted grille below it, rotary switch «МИКРОФОН – ДЭМШ – ВЫКЛ». Lower left: «ГРОМКОСТЬ» with three knobs «УКВ ВПУ», «КВ-I», «КВ-II ДРК», then a broadcast receiver with a horizontal tuning scale and three band keys. Bottom: three groups of white keys lettered «ВКЛ» in black and «ВЫКЛ» in red, headed «ТЕЛЕФОН ДРК ПРД», «ВХОДЫ ПРД», «АВАР. КОНД», «ХОЛ. АГР», «ПОДСВЕТКА ТЕЛЕВИЗ», «ЛАМПА I», «ЛАМПА II», «ЛАМПА ПЕРЕНОС» |
 | R15 | https://www.alacona.com/flown-in-space/flown-soyuz-descent-navigational-periscope-vzor-module | Dealer photos | ВСК-4 cabin unit | Pale green-grey cast housing with two side lugs; round screen with degree circle 0–350, square grid, centre cross, diagonal line, numbered rim marks; four lettered knobs; composite images of a station in the central field with bright horizon arcs in the rim windows |
 | R16 | https://www.kosmonavtika.com/vaisseaux/ssvp/tech/2/fig6-3.jpg | From Glushko 1985 | Opened docking tunnel | Section through the mated rings with both hatch doors swung open, the probe on the ship's door and the cone on the station's door |
 | R17 | https://www.russianspaceweb.com/soyuz_bo.html | © A. Zak and credited agencies | БО interior photos of an early Soyuz and of Soyuz TMA, toilet | Not downloaded; captions confirm «сервант» and «диван» sides as seen from above |
