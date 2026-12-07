@@ -2,11 +2,12 @@
  * Приложение: связывает мир, камеру, рендерер и интерфейс; ведёт цикл кадров.
  */
 
-import { Quaternion, Vector2, Vector3 } from 'three'
+import { Box3, Quaternion, Vector2, Vector3 } from 'three'
 import { jdFromIso, SimClock } from '../core/time'
 import { CraftView } from '../craft/assembly'
 import { buildCraft } from '../craft/build'
 import type { ComplexConfig } from '../craft/part'
+import { getCraft } from '../craft/registry'
 import { SALYUT7_ARRAY_MOUNTS, salyut7 } from '../craft/salyut7'
 import { MOCK } from '../craft/salyut7/mock'
 import { CameraRig } from '../modes/cameraRig'
@@ -48,7 +49,8 @@ export class App {
   readonly controller: FreeCameraController
   readonly exposure: ExposureAdapter
   readonly hud: Hud | null
-  readonly station = new CraftView(salyut7)
+  /** Показываемый аппарат: станция либо, в режиме просмотра деталей, любой другой из реестра. */
+  readonly station: CraftView
 
   private lastTime = 0
   private paused = false
@@ -79,8 +81,15 @@ export class App {
     this.world.stationCom.set((MOCK.x.frontPlane + MOCK.x.aftPlane) / 2, 0, 0)
     this.world.update()
 
+    const craft = getCraft(state.craft)
     const config: ComplexConfig = { jd: clock.jd, flags: new Set() }
-    this.station.setBuilt(buildCraft(salyut7, config, 1))
+    const only = state.only
+    this.station = new CraftView(craft)
+    this.station.setBuilt(
+      buildCraft(craft, config, state.lod === 'auto' ? 1 : state.lod, {
+        filter: only.length > 0 ? (part) => only.some((prefix) => part.id.startsWith(prefix)) : undefined,
+      }),
+    )
     engine.stationRoot.add(this.station.root)
 
     const rig = this.rig
@@ -88,6 +97,21 @@ export class App {
     rig.position.fromArray(state.pos)
     rig.fov = state.fov
     const target = new Vector3().fromArray(state.tgt)
+    if (state.fit) {
+      // Камера ставится по габаритам показанного: вся геометрия в кадре, взгляд вдоль −dir.
+      this.station.root.updateMatrixWorld(true)
+      const box = new Box3().setFromObject(this.station.root)
+      if (!box.isEmpty()) {
+        const radius = Math.max(0.01, box.getSize(new Vector3()).length() / 2)
+        const dir = new Vector3().fromArray(state.dir)
+        if (dir.lengthSq() < 1e-12) dir.set(0, 0, 1)
+        dir.normalize()
+        const halfFov = (Math.min(rig.fov, rig.fov * (state.w && state.h ? state.w / state.h : 1.6)) * Math.PI) / 360
+        box.getCenter(target)
+        rig.frame = 'station'
+        rig.position.copy(target).addScaledVector(dir, (radius / Math.sin(halfFov)) * 1.05)
+      }
+    }
     rig.lookAt(target, new Vector3().fromArray(state.up))
 
     this.controller = new FreeCameraController(rig, canvas)
@@ -106,6 +130,7 @@ export class App {
       canvas,
       backend: state.backend,
       antialias: state.q !== 'low',
+      studio: state.sky === 'studio',
       shadowMapSize: state.q === 'ultra' ? 8192 : state.q === 'high' ? 4096 : 2048,
     })
     return new App(canvas, state, engine)
@@ -117,7 +142,7 @@ export class App {
    */
   private targetEv(): number {
     if (this.state.ev !== 'auto') return this.state.ev
-    const lit = this.world.sunVisibility
+    const lit = this.engine.studio ? 1 : this.world.sunVisibility
     return 3 + (14.7 - 3) * Math.pow(lit, 0.25)
   }
 
@@ -155,6 +180,7 @@ export class App {
   private trackSun(): void {
     // Направление на Солнце в связанной системе станции.
     const sun = _sun.copy(this.world.sunDirection).applyQuaternion(_q.copy(this.world.stationAttitude).invert())
+    if (this.station.craft !== salyut7 || this.engine.studio) return
     for (const id of SALYUT7_ARRAY_MOUNTS) {
       const mount = salyut7.mounts.find((m) => m.id === id)
       if (!mount) continue
@@ -164,12 +190,24 @@ export class App {
     }
   }
 
+  /**
+   * Свет в режиме просмотра деталей: по умолчанию «из-за левого плеча» камеры и сверху, так что
+   * рельеф читается при любом ракурсе; параметр `sun` задаёт направление в системе аппарата.
+   */
+  private placeKeyLight(): void {
+    this.rig.resolve(this.world)
+    const key = this.engine.keyLight
+    if (this.state.sun) key.fromArray(this.state.sun).normalize().applyQuaternion(this.world.stationAttitude)
+    else key.set(-0.5, 0.6, 0.62).normalize().applyQuaternion(this.rig.lifOrientation)
+  }
+
   /** Один кадр: `dt` — реальное время, с. */
   frame(dt: number): void {
     this.controller.update(dt)
     if (!this.paused) this.world.advance(dt)
     this.trackSun()
     this.engine.ev100 = this.exposure.update(this.targetEv(), dt, this.state.shot)
+    if (this.engine.studio) this.placeKeyLight()
     this.engine.sync(this.world, this.rig)
     this.engine.render()
   }

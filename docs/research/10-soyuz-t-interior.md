@@ -43,9 +43,9 @@ No photograph of a Soyuz T trainer was obtained (trainer-holding hosts were bloc
 | x | 0 at the Soyuz docking plane, increasing aft toward the engine (same as dossier 02) | convention |
 | φ (Soyuz azimuth) | 0° at stabilisation plane I, increasing clockwise when looking from the docking end toward the engine. Named reference feature: plane I is the side opposite the ВСК-4 periscope, where the crew's heads lie | convention, matches dossier 02 |
 | Plane I, φ 0° | Crew's head side; panel top edge points this way | [B] ROP Fig. 8 |
-| Plane IV, φ 90° | Port, crew's left; «диван» side of the БО | [B] ROP Figs 4, 8 |
+| Plane IV, φ 90° | Port, crew's left; «диван» side of the БО | [B] ROP Fig. 3 legend, Fig. 8 |
 | Plane III, φ 180° | Periscope side, crew's feet; ROP calls it the −Y axis | [B] ROP §3.12 |
-| Plane II, φ 270° | Starboard, crew's right; «сервант» side of the БО | [B] ROP Figs 6, 8 |
+| Plane II, φ 270° | Starboard, crew's right; «сервант» side of the БО | [B] ROP Fig. 3 legend, Fig. 8 |
 | Panel frame (u, v) | Origin at the top-left corner of the panel face plate as the crew see it; u to the crew's right, v toward the lower edge | this dossier |
 | x of БО/СА joint | 2.40 | [B] ROP Fig. 13 |
 | x of СА base | 4.54 (2.40 + 2.142) | [B] ROP Fig. 13 |
@@ -314,7 +314,9 @@ Text formats exist only as Soyuz TM examples (T2 Fig. 2.2.13): «Ф43 СБЛИЖ
 | Counters, right column top to bottom | «ПЕРИОД» three drum windows with unit «МИН» (drawn 96 / 2 / 5); «ВИТКИ» 4 digits; «УГОЛ ПОСАДКИ» 3 digits |
 | Other controls | Star-shaped knob «ЭКВАТОР» (Э) right of the globe; knob «ТЕНЬ» / «СВЕТ» lower left; linear scale 0–10–20–30 on each side of a centre mark under the globe with knob «УСТАНОВКА С.Т.» (time to shadow entry or exit); two «МЕСТО ПОСАДКИ» LEDs upper left |
 | Globe window | Round window in a ring bezel with a centre cross-hair and two vertical guide lines |
-| Accuracy | Position within 100 km, landing place within 150 km |
+| Globe markings | Besides the map, radio-visibility zones of ground stations (T1) |
+| Shadow–light device | Shows time left to shadow entry or exit at least 20 min ahead; shadow duration to 1.8 min |
+| Accuracy | Position within 100 km, landing place within 150 km; orbit counter ± 0.1 orbit |
 
 ### 5.11 Clock, ИНТ, СИРТ [B T1, ROP unless marked]
 
@@ -400,7 +402,7 @@ Screen graphics [C, AL photo, proportions relative to the glass diameter]: degre
 | Fact | Tag | Source |
 |---|---|---|
 | Free space on the axis between two furniture blocks; everything else is behind their panels | [B] | RSW, ROP |
-| «Сервант» on starboard, φ 270°; «диван» on port, φ 90° | [B] TM | ROP Fig. 4 legend |
+| «Сервант» on starboard, φ 270°; «диван» on port, φ 90° | [B] TM | ROP Fig. 3 legend ("Port Side (the Диван)", "Starboard (the Сервант)") |
 | «Сервант» is on the left when entering by the side hatch, «диван» on the right | [B] | BI (Balashova) |
 | Therefore the side hatch is on the plane III side, φ ≈ 180° | [C] | Follows from the two rows above; ROP Fig. 2-1 also draws the hatch on the periscope side |
 | Side hatch is in the lower (aft) hemisphere, centre ≈ 0.25 above floor level | [C] | B73, scale: inner width 2.15 |
@@ -439,16 +441,17 @@ Scaling dimension: maximum inner width taken as 2.15 m (3.14 mm per pixel on a 1
 | БО manual control unit / БРУБ | «Сервант» front | — | Breakers, toggles, fuses with LEDs, light switch «СРО БО» | [B] TM | ROP Fig. 6 |
 | Leak-check panel and gauge / пульт СКГС, мановакуумметр МВ | «Сервант», upper right | B73 shows a large round gauge in a yellow ring, two small yellow-framed recesses, a yellow star handwheel | Tunnel leak check and pressure equalisation valves | [B] TM, [D] match to drawing | ROP Fig. 6, B73 |
 | Suit power panel / ППС | «Сервант» | — | Power for «Орлан» suits when the БО is an airlock | [B] TM | ROP |
-| Toilet / АСУ | Left part of the «сервант» | Receptacle behind an access cover; collector and fan behind panels | Waste management | [B] | ROP Fig. 7, BI |
+| Toilet / АСУ | Left part of the «сервант»: АСУ panel, urine receptacle behind an access cover, collector, fan. ROP Fig. 4 also lists an АСУ receptacle on the «диван» face | Balashova describes it as "a small armchair" beside the «сервант» | Waste management | [B] | ROP Figs 4, 6, 7; BI |
 | Cupboard contents (TM) | Behind the panels | Radio interference filter, air purification cartridge, matrix commutator, fan assembly, pyro switchboard, КЛ-108 TV transmitter, condensate containers, antenna switch, КЛ-105/106 units, cooling-drying unit ХСА | Systems | [B] TM | ROP Fig. 7 |
-| Containers № 1, 5, 6; food; 20 l water | «Сервант» | — | Stowage (СА carries 1.7 l water) | [B] TM | ROP |
+| Containers № 1, 5, 6; food rations | «Сервант» | — | Stowage; rations are canned and freeze-dried, four meals a day | [B] TM | ROP |
+| Potable water | БО 20 litres (access panel on the «диван» face), СА 1.7 litres | — | Drinking water | [B] TM | ROP |
 | Sofa / «диван» | φ 90° | B73: red seat and back on a grey base; BF: green ribbed upholstery on a grey base | Seat, stowage, equipment | [B], [C] look | ROP, B73, BF |
 | Sofa contents (TM) | Under the seat | Hatch-opening handle, telephone units ТА-601 and ТА-203, manual pump, container, escape-system unit БАС-1, commutation unit ВКБ, pyro commutators, power units, relief valve КСД-БО, rendezvous-radar electronics container, static converter | Systems | [B] TM | ROP Fig. 5 |
 | Sofa face (TM) | Front panels | Handhold, network outlets РБС, breaker unit, water container access, protective and ventilation grids, medical connectors | — | [B] TM | ROP Fig. 4 |
 | Floor | Around the СА hatch well | B73: red; BF: olive green | — | [C] | B73, BF |
 | Walls and dome | — | Pale cream-yellow cloth, darker ochre near the docking tunnel | Lining | [C] | B73, BF |
 | Handrails | Wall above the «диван», beside the cabinet | Cream tube on short posts | Restraint | [C] | B73 |
-| Lights | Two luminaires СД1-5М, fixed brightness, switched from БРУБ | — | [B] TM | ROP |
+| Lights / светильники СД1-5М ×2 | БО, positions not established | B73 draws three small stalk lamps in the «сервант» niche | Lighting at fixed brightness, switched by «СРО БО» on БРУБ | [B] TM | ROP |
 | Side hatch lid | φ ≈ 180°, lower hemisphere | Lens-shaped lid with a red lever handle | Boarding on the pad, EVA exit | [C] look | B73 |
 
 Colour logic stated by Balashova [B, BI]: darker tones low and lighter tones high so that "floor" and "ceiling" read in weightlessness; floor green; red was dropped for the Apollo–Soyuz interior because it looked black on television; loose items are held with Velcro. Which of the two Soyuz T sheets was built is not established; the museum caption calls the green one the final variant.
@@ -528,6 +531,22 @@ What a viewer sees from the БО looking forward [D, assembled from the rows abo
 
 ## 13. Notes per source
 
+| Key | URL |
+|---|---|
+| T1 | https://www.cosmoworld.ru/spaceencyclopedia/publications/neptun_1.pdf |
+| T2 | https://www.cosmoworld.ru/spaceencyclopedia/publications/neptun_2.pdf |
+| TE | https://web.mit.edu/slava/space/essays/essay-tiapchenko4.htm |
+| ROP | https://www.planet4589.org/space/articles/pao/CrewManual1999.pdf |
+| K6, K3 | https://www.kosmonavtika.com/vaisseaux/soyouz/visite/reels/t6/ and …/reels/t3/ (image files fig1…fig3) |
+| KP | https://www.kosmonavtika.com/vaisseaux/soyouz/tech/ksp/ksp.html |
+| GL | Quoted in https://ru.wikipedia.org/wiki/Союз_(космический_корабль) and on the RSW pages below |
+| RSW | https://www.russianspaceweb.com/soyuz_bo.html and https://www.russianspaceweb.com/soyuz_sa.html |
+| MHH | https://www.nasa.gov/wp-content/uploads/static/history/SP-4225/documentation/mhh/mirhh-part1.pdf |
+| B73 | https://www.wallpaper.com/lifestyle/soviet-space-programme-philipp-meuser-lifts-the-lid-on-the-seminal-cosmic-design-of-galina-balashova |
+| BF | mos.ru news item of 23 January 2020 on the Balashova exhibition at the Museum of Cosmonautics (image URL in §14, R13) |
+| BI | https://daily.afisha.ru/culture/5978-poznakomtes-s-galinoy-balashovoy-dizaynerom-sovetskih-kosmicheskih-korabley/ and https://aif.ru/society/people/kosmicheskiy_dizayn_galina_balashova_proektirovala_interer_soyuza_i_mira |
+| AL | https://www.alacona.com/flown-in-space/flown-soyuz-descent-navigational-periscope-vzor-module |
+
 - **T1 (Tiapchenko, part 1).** Written by the chief designer of the display systems. Gives the «Нептун» history, panel physical data, block diagram, and drawings of both command fields, the annunciators, the critical-key covers, ИРВИ/ПРВИ, ИНК-2С, clock, ИНТ. States explicitly that the command lists are from one of the last Soyuz TM vehicles. Photos Fig. 1.1–1.4 put the Soyuz-7К, Zond, Soyuz-T and Soyuz-TM panels side by side. Local copy `cw_neptun_1.pdf`, figures in `nep1/`.
 - **T2 (Tiapchenko, part 2).** Opens with the statement that «Нептун» was created for Soyuz T to replace «Сириус» of Soyuz 7К, driven by the on-board digital computer. Figures 2.1.1–2.1.11 are the Soyuz T ВКУ formats with the overlay scale device; 2.2.x are Soyuz TM. A third part was announced; its file is absent from the host (404).
 - **TE (MIT essay page).** Same author in English; photo `ess-tiap4-2.jpg` is the only frontal view of a Soyuz T panel found. All positions in §5.3 come from it.
@@ -550,12 +569,12 @@ None of these is free to reuse as texture; all are reference only. Local copies 
 | R2 | https://www.cosmoworld.ru/spaceencyclopedia/publications/neptun_1.pdf | Author's publication | Figs 1.1–1.4 panel photos of four ship types; Fig. 1.5 colour drawing of the Soyuz TM panel with 12 callouts; Figs 2.1, 2.2 command-field drawings; Fig. 6.1 annunciators; Fig. 9.1 key covers | Fig. 1.5: grey panel, red digital clock top-left, meter top-right, rectangular ВКУ with orange knobs, red «ЦО» lamp, rainbow-gridded globe. Figs 2.1/2.2: pale blue cells with black capitals, cream numbered keys, white triangles tying keys to rows and columns |
 | R3 | https://www.cosmoworld.ru/spaceencyclopedia/publications/neptun_2.pdf | Author's publication | Eleven Soyuz T ВКУ formats, TM formats, «Символ» text formats | Grey octagonal bezel with four corner lugs, black surround carrying white tick scales and numerals, cyan screen with short black pointer bars, name window on top, knobs «КОНТРАСТ» and «ЯРКОСТЬ», white hint strip, row of 13 yellow keys numbered below |
 | R4 | https://www.kosmonavtika.com/vaisseaux/soyouz/visite/reels/t6/fig2a.jpg | © N. Pillet | Soyuz T-6 СА interior, panel seen obliquely from above | Raised pale ВКУ bezel standing about 0.05 proud of the panel; yellowed cream keys; dark cell grids in cream frames; light blue globe; two white cylinders above the panel; white ribbed box at right |
-| R5 | …/t6/fig2b.jpg and fig2d.jpg | © N. Pillet | Same capsule through a side porthole | Panel edge at left; white ribbed document container with a grey Velcro patch; bright blue struts; hand controller with grey base and brown boot; red-brown handwheels; riveted aluminium seat shell with round dimples at right; in 2d a dark round port at the top |
-| R6 | …/t6/fig2c.jpg | © N. Pillet | Inner side of the СА/БО hatch | Radial rods meeting at a hub plate with lightening holes; a black-striped grip; whitish quilted cloth around; red stencil letters |
-| R7 | …/t6/fig2e.jpg | © N. Pillet | View across the cabin through the other porthole | Hatch mechanism upper left, green padding, two white cylinders, panel with the ВКУ at the bottom |
-| R8 | …/t6/fig2f.jpg | © N. Pillet | Seats | Dark blue-violet liners, grey-green straps with orange tabs, metal buckles, cream lining behind |
+| R5 | https://www.kosmonavtika.com/vaisseaux/soyouz/visite/reels/t6/fig2b.jpg and https://www.kosmonavtika.com/vaisseaux/soyouz/visite/reels/t6/fig2d.jpg | © N. Pillet | Same capsule through a side porthole | Panel edge at left; white ribbed document container with a grey Velcro patch; bright blue struts; hand controller with grey base and brown boot; red-brown handwheels; riveted aluminium seat shell with round dimples at right; in 2d a dark round port at the top |
+| R6 | https://www.kosmonavtika.com/vaisseaux/soyouz/visite/reels/t6/fig2c.jpg | © N. Pillet | Inner side of the СА/БО hatch | Radial rods meeting at a hub plate with lightening holes; a black-striped grip; whitish quilted cloth around; red stencil letters |
+| R7 | https://www.kosmonavtika.com/vaisseaux/soyouz/visite/reels/t6/fig2e.jpg | © N. Pillet | View across the cabin through the other porthole | Hatch mechanism upper left, green padding, two white cylinders, panel with the ВКУ at the bottom |
+| R8 | https://www.kosmonavtika.com/vaisseaux/soyouz/visite/reels/t6/fig2f.jpg | © N. Pillet | Seats | Dark blue-violet liners, grey-green straps with orange tabs, metal buckles, cream lining behind |
 | R9 | https://www.kosmonavtika.com/vaisseaux/soyouz/visite/reels/t3/fig2.jpg | © N. Pillet | Soyuz T-3 СА interior through the open hatch, RKK Energia museum | Panel upright in place with the octagonal ВКУ, globe at right, both cell matrices; red-brown handwheels and a central console below; seats with light grey liners; a yellow-white striped bundle at the bottom |
-| R10 | …/t3/fig3.jpg | © N. Pillet | Hatch ring of T-3 from outside | Charred brown ablator with a dot pattern, bolted metal ring |
+| R10 | https://www.kosmonavtika.com/vaisseaux/soyouz/visite/reels/t3/fig3.jpg | © N. Pillet | Hatch ring of T-3 from outside | Charred brown ablator with a dot pattern, bolted metal ring |
 | R11 | https://www.planet4589.org/space/articles/pao/CrewManual1999.pdf | Contract document, no licence stated | ROP-19: Fig. 2-1 module breakdown with dimensions; Figs 4–7 БО furniture with and without panels; Fig. 8 four СА sections; Fig. 13 principal dimensions; Figs 5, 9 РУО curves; Appendix A panel and unit views | Line drawings. Fig. 8 shows the panel as an inclined slab on the periscope side, the round sight housing below its centre, three seats fanned across the base, the long periscope tube outside the hull |
 | R12 | https://cdn.mos.cms.futurecdn.net/tohuH5WpS3zRe5MjUydwja.jpg | © G. Balashova archive | Soyuz T БО, colour-scheme sheet, 1973, two elevations | Left: «сервант» in pale sage-grey with three lower doors, a round grille, a row of five small round fittings, a recessed tan niche holding a cream-ringed window and three stalk lamps, a pale green control panel with a dark green rectangle and a 3 × 4 knob field, a large yellow-ringed gauge and a yellow star handwheel at right. Right: red sofa with back cushion on a grey base, window above, long cream handrail. Both: red floor, cream walls darkening to ochre at the top, a window in section on each side, lens-shaped side hatch lid with a red lever at the lower edge |
 | R13 | https://www.mos.ru/upload/newsfeed/newsfeed/glavnaya(12626).jpg | © G. Balashova, Museum of Cosmonautics | «Окончательный вариант интерьера орбитального отсека корабля „Союз Т“» | Same two elevations at small size: light grey cupboard, darker control panel, green ribbed sofa on a grey base, olive-green floor, cream walls |
@@ -563,6 +582,8 @@ None of these is free to reuse as texture; all are reference only. Local copies 
 | R15 | https://www.alacona.com/flown-in-space/flown-soyuz-descent-navigational-periscope-vzor-module | Dealer photos | ВСК-4 cabin unit | Pale green-grey cast housing with two side lugs; round screen with degree circle 0–350, square grid, centre cross, diagonal line, numbered rim marks; four lettered knobs; composite images of a station in the central field with bright horizon arcs in the rim windows |
 | R16 | https://www.kosmonavtika.com/vaisseaux/ssvp/tech/2/fig6-3.jpg | From Glushko 1985 | Opened docking tunnel | Section through the mated rings with both hatch doors swung open, the probe on the ship's door and the cone on the station's door |
 | R17 | https://www.russianspaceweb.com/soyuz_bo.html | © A. Zak and credited agencies | БО interior photos of an early Soyuz and of Soyuz TMA, toilet | Not downloaded; captions confirm «сервант» and «диван» sides as seen from above |
+
+Measurement aids made for this dossier (not downloads): gridded enlargements of R1 at `/tmp/claude-0/s/134213740655/scratchpad/refs-tools/si/derived/t42_L.png` and `/tmp/claude-0/s/134213740655/scratchpad/refs-tools/si/derived/t42_R.png`; the pixel boxes and the conversion to metres are in `/tmp/claude-0/s/134213740655/scratchpad/refs-tools/si/panel_measure.py`.
 
 ## 15. Open questions
 

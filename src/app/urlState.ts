@@ -20,6 +20,15 @@
  *            выставляется window.__done
  *   w, h     фиксированный размер холста в пикселях (для съёмки)
  *   ui       0 — скрыть интерфейс
+ *
+ * Просмотр отдельных деталей (тем же движком и с теми же материалами, что и вся сцена):
+ *   craft    какой аппарат показать: salyut7 (по умолчанию) и другие из src/craft/registry.ts
+ *   only     показать только детали, идентификатор которых начинается с одной из строк (через запятую)
+ *   lod      уровень детализации 0…3 либо auto
+ *   fit      1 — поставить камеру так, чтобы показанное целиком попало в кадр; направление взгляда
+ *            задаётся параметром dir (вектор от предмета к камере в системе аппарата)
+ *   sky      space — орбита; studio — нейтральный тёмный фон без Земли, свет «из-за плеча» камеры
+ *   sun      направление на источник света в системе аппарата, x,y,z (только для sky=studio)
  */
 
 import type { FrameId } from '../sim/world'
@@ -46,6 +55,13 @@ export interface UrlState {
   w: number | null
   h: number | null
   ui: boolean
+  craft: string
+  only: string[]
+  lod: 0 | 1 | 2 | 3 | 'auto'
+  fit: boolean
+  dir: Vec3Tuple
+  sky: 'space' | 'studio'
+  sun: Vec3Tuple | null
 }
 
 export const DEFAULT_STATE: UrlState = {
@@ -64,6 +80,13 @@ export const DEFAULT_STATE: UrlState = {
   w: null,
   h: null,
   ui: true,
+  craft: 'salyut7',
+  only: [],
+  lod: 'auto',
+  fit: false,
+  dir: [-0.55, 0.4, 0.73],
+  sky: 'space',
+  sun: null,
 }
 
 function oneOf<T extends string>(value: string | null, allowed: readonly T[], fallback: T): T {
@@ -98,6 +121,7 @@ export function parseUrlState(search: string, defaults: UrlState = DEFAULT_STATE
   const evRaw = p.get('ev')
   const wRaw = p.get('w')
   const hRaw = p.get('h')
+  const lodRaw = p.get('lod')
   return {
     t: isoTime(p.get('t'), defaults.t),
     rate: num(p.get('rate'), defaults.rate, 0, 100000),
@@ -114,6 +138,19 @@ export function parseUrlState(search: string, defaults: UrlState = DEFAULT_STATE
     w: wRaw === null ? defaults.w : Math.round(num(wRaw, 1280, 16, 16384)),
     h: hRaw === null ? defaults.h : Math.round(num(hRaw, 720, 16, 16384)),
     ui: p.has('ui') ? p.get('ui') !== '0' : defaults.ui,
+    craft: /^[A-Za-z0-9]+$/.test(p.get('craft') ?? '') ? p.get('craft')! : defaults.craft,
+    only: p.has('only')
+      ? p
+          .get('only')!
+          .split(',')
+          .map((x) => x.trim())
+          .filter((x) => /^[A-Za-z0-9.]+$/.test(x))
+      : [...defaults.only],
+    lod: lodRaw === '0' || lodRaw === '1' || lodRaw === '2' || lodRaw === '3' ? (Number(lodRaw) as 0 | 1 | 2 | 3) : lodRaw === 'auto' ? 'auto' : defaults.lod,
+    fit: p.has('fit') ? p.get('fit') !== '0' : defaults.fit,
+    dir: vec3(p.get('dir'), defaults.dir),
+    sky: oneOf(p.get('sky'), ['space', 'studio'] as const, defaults.sky),
+    sun: p.has('sun') ? vec3(p.get('sun'), defaults.sun ?? [0, 1, 0]) : defaults.sun,
   }
 }
 
@@ -144,5 +181,12 @@ export function formatUrlState(state: UrlState, defaults: UrlState = DEFAULT_STA
   if (state.w !== defaults.w && state.w !== null) add('w', String(state.w))
   if (state.h !== defaults.h && state.h !== null) add('h', String(state.h))
   if (state.ui !== defaults.ui) add('ui', state.ui ? '1' : '0')
+  if (state.craft !== defaults.craft) add('craft', state.craft)
+  if (state.only.join(',') !== defaults.only.join(',')) add('only', state.only.join(','))
+  if (state.lod !== defaults.lod) add('lod', String(state.lod))
+  if (state.fit !== defaults.fit) add('fit', state.fit ? '1' : '0')
+  if (!same3(state.dir, defaults.dir)) add('dir', state.dir.map(fmt).join(','))
+  if (state.sky !== defaults.sky) add('sky', state.sky)
+  if (state.sun !== null && (defaults.sun === null || !same3(state.sun, defaults.sun))) add('sun', state.sun.map(fmt).join(','))
   return p.length > 0 ? `?${p.join('&')}` : ''
 }

@@ -12,6 +12,7 @@
 import {
   ACESFilmicToneMapping,
   AmbientLight,
+  Color,
   DirectionalLight,
   Group,
   PCFShadowMap,
@@ -35,6 +36,8 @@ export interface EngineOptions {
   antialias: boolean
   /** Размер теневой карты Солнца, пикселей. */
   shadowMapSize: number
+  /** Нейтральный тёмный фон без Земли — для просмотра отдельных деталей. */
+  studio: boolean
 }
 
 export interface FrameStats {
@@ -69,6 +72,15 @@ export class Engine {
 
   readonly stats: FrameStats = { triangles: 0, drawCalls: 0, frameMs: 0 }
 
+  /** Режим просмотра деталей: нейтральный фон, заполняющий свет не зависит от положения на орбите. */
+  readonly studio: boolean
+
+  /**
+   * Направление на основной источник света в осях сцены для режима просмотра деталей.
+   * Если задано, заменяет направление на Солнце; тень Земли при этом не учитывается.
+   */
+  readonly keyLight = new Vector3()
+
   private constructor(renderer: WebGPURenderer, backend: BackendKind, options: EngineOptions) {
     this.renderer = renderer
     this.backend = backend
@@ -79,7 +91,9 @@ export class Engine {
     renderer.shadowMap.enabled = true
     renderer.shadowMap.type = PCFShadowMap
 
-    this.scene.backgroundNode = this.sky.node
+    this.studio = options.studio
+    if (this.studio) this.scene.background = new Color(0x050607)
+    else this.scene.backgroundNode = this.sky.node
     this.stationRoot.name = 'station'
     this.scene.add(this.stationRoot)
     this.scene.add(this.camera)
@@ -142,12 +156,13 @@ export class Engine {
     // Центр масс станции относительно камеры: вокруг него строятся свет и тени.
     const centre = _v.copy(rig.lifPosition).negate()
 
-    const sunE = SUN_ILLUMINANCE * world.sunVisibility
+    const sunE = this.studio ? SUN_ILLUMINANCE : SUN_ILLUMINANCE * world.sunVisibility
+    const sunDirection = this.studio ? this.keyLight : world.sunDirection
     const sun = this.sunLight
     sun.intensity = sunE * exposure
     sun.visible = sunE > 0
     sun.target.position.copy(centre)
-    sun.position.copy(centre).addScaledVector(world.sunDirection, this.shadowRadius * 3)
+    sun.position.copy(centre).addScaledVector(sunDirection, this.shadowRadius * 3)
     const sc = sun.shadow.camera
     const r = this.shadowRadius
     if (sc.right !== r) {
@@ -163,10 +178,12 @@ export class Engine {
     // Грубая оценка света от Земли: альбедо 0,3, коэффициент видимости диска 0,9,
     // косинус зенитного угла Солнца в подспутниковой точке.
     const up = world.lvlh.r
-    const earthE = SUN_ILLUMINANCE * 0.3 * 0.9 * Math.max(0, up.dot(world.sunDirection))
+    const earthE = this.studio ? SUN_ILLUMINANCE * 0.2 : SUN_ILLUMINANCE * 0.3 * 0.9 * Math.max(0, up.dot(world.sunDirection))
     this.earthLight.intensity = earthE * exposure
     this.earthLight.target.position.copy(centre)
-    this.earthLight.position.copy(centre).addScaledVector(up, -50)
+    // В режиме просмотра заполняющий свет идёт с противоположной стороны от основного.
+    if (this.studio) this.earthLight.position.copy(centre).addScaledVector(sunDirection, -50)
+    else this.earthLight.position.copy(centre).addScaledVector(up, -50)
     this.ambient.intensity = earthE * 0.15 * exposure
 
     // Небо: центр Земли относительно камеры, км.
