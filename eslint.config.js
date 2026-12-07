@@ -5,12 +5,22 @@
  *  (a) svelte/no-at-html-tags — {@html} запрещён: любой текст выводится экранированным.
  *  (b) Плагины Capacitor (@capacitor/*, @capgo/*) импортирует только packages/app/src/platform/**.
  *  (c) packages/core/src — без зависимостей и без часов: только относительные импорты; нет Date.now(),
- *      new Date() без аргументов, Date(), Math.random(), crypto, динамического import().
+ *      new Date() без аргументов, Date(), Math.random(), crypto, performance, динамического import().
+ *      Простые обходы тоже закрыты: globalThis, self, window, global запрещены, а Date и Math нельзя
+ *      передавать значением (const D = Date, f(Math), { clock: Date }, class … extends Date).
  *      Время, идентификаторы и случайность передаются в ядро снаружи.
  *      Вторая линия: tsconfig ядра (rootDir: src, без типов Node и DOM).
- *  (d) Вне packages/core/src/time/** — нет Date.parse, new Date(строка | шаблон | переменная),
- *      Intl.DateTimeFormat и toLocale…String с timeZone: разбор дат и часовые пояса — в одном модуле.
+ *  (d) Вне packages/core/src/time/** — нет Date.parse, new Date(…) с аргументами (кроме числа-литерала,
+ *      например new Date(0)), Intl.DateTimeFormat и toLocale…String с timeZone: разбор дат, местное время
+ *      устройства и часовые пояса — в одном модуле.
  *      Селекторы намеренно простые: ловят прямую запись (опции, переданные переменной, не ловят).
+ *
+ * Комментарии-директивы ESLint (eslint-disable…, eslint-enable, «eslint <правило>: off», global) не действуют
+ * нигде — linterOptions.noInlineConfig: иначе любое правило a–d выключается одной строкой. ESLint предупреждает
+ * о таком комментарии, и npm run lint (--max-warnings 0) падает. Исключение из правила — только блоком в этом
+ * файле, с причиной. Директивы в разметке Svelte (<!-- eslint-disable … -->) обрабатывает не ESLint,
+ * а правило плагина svelte/comment-directive, на которое noInlineConfig не действует: оно выключено,
+ * а такой комментарий — ошибка (INLINE_DIRECTIVES).
  *
  * Важно: в flat config правило с тем же именем из более позднего блока ЗАМЕНЯЕТ опции более раннего,
  * поэтому no-restricted-syntax собран для каждой зоны целиком (блоки «Зона …» ниже).
@@ -33,16 +43,17 @@ const ALL_CODE = ['**/*.{js,mjs,cjs,ts,mts,cts,svelte}'];
 /** (d) Разбор дат из строк и часовые пояса — только в packages/core/src/time. */
 const DATE_PARSING = [
   {
-    selector: "CallExpression[callee.object.name='Date'][callee.property.name='parse']",
+    // и вызов Date.parse(s), и ссылка на него: const parse = Date.parse
+    selector: "MemberExpression[object.name='Date']:matches([property.name='parse'], [property.value='parse'])",
     message: 'Date.parse — только в packages/core/src/time (разбор дат из строк — в одном модуле).',
   },
   {
-    selector: "NewExpression[callee.name='Date'][arguments.length=1][arguments.0.type='Literal'][arguments.0.raw=/^['\"]/]",
-    message: 'new Date(строка) — только в packages/core/src/time (разбор дат из строк — в одном модуле).',
-  },
-  {
-    selector: "NewExpression[callee.name='Date'][arguments.length=1][arguments.0.type=/^(?:TemplateLiteral|Identifier)$/]",
-    message: 'new Date(переменная) — только в packages/core/src/time: время хранится меткой UTC в мс, превращение в дату — там.',
+    // new Date('…'), new Date(`…`), new Date(ms), new Date(o.ms), new Date(Number(s)), new Date(год, месяц, день);
+    // можно только new Date(число-литерал), например new Date(0)
+    selector:
+      "NewExpression[callee.name='Date'][arguments.length>0]:not([arguments.length=1][arguments.0.type='Literal'][arguments.0.raw=/^[0-9]/])",
+    message:
+      'new Date(…) с аргументами — только в packages/core/src/time: время хранится меткой UTC в мс, разбор строк, местное время и превращение в дату — там (можно new Date(0)).',
   },
   {
     selector:
@@ -56,7 +67,36 @@ const DATE_PARSING = [
   },
 ];
 
-/** (c) Ядро не читает часы и не грузит модули динамически. */
+/**
+ * (c) Места, где идентификатор стоит значением, а не «Date.метод» или «new Date(…)»: псевдоним, аргумент,
+ * элемент массива, свойство объекта, возврат, наследование, вызов шаблоном. Так Date и Math уводят
+ * от правил no-restricted-properties: const D = Date; D.now().
+ */
+const VALUE_POSITIONS = [
+  'VariableDeclarator > Identifier.init',
+  'AssignmentExpression > Identifier.right',
+  'AssignmentPattern > Identifier.right',
+  'CallExpression > Identifier.arguments',
+  'NewExpression > Identifier.arguments',
+  'ArrayExpression > Identifier.elements',
+  'Property > Identifier.value',
+  'ReturnStatement > Identifier.argument',
+  'ArrowFunctionExpression > Identifier.body',
+  'SpreadElement > Identifier.argument',
+  'SequenceExpression > Identifier.expressions',
+  'ConditionalExpression > Identifier',
+  'LogicalExpression > Identifier',
+  'ClassDeclaration > Identifier.superClass',
+  'ClassExpression > Identifier.superClass',
+  'TaggedTemplateExpression > Identifier.tag',
+  'ExportDefaultDeclaration > Identifier.declaration',
+  'TSAsExpression > Identifier.expression',
+  'TSSatisfiesExpression > Identifier.expression',
+  'TSNonNullExpression > Identifier.expression',
+  'TSTypeAssertion > Identifier.expression',
+].join(', ');
+
+/** (c) Ядро не читает часы, не берёт случайность и не грузит модули динамически. */
 const CORE_PURITY = [
   {
     selector: "NewExpression[callee.name='Date'][arguments.length=0]",
@@ -67,8 +107,24 @@ const CORE_PURITY = [
     message: 'Ядро не читает часы: Date() запрещён, «сейчас» передаётся аргументом.',
   },
   {
+    selector: `:matches(${VALUE_POSITIONS})[name=/^(?:Date|Math)$/]`,
+    message:
+      'Ядро: Date и Math нельзя передавать значением (псевдоним, аргумент, свойство, наследование) — так обходят запрет часов и случайности. Можно Date.UTC(…), Math.floor(…), new Date(0).',
+  },
+  {
     selector: 'ImportExpression',
     message: 'Ядро без зависимостей: динамический import() запрещён.',
+  },
+];
+
+/**
+ * Директива ESLint в комментарии разметки Svelte. Её исполняет svelte/comment-directive (выключено ниже):
+ * без этого запрета такой комментарий молча ничего бы не делал.
+ */
+const INLINE_DIRECTIVES = [
+  {
+    selector: 'SvelteHTMLComment[value=/^\\s*eslint-(?:disable|enable)/]',
+    message: 'Директивы ESLint в комментариях не действуют: исключение из правила — только блоком в eslint.config.js, с причиной.',
   },
 ];
 
@@ -99,7 +155,8 @@ export default defineConfig([
   {
     name: 'tobol/language',
     languageOptions: { ecmaVersion: 'latest', sourceType: 'module' },
-    linterOptions: { reportUnusedDisableDirectives: 'error' },
+    // Директивы в комментариях не действуют во всём коде (см. шапку файла).
+    linterOptions: { noInlineConfig: true, reportUnusedDisableDirectives: 'error' },
   },
   {
     name: 'tobol/node-globals',
@@ -121,8 +178,12 @@ export default defineConfig([
   {
     name: 'tobol/svelte-files',
     files: ['**/*.svelte'],
-    // Имена в <script lang="ts"> проверяет svelte-check; no-undef не понимает типы TypeScript.
-    rules: { 'no-undef': 'off' },
+    rules: {
+      // Имена в <script lang="ts"> проверяет svelte-check; no-undef не понимает типы TypeScript.
+      'no-undef': 'off',
+      // Исполняет <!-- eslint-disable … --> в разметке в обход noInlineConfig; такие комментарии ловит INLINE_DIRECTIVES.
+      'svelte/comment-directive': 'off',
+    },
   },
   {
     name: 'tobol/common-rules',
@@ -138,7 +199,7 @@ export default defineConfig([
     name: 'tobol/zone-all',
     files: ALL_CODE,
     ignores: [TIME_MODULE],
-    rules: { 'no-restricted-syntax': ['error', ...DATE_PARSING] },
+    rules: { 'no-restricted-syntax': ['error', ...DATE_PARSING, ...INLINE_DIRECTIVES] },
   },
 
   // ── Зона «приложение вне src/platform»: (b) + (d)
@@ -158,7 +219,7 @@ export default defineConfig([
           ],
         },
       ],
-      'no-restricted-syntax': ['error', ...DATE_PARSING, ...NATIVE_DYNAMIC_IMPORT],
+      'no-restricted-syntax': ['error', ...DATE_PARSING, ...NATIVE_DYNAMIC_IMPORT, ...INLINE_DIRECTIVES],
     },
   },
 
@@ -182,12 +243,16 @@ export default defineConfig([
         'error',
         { object: 'Date', property: 'now', message: 'Ядро не читает часы: «сейчас» передаётся аргументом.' },
         { object: 'Math', property: 'random', message: 'Случайность передаётся в ядро снаружи (генератор идентификаторов).' },
-        { object: 'globalThis', property: 'crypto', message: 'crypto в ядре запрещён: идентификаторы и случайность передаются снаружи.' },
       ],
       'no-restricted-globals': [
         'error',
         { name: 'crypto', message: 'crypto в ядре запрещён: идентификаторы и случайность передаются снаружи.' },
         { name: 'performance', message: 'Ядро не читает часы: время передаётся аргументом.' },
+        // Глобальный объект — обход всех запретов ядра: globalThis.Date.now(), globalThis.crypto.
+        ...['globalThis', 'self', 'window', 'global'].map((name) => ({
+          name,
+          message: `${name} в ядре запрещён: через глобальный объект обходят запреты часов, случайности и crypto.`,
+        })),
       ],
       'no-restricted-syntax': ['error', ...CORE_PURITY, ...DATE_PARSING],
     },

@@ -5,6 +5,8 @@
 //    карта, экраны диспетчера и водителя, демо-данные и нативная часть должны быть ленивыми.
 //  - Каждая отдельная часть JS ≤ 120 КБ gzip (порог каждой части сборки, docs/PROMPT.md, 19).
 // 1 КБ = 1024 байта; gzip — zlib с уровнем по умолчанию, как у обычного веб-сервера.
+// Проверяется одна веб-сборка — та, что сейчас лежит в каталоге; её режим (demo или work) печатается.
+// Обе сборки по очереди проверяет npm run check:web, веб-часть каждого APK — tools/build-apk.mjs.
 // Запуск: node tools/check-size.mjs [каталог]   (по умолчанию packages/app/dist)
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
@@ -26,6 +28,18 @@ try {
   console.error(`Нет ${path.relative(root, manifestPath)}: сначала npm run build (build.manifest включён в vite.config.ts).`);
   process.exit(1);
 }
+
+/** «сборка demo» или «сборка work» — по метке tobol-mode в index.html (vite.config.ts). */
+function buildLabelOf(dir) {
+  try {
+    const mode = /<meta name="tobol-mode" content="([^"]*)"/.exec(readFileSync(path.join(dir, 'index.html'), 'utf8'))?.[1];
+    if (mode !== undefined) return `сборка ${mode}`;
+  } catch {
+    // нет index.html — ниже это видно по метке
+  }
+  return 'сборка без метки режима';
+}
+const label = buildLabelOf(distDir);
 
 const entries = Object.entries(manifest).filter(([, chunk]) => chunk.isEntry === true);
 if (entries.length !== 1) {
@@ -64,7 +78,7 @@ const kb = (n) => `${(n / KB).toFixed(1).replace('.', ',')} КБ`;
 const pad = (s, n) => (s.length >= n ? s : s + ' '.repeat(n - s.length));
 const lpad = (s, n) => (s.length >= n ? s : ' '.repeat(n - s.length) + s);
 
-console.log(`Части сборки ${path.relative(root, distDir)} (gzip; 1 КБ = 1024 байта):`);
+console.log(`Части сборки ${path.relative(root, distDir)}, ${label} (gzip; 1 КБ = 1024 байта):`);
 const width = Math.max(...rows.map((r) => r.file.length), 10) + 2;
 for (const r of rows) {
   const mark = firstScreenJs.has(r.file) || firstScreenCss.has(r.file) ? 'первый экран' : 'лениво или по требованию';
@@ -84,8 +98,8 @@ for (const r of rows) {
 
 console.log(`\nJS первого экрана: ${kb(firstJs)} gzip из ${kb(FIRST_SCREEN_JS_LIMIT)} (${firstScreenJs.size} файл.); CSS первого экрана: ${kb(firstCss)} gzip.`);
 if (problems.length > 0) {
-  console.error(`\nБюджет размера нарушен:\n${problems.map((p) => `  - ${p}`).join('\n')}`);
+  console.error(`\nБюджет размера нарушен (${label}):\n${problems.map((p) => `  - ${p}`).join('\n')}`);
   console.error('Вынесите тяжёлое в ленивые части (import()) или уберите лишнюю зависимость.');
   process.exit(1);
 }
-console.log('Бюджет размера соблюдён.');
+console.log(`Бюджет размера соблюдён (${label}).`);

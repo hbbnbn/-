@@ -1,15 +1,18 @@
 #!/usr/bin/env node
 // Сборка APK одной из двух сборок (рецепт — docs/FACTS.md, раздел 10):
-//   веб-сборка в режиме сборки → npx cap sync android → gradlew assemble<Flavor>Release с init-скриптом зеркала
-//   Maven Central → копия в packages/app/dist-apk/ → tools/verify-apk.sh.
+//   веб-сборка в режиме сборки → её пороги (нижняя граница браузеров, бюджет размера) → npx cap sync android →
+//   gradlew assemble<Flavor>Release с init-скриптом зеркала Maven Central → tools/verify-apk.sh на выходе Gradle →
+//   только принятый APK кладётся в packages/app/dist-apk/.
 // Запуск: node tools/build-apk.mjs demo|work   (npm run apk:demo, npm run apk:work)
 //
 // Подпись — из packages/app/android/keystore.properties (в git не попадает). Нет файла — APK собирается
 // неподписанным, получает суффикс -unsigned и проверяется без подписи: такой файл годится для проверки сборки (CI),
 // но на телефон не ставится.
+// Неудачная сборка packages/app/dist-apk/ не трогает: непроверенный APK туда не попадает, прежний остаётся,
+// и сообщение об остановке говорит, что в dist-apk лежит не результат этого запуска.
 // Веб-часть у сборок общая (android/app/src/main/assets/public), поэтому две сборки нельзя запускать одновременно.
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -25,8 +28,12 @@ const initScript = path.join(root, 'tools/gradle/maven-central-mirror.init.gradl
 const keystoreProperties = path.join(androidDir, 'keystore.properties');
 const rel = (p) => path.relative(root, p);
 
+/** Что сказать о packages/app/dist-apk, если сборка остановится (задаётся, когда известно имя APK). */
+let distNote = '';
+
 function die(message) {
   console.error(`\nСборка APK остановлена: ${message}`);
+  if (distNote !== '') console.error(distNote);
   process.exit(1);
 }
 
@@ -46,6 +53,14 @@ if (!existsSync(initScript)) die(`нет ${rel(initScript)}: без зеркал
 const { versionName } = JSON.parse(readFileSync(path.join(appDir, 'version.json'), 'utf8'));
 const signedBuild = existsSync(keystoreProperties);
 
+const distDir = path.join(appDir, 'dist-apk');
+const base = fileBase(versionName);
+const finalApk = path.join(distDir, `${base}${signedBuild ? '' : '-unsigned'}.apk`);
+const otherApk = path.join(distDir, `${base}${signedBuild ? '-unsigned' : ''}.apk`); // тот же APK с другой подписью
+distNote = existsSync(finalApk)
+  ? `${rel(finalApk)} не изменён: это прежний APK (${statSync(finalApk).mtime.toLocaleString('ru-RU')}), не от этого запуска.`
+  : `${rel(finalApk)} не создан: непроверенный APK в ${rel(distDir)} не кладётся.`;
+
 const timings = [];
 function step(title, command, args, options = {}) {
   console.log(`\n▶ ${title}: ${command} ${args.join(' ')}`);
@@ -60,6 +75,9 @@ function step(title, command, args, options = {}) {
 console.log(`Сборка APK «${flavor}», версия ${versionName}, ${signedBuild ? 'с подписью из android/keystore.properties' : 'БЕЗ ПОДПИСИ (нет android/keystore.properties)'}.`);
 
 step(`веб-сборка (режим ${flavor})`, 'npm', ['run', `build:${flavor}`], { cwd: appDir });
+// Веб-часть APK проходит те же пороги, что и веб-версия: у каждого режима свой код (BUILD_MODE — константа сборки).
+step('нижняя граница браузеров', process.execPath, [path.join(root, 'tools/check-browser-floor.mjs')], { cwd: root });
+step('бюджет размера', process.execPath, [path.join(root, 'tools/check-size.mjs')], { cwd: root });
 step('перенос в Android', 'npx', ['cap', 'sync', 'android'], {
   cwd: appDir,
   env: { ...process.env, CAP_TELEMETRY_DISABLED: '1' },
@@ -86,17 +104,22 @@ const builtUnsigned = builtApk.endsWith('-unsigned.apk');
 if (signedBuild && builtUnsigned) die('android/keystore.properties есть, а Gradle собрал неподписанный APK — проверьте app/build.gradle.');
 if (!signedBuild && !builtUnsigned) die('android/keystore.properties нет, а APK назван подписанным — проверьте app/build.gradle.');
 
-const distDir = path.join(appDir, 'dist-apk');
-mkdirSync(distDir, { recursive: true });
-const base = fileBase(versionName);
-rmSync(path.join(distDir, `${base}.apk`), { force: true });
-rmSync(path.join(distDir, `${base}-unsigned.apk`), { force: true });
-const finalApk = path.join(distDir, `${base}${signedBuild ? '' : '-unsigned'}.apk`);
-copyFileSync(builtApk, finalApk);
-
-step('проверка APK', 'bash', [path.join(root, 'tools/verify-apk.sh'), finalApk, flavor, ...(signedBuild ? [] : ['--allow-unsigned'])], {
+// Проверяется выход Gradle: в dist-apk попадает только APK, который принял tools/verify-apk.sh.
+step('проверка APK', 'bash', [path.join(root, 'tools/verify-apk.sh'), builtApk, flavor, ...(signedBuild ? [] : ['--allow-unsigned'])], {
   cwd: root,
 });
+
+// Копия во временный файл рядом и переименование: под итоговым именем не бывает недописанного APK.
+mkdirSync(distDir, { recursive: true });
+const partialApk = `${finalApk}.partial`;
+try {
+  copyFileSync(builtApk, partialApk);
+  renameSync(partialApk, finalApk);
+} catch (error) {
+  rmSync(partialApk, { force: true });
+  die(`не удалось положить APK в ${rel(distDir)}: ${error instanceof Error ? error.message : String(error)}`);
+}
+rmSync(otherApk, { force: true }); // прежний APK той же версии с другой подписью — не от этого запуска
 
 console.log('\nВремя по шагам:');
 for (const t of timings) console.log(`  ${t.title}: ${t.seconds.toFixed(1)} с`);

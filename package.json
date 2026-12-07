@@ -14,7 +14,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "check": "npm run check --workspaces && npm run lint && node tools/check-lint-rules.mjs && node tools/check-version.mjs",
+    "check": "npm run check --workspaces && npm run lint && node tools/check-lint-rules.mjs && node tools/check-browser-floor.mjs --self-test && node tools/check-version.mjs",
     "lint": "eslint . --max-warnings 0",
     "test": "npm run test --workspace @tobol/core --workspace @tobol/server --workspace @tobol/app",
     "build": "npm run build --workspace @tobol/app",
@@ -22,6 +22,7 @@
     "build:server": "npm run build --workspace @tobol/server",
     "check:floor": "node tools/check-browser-floor.mjs",
     "check:size": "node tools/check-size.mjs",
+    "check:web": "npm run build:work && npm run check:floor && npm run check:size && npm run build && npm run check:floor && npm run check:size",
     "e2e": "npm run build && npm run e2e --workspace @tobol/e2e",
     "apk:demo": "node tools/build-apk.mjs demo",
     "apk:work": "node tools/build-apk.mjs work"

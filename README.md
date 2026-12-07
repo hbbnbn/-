@@ -26,8 +26,9 @@ npm ci                 # зависимости
 npm run check          # типы, линтер, правила границ модулей, порядок версий
 npm test               # тесты ядра, сервера и приложения
 npm run build          # веб-сборка демо (рабочая — npm run build:work)
-npm run check:floor    # нет возможностей новее Chrome 98 и Safari 15.4
-npm run check:size     # JS первого экрана ≤ 120 КБ gzip
+npm run check:floor    # нет возможностей новее Chrome 98 и Safari 15.4 (в текущей сборке)
+npm run check:size     # JS первого экрана ≤ 120 КБ gzip (в текущей сборке)
+npm run check:web      # обе веб-сборки по очереди с этими двумя проверками — так в CI
 npm run e2e            # сквозные проверки (собирает приложение сам)
 npm run build:server   # сервер одним файлом; запуск: npm run start --workspace @tobol/server
 npm run apk:demo       # APK «Тобол демо» → packages/app/dist-apk/tobol-demo-<версия>.apk
@@ -45,10 +46,12 @@ npm run apk:work       # APK «Тобол»      → packages/app/dist-apk/tobol
 | Веб-сборка | `vite build --mode demo` | `vite build --mode work` |
 | Разрешения | `android/permissions-demo.txt` — без геопозиции, уведомлений и фоновой работы | `android/permissions-work.txt` |
 
-Веб-часть у сборок общая, поэтому APK собираются по очереди. `npm run apk:*` делает всё сам: веб-сборка →
-`npx cap sync android` → Gradle (с зеркалом Maven Central из `tools/gradle/`) → копия в `packages/app/dist-apk/`
-→ `tools/verify-apk.sh` (подпись v2 и v3, выравнивание, пакет и версии, разрешения ровно по списку, веб-сборка
-и конфигурация внутри, классы плагинов после R8, размер ≤ 8 МБ).
+Код сборок различается (режим — константа сборки), поэтому пороги проверяются у каждой: `npm run check:web`
+и сборка APK. Веб-часть у сборок общая, поэтому APK собираются по очереди. `npm run apk:*` делает всё сам:
+веб-сборка → `check:floor` и `check:size` → `npx cap sync android` → Gradle (с зеркалом Maven Central
+из `tools/gradle/`) → `tools/verify-apk.sh` (подпись v2 и v3, выравнивание, пакет и версии, разрешения ровно
+по списку, веб-сборка и конфигурация внутри, классы плагинов после R8, размер ≤ 8 МБ) → и только принятый APK
+кладётся в `packages/app/dist-apk/`. Неудачная сборка `dist-apk/` не трогает.
 
 ## Версия и подпись
 

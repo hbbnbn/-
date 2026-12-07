@@ -32,9 +32,10 @@ jobs:
       - name: versionCode только растёт (сравнение с предыдущим коммитом)
         run: node tools/check-version.mjs HEAD^
       - run: npm test
-      - run: npm run build
-      - run: npm run check:floor
-      - run: npm run check:size
+      # Обе веб-сборки по очереди, у каждой свой код (режим — константа сборки): рабочая (её открывают пассажиры,
+      # она же внутри APK «Тобол»), затем демо. Для каждой — npm run check:floor и npm run check:size.
+      - name: Веб-сборки work и demo, нижняя граница браузеров и бюджет размера
+        run: npm run check:web
 
   android:
     name: APK «Тобол демо» (без подписи)
@@ -67,4 +68,5 @@ jobs:
       - run: npm ci
       # Без android/keystore.properties APK собирается неподписанным и проверяется tools/verify-apk.sh
       # с --allow-unsigned: разрешения, манифест, веб-сборка, классы плагинов после R8, выравнивание, размер.
+      # Веб-часть перед упаковкой проходит check:floor и check:size (tools/build-apk.mjs).
       - run: npm run apk:demo

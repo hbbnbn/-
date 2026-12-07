@@ -72,13 +72,19 @@ if [ "$BYTES" -le "$MAX_BYTES" ]; then ok "размер $BYTES байт ($SIZE_M
 # --- подпись --------------------------------------------------------------------------------------------
 SIGNED=no
 CERT_SHA256=
+SCHEMES=() # схемы, которыми apksigner действительно проверил подпись: v1, v2, v3, v3.1, v4
+has_scheme() { local s; for s in ${SCHEMES[@]+"${SCHEMES[@]}"}; do [ "$s" = "$1" ] && return 0; done; return 1; }
 SIGN_OUT=$("$BT/apksigner" verify --verbose --print-certs "$APK" 2>&1)
 SIGN_RC=$?
 SIGN_OUT=$(printf '%s\n' "$SIGN_OUT" | drop_java_noise)
 if [ $SIGN_RC -eq 0 ]; then
   SIGNED=yes
-  grep -qF 'Verified using v2 scheme (APK Signature Scheme v2): true' <<<"$SIGN_OUT" && ok "подпись v2" || fail "нет подписи схемы v2"
-  grep -qF 'Verified using v3 scheme (APK Signature Scheme v3): true' <<<"$SIGN_OUT" && ok "подпись v3" || fail "нет подписи схемы v3"
+  # строки вида «Verified using v3 scheme (APK Signature Scheme v3): true»
+  while IFS= read -r scheme; do
+    [ -n "$scheme" ] && SCHEMES+=("$scheme")
+  done < <(sed -n 's/^Verified using \(v[0-9.]*\) scheme (.*): true$/\1/p' <<<"$SIGN_OUT")
+  has_scheme v2 && ok "подпись v2" || fail "нет подписи схемы v2"
+  has_scheme v3 && ok "подпись v3" || fail "нет подписи схемы v3"
   grep -qxF 'Number of signers: 1' <<<"$SIGN_OUT" || fail "подписантов должно быть ровно один"
   DIGESTS=$(sed -n 's/.*certificate SHA-256 digest: \([0-9a-f]\{64\}\)$/\1/p' <<<"$SIGN_OUT" | sort -u)
   if [ "$(grep -c . <<<"$DIGESTS")" -eq 1 ]; then
@@ -223,8 +229,14 @@ else
 fi
 
 # --- итог -----------------------------------------------------------------------------------------------
+if [ "$SIGNED" = yes ]; then
+  # Только схемы, которые проверил apksigner (нужны v2 и v3; чего-то нет — выше ОШИБКА).
+  SIGN_SUMMARY="$(IFS=+; echo "${SCHEMES[*]:-ни одной схемы}"), SHA-256 ${CERT_SHA256:-не прочитан}"
+else
+  SIGN_SUMMARY='НЕТ'
+fi
 echo
-echo "Сводка: $PACKAGE $ACTUAL_NAME (versionCode $ACTUAL_CODE), $BYTES байт ($SIZE_MB МБ), подпись: $([ "$SIGNED" = yes ] && echo "v2+v3, SHA-256 $CERT_SHA256" || echo 'НЕТ')"
+echo "Сводка: $PACKAGE $ACTUAL_NAME (versionCode $ACTUAL_CODE), $BYTES байт ($SIZE_MB МБ), подпись: $SIGN_SUMMARY"
 echo "Разрешения ($FLAVOR):"
 sed 's/^/  /' <<<"$ACTUAL_PERMISSIONS"
 if [ ${#FAILS[@]} -gt 0 ]; then
