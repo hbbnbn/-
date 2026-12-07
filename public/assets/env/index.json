@@ -1,0 +1,288 @@
+{
+  "format": "salyut7-env-assets",
+  "version": 1,
+  "tiers": ["base"],
+  "layout": {
+    "earth": "Равнопромежуточные карты: столбец 0 — долгота −180°, строка 0 — широта +90° (север). colour — 12 месячных карт BMNG 2004 (sRGB), night — огни Black Marble 2016 (sRGB, серый), clouds — прозрачность облаков VIIRS 2015 (линейная), water — доля воды MODIS (линейная, 255 — вода). Мипы заложены в файлы; фильтрация мипов цветных карт сделана в линейном свете.",
+    "earthshine": "earthshine.bin: заголовок 12 байт (ESH1, ширина u16, высота u16, месяцев u8, каналов u8, резерв u16; порядок байтов little-endian), далее месяцы подряд, в месяце — строки с севера на юг, в строке — пиксели с долготы −180°, в пикселе — R, G, B как uint8 sRGB. Альбедо отображаемой Земли: цвет поверхности месяца, смешанный с облаками (W = 0,85).",
+    "stars": "stars.bin: записи по 10 байт (формат takram three-atmosphere): int16×3 направление J2000 (/32767), uint8 величина V (−2 + b/255·10), uint8×3 линейный RGB (наибольший канал 255). Сортировка по блеску.",
+    "moon": "Равнопромежуточные карты, долгота 0° в центре, строка 0 — север. colour — sRGB; normal — линейная, нормаль в системе (восток, север, вверх): RGB = (n + 1)/2."
+  },
+  "basis": {
+    "dir": "basis",
+    "files": [
+      {
+        "path": "basis/basis_transcoder.js",
+        "bytes": 57529,
+        "sha256": "8478b5b6d6b74e7d3082b89f6417321d8d1dc0307f2b30d4484bb11b441696a1",
+        "sources": ["T1"]
+      },
+      {
+        "path": "basis/basis_transcoder.wasm",
+        "bytes": 527333,
+        "sha256": "6cf17dc889352c42e9acf8897107978d127005fe3386c36a0e3845e27967630a",
+        "sources": ["T1"]
+      }
+    ]
+  },
+  "earth": {
+    "months": 12,
+    "tiers": {
+      "base": {
+        "width": 4096,
+        "height": 2048,
+        "colour": [
+          {
+            "path": "base/earth/colour_01.ktx2",
+            "bytes": 571633,
+            "sha256": "48b4a2c83b3c5d80e252812d218d15b691226e2b2b9d9aaa497af8abfc53b1d0",
+            "width": 4096,
+            "height": 2048,
+            "levels": 13,
+            "codec": "etc1s",
+            "colorSpace": "srgb",
+            "psnr": 32.38,
+            "sources": ["E1-01"]
+          },
+          {
+            "path": "base/earth/colour_02.ktx2",
+            "bytes": 568051,
+            "sha256": "38e3fe2e61b45877a9c96509c4c1d1e16e7f0b81a29f26413d8861775e2b893a",
+            "width": 4096,
+            "height": 2048,
+            "levels": 13,
+            "codec": "etc1s",
+            "colorSpace": "srgb",
+            "psnr": 32.35,
+            "sources": ["E1-02"]
+          },
+          {
+            "path": "base/earth/colour_03.ktx2",
+            "bytes": 565581,
+            "sha256": "3379a70ebae56d30ae125bf9cdd91336c2969947bbcdec6739a946693d478894",
+            "width": 4096,
+            "height": 2048,
+            "levels": 13,
+            "codec": "etc1s",
+            "colorSpace": "srgb",
+            "psnr": 32.62,
+            "sources": ["E1-03"]
+          },
+          {
+            "path": "base/earth/colour_04.ktx2",
+            "bytes": 559963,
+            "sha256": "da26f15f177f942a07bdbd523cdccd05140888be55cd0cf13eb9a83a52d79c9d",
+            "width": 4096,
+            "height": 2048,
+            "levels": 13,
+            "codec": "etc1s",
+            "colorSpace": "srgb",
+            "psnr": 33.09,
+            "sources": ["E1-04"]
+          },
+          {
+            "path": "base/earth/colour_05.ktx2",
+            "bytes": 560190,
+            "sha256": "153a79f42bd815a06b3ff79afb816565204128da89e2b2b8817434cb6655fb66",
+            "width": 4096,
+            "height": 2048,
+            "levels": 13,
+            "codec": "etc1s",
+            "colorSpace": "srgb",
+            "psnr": 33.38,
+            "sources": ["E1-05"]
+          },
+          {
+            "path": "base/earth/colour_06.ktx2",
+            "bytes": 558970,
+            "sha256": "1a03ff7a4f45dfc1f93618f2755c97a73569b2468c9a0ee2bfe27f0cac303b26",
+            "width": 4096,
+            "height": 2048,
+            "levels": 13,
+            "codec": "etc1s",
+            "colorSpace": "srgb",
+            "psnr": 33.69,
+            "sources": ["E1-06"]
+          },
+          {
+            "path": "base/earth/colour_07.ktx2",
+            "bytes": 551852,
+            "sha256": "72d166e27ea7c7e3023239d4d0d1befd5630f733dd59fadf5b0f40556b46a115",
+            "width": 4096,
+            "height": 2048,
+            "levels": 13,
+            "codec": "etc1s",
+            "colorSpace": "srgb",
+            "psnr": 34.21,
+            "sources": ["E1-07"]
+          },
+          {
+            "path": "base/earth/colour_08.ktx2",
+            "bytes": 553547,
+            "sha256": "c82a14d283c54087dbc78f34d21cdb982d9a8f82262b87a4be23a48031a1e009",
+            "width": 4096,
+            "height": 2048,
+            "levels": 13,
+            "codec": "etc1s",
+            "colorSpace": "srgb",
+            "psnr": 34.25,
+            "sources": ["E1-08"]
+          },
+          {
+            "path": "base/earth/colour_09.ktx2",
+            "bytes": 566162,
+            "sha256": "75e464f7c3b38deaa54c1600dc16dec5e03ced970f2f49637d80805c3c5e36ab",
+            "width": 4096,
+            "height": 2048,
+            "levels": 13,
+            "codec": "etc1s",
+            "colorSpace": "srgb",
+            "psnr": 33.75,
+            "sources": ["E1-09"]
+          },
+          {
+            "path": "base/earth/colour_10.ktx2",
+            "bytes": 567420,
+            "sha256": "e346576b4b9e4a029dc3d21b18d3445c960377525b3f132a5bdcbb3d3c26bd50",
+            "width": 4096,
+            "height": 2048,
+            "levels": 13,
+            "codec": "etc1s",
+            "colorSpace": "srgb",
+            "psnr": 33.29,
+            "sources": ["E1-10"]
+          },
+          {
+            "path": "base/earth/colour_11.ktx2",
+            "bytes": 571573,
+            "sha256": "d408d7a9c8ef12a1ea70f65e984c9fac4f57d89b44d0f2e091ef75a232d05e71",
+            "width": 4096,
+            "height": 2048,
+            "levels": 13,
+            "codec": "etc1s",
+            "colorSpace": "srgb",
+            "psnr": 32.69,
+            "sources": ["E1-11"]
+          },
+          {
+            "path": "base/earth/colour_12.ktx2",
+            "bytes": 572283,
+            "sha256": "96380e24ba3aa7493be3b2aa0fda398f724e1c7c40c22c07bde8cccecb6334df",
+            "width": 4096,
+            "height": 2048,
+            "levels": 13,
+            "codec": "etc1s",
+            "colorSpace": "srgb",
+            "psnr": 32.44,
+            "sources": ["E1-12"]
+          }
+        ],
+        "night": {
+          "path": "base/earth/night.ktx2",
+          "bytes": 222240,
+          "sha256": "2aaf7a4d6aa8d065e531d29816fe514aabd74d622e86efbb0d45516fda30f867",
+          "width": 4096,
+          "height": 2048,
+          "levels": 13,
+          "codec": "etc1s",
+          "colorSpace": "srgb",
+          "psnr": 39.72,
+          "sources": ["E3"]
+        },
+        "clouds": {
+          "path": "base/earth/clouds.ktx2",
+          "bytes": 402333,
+          "sha256": "2c9ac7e0570af34f97c4c7cf1909c2820055ba82953179a6ecb48bba0301f303",
+          "width": 2048,
+          "height": 1024,
+          "levels": 12,
+          "codec": "etc1s",
+          "colorSpace": "linear",
+          "psnr": 26.77,
+          "sources": ["E4","E1-10","E6"]
+        },
+        "water": {
+          "path": "base/earth/water.ktx2",
+          "bytes": 248924,
+          "sha256": "0360f8d085f51c01506ef70a8460b67ff16678c0fdbab40b9d5f3607aab22254",
+          "width": 4096,
+          "height": 2048,
+          "levels": 13,
+          "codec": "etc1s",
+          "colorSpace": "linear",
+          "psnr": 32.21,
+          "sources": ["E6","E1-02"]
+        }
+      }
+    },
+    "earthshine": {
+      "path": "base/earth/earthshine.bin",
+      "bytes": 583212,
+      "sha256": "5640e16ebe2eb9b1d8c8cf2d480717e7ba684af3255001150d98e0e9479c9dfb",
+      "width": 180,
+      "height": 90,
+      "months": 12,
+      "channels": 3,
+      "meanLuminance": 0.338,
+      "sources": ["E1","E4","E6"]
+    }
+  },
+  "stars": {
+    "path": "base/sky/stars.bin",
+    "bytes": 90960,
+    "sha256": "cec606ed4fab5c2c621c64c8083876b2d50e746c535f709282823850f9bde5ca",
+    "count": 9096,
+    "recordBytes": 10,
+    "magnitudeRange": [-1.46,7.96],
+    "sources": ["S1"]
+  },
+  "moon": {
+    "colour": {
+      "path": "base/moon/colour.ktx2",
+      "bytes": 318106,
+      "sha256": "27658fc40f344b247d49f3ac035835601f873f6efdd12d7f4648d038fe9cd56c",
+      "width": 2048,
+      "height": 1024,
+      "levels": 12,
+      "codec": "etc1s",
+      "colorSpace": "srgb",
+      "psnr": 34.3,
+      "sources": ["M1"]
+    },
+    "normal": {
+      "path": "base/moon/normal.ktx2",
+      "bytes": 555992,
+      "sha256": "c0d670ddce7e54f3d76e2fea698a9482c414916c59b89914532591ab1b324af0",
+      "width": 1024,
+      "height": 512,
+      "levels": 11,
+      "codec": "uastc",
+      "colorSpace": "linear",
+      "sources": ["M2"],
+      "frame": "east-north-up",
+      "meanSlopeDeg": 2.93
+    }
+  },
+  "sources": [
+    { "key": "E1-01", "sha256": "c2f2c80a352518cfea23d462dad6f6e778375ddd74bbec5786bcfc85cc49c61d", "bytes": 23716627 },
+    { "key": "E1-02", "sha256": "8800081f38b53bfa1e3f0c2fa17be694b7646942fe5add009ea0dcd64c03e70b", "bytes": 23369623 },
+    { "key": "E1-03", "sha256": "af37f61a9715c59dc86763df19f588a20c9d92b3d0a8034a0b00acd6b97ccb7d", "bytes": 22848375 },
+    { "key": "E1-04", "sha256": "3bd13f173555eb24451c45d3a83ca177baca02e9a8bdd9fa3e4989f7b496ce6b", "bytes": 22209925 },
+    { "key": "E1-05", "sha256": "0de40c868680ab9e86fef42406d76386b243b32444ff50edfd406b296638c206", "bytes": 21829549 },
+    { "key": "E1-06", "sha256": "282608580a290723655bfbe917e69ea2f93f4da068dfa96ff4a152b1c6ec36be", "bytes": 21793655 },
+    { "key": "E1-07", "sha256": "dea8b4dc8a4f93f5f8bce0c8c85a508a178e7901e9ed8e6bf86e6ce7ef6d61e2", "bytes": 21125326 },
+    { "key": "E1-08", "sha256": "926be7253be90a1fd57071a33afbfe7a712a2dfe0d5b5b4602bc5dfbcfdc2c89", "bytes": 21206743 },
+    { "key": "E1-09", "sha256": "7cf788e13a3a7b4a926b524f8f71d635c56a18c48ba0bfe35695b05a305db3f3", "bytes": 22359549 },
+    { "key": "E1-10", "sha256": "bf568ceca2ad55e9c8dd7bcedfd0e419201d03bb560206a7bfa2cc57c1e04c64", "bytes": 22853895 },
+    { "key": "E1-11", "sha256": "1959bbe72897d3e9526c440dae3ec04cfdbdc4080c8ff0b14632925ae31167b1", "bytes": 23766556 },
+    { "key": "E1-12", "sha256": "b0ffc9d12205689aeaec66116bbae2c4c263fcd98a0cbadba8d5488567b53278", "bytes": 23931114 },
+    { "key": "E3", "sha256": "3fbc8aae3529dc1ebfcf3aa9361bd3dfc11d19950a6af6d8ed2df61bd8b0134d", "bytes": 3064569 },
+    { "key": "E4", "sha256": "e51ba5bad47be7e3f91e26e4e61fd3db6b0be87ab96619e34f6d65776dd7ca92", "bytes": 93668452 },
+    { "key": "E6", "sha256": "e9bd28867de733ccda9db974b5fef22443dbfcc17313789b28f7f50b8fc362c7", "bytes": 737697 },
+    { "key": "S1", "sha256": "122628cde2d8bedf7e16ddf5f888167ac58c04b5592d6155408ce297f3073931", "bytes": 913895 },
+    { "key": "M1", "sha256": "f7130a1822681fa7512d7dcfd40db8c10b9ba4f06777910348698260ed7a2170", "bytes": 457942 },
+    { "key": "M2", "sha256": "330afa2556a86fd05ac6ba2f912f246600fdade35de2a0d90593d50d07b01b65", "bytes": 4153352 },
+    { "key": "T1", "sha256": "883128e06e3bf6e1985da7d8139ea52dbcb5bf58824609768d1a66c4eb6acb9f", "bytes": 584862 }
+  ],
+  "bytes": { "base": 9773854 }
+}

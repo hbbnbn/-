@@ -563,11 +563,14 @@ async function main(): Promise<void> {
   }
 
   // Съёмка: первый кадр запускает расчёт таблиц; ждём их и части, затем кадры и замеры.
+  // Без фона, перспективы и проверочной Земли атмосфера в кадре не участвует и таблицы не считаются
+  // (замер времени кадра без атмосферы): тогда ждём только части.
+  const usesAtmosphere = lab.background !== 'black' || lab.aerialPerspective || lab.earth
   render()
   await finish()
   let timer = 0
   await Promise.race([
-    env.whenAllReady(),
+    usesAtmosphere ? env.whenAllReady() : Promise.all(env.partList.map((p) => p.ready)),
     new Promise<never>((_, reject) => {
       timer = window.setTimeout(() => reject(new Error(`Таблицы атмосферы не готовы за ${lab.lutWait} мс`)), lab.lutWait)
     }),
@@ -661,8 +664,8 @@ async function main(): Promise<void> {
       directions.push({ name: `tangent ${h} km`, tangentKm: h, dir: horizontal.clone().multiplyScalar(cosDip).addScaledVector(normal, -sinDip) })
     }
   }
-  const gpu = await gpuTransmittance(renderer, env, directions.map((d) => d.dir))
-  const transfer: TransferCheck[] = directions.map((d, i) => {
+  const gpu = usesAtmosphere ? await gpuTransmittance(renderer, env, directions.map((d) => d.dir)) : []
+  const transfer: TransferCheck[] = (usesAtmosphere ? directions : []).map((d, i) => {
     const cpu = atmosphereTransmittance(cameraEci, d.dir)
     const cpuRgb: Rgb = [cpu.x, cpu.y, cpu.z]
     const gpuRgb = gpu[i] ?? [Number.NaN, Number.NaN, Number.NaN]
