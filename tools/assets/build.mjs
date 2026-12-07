@@ -67,7 +67,7 @@ const ENC = {
   colour: { mode: 'etc1s', srgb: true, quality: 128, effort: 2, minPsnr: 30 },
   night: { mode: 'etc1s', srgb: true, quality: 192, effort: 2, minPsnr: 30 },
   clouds: { mode: 'etc1s', srgb: false, quality: 255, effort: 2, minPsnr: 22 },
-  water: { mode: 'etc1s', srgb: false, quality: 255, effort: 2, minPsnr: 25 },
+  water: { mode: 'etc1s', srgb: false, quality: 128, effort: 2, minPsnr: 25 },
   moonColour: { mode: 'etc1s', srgb: true, quality: 128, effort: 2, minPsnr: 30 },
   moonNormal: { mode: 'uastc', srgb: false, uastcLevel: 2, normalMap: true, zstd: true },
 }
