@@ -223,8 +223,11 @@ export class Engine {
     const sunE = this.studio ? SUN_ILLUMINANCE : SUN_ILLUMINANCE * world.sunVisibility
     const sunDirection = this.studio ? this.keyLight : world.sunDirection
     const sun = this.sunLight
+    // Свет не выключается (`visible`), а гаснет яркостью: переключение видимости пересобирает все
+    // материалы — 1–1,5 с на каждом восходе и заходе (досье 07, раздел 8.3). В тени Земли не
+    // перерисовывается и теневая карта: она там не нужна.
     sun.intensity = sunE * exposure
-    sun.visible = sunE > 0
+    sun.shadow.autoUpdate = sunE > 0
     sun.target.position.copy(centre)
     sun.position.copy(centre).addScaledVector(sunDirection, this.shadowRadius * 3)
     const sc = sun.shadow.camera
