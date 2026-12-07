@@ -20,6 +20,7 @@ import { AnalyticOrbit, elementsFromAltitudes, type OrbitSource } from '../sim/o
 import { trackingAngle } from '../sim/solarTracking'
 import { World } from '../sim/world'
 import { Hud } from '../ui/hud'
+import { Inspector, type Selection } from '../ui/inspect'
 import type { UrlState } from './urlState'
 
 /** Сколько кадров отрисовать в режиме съёмки, прежде чем объявить кадр готовым. */
@@ -74,6 +75,7 @@ export class App {
   readonly controller: FreeCameraController
   readonly exposure: ExposureAdapter
   readonly hud: Hud | null
+  readonly inspector: Inspector | null
   /** Показываемый аппарат: станция либо, в режиме просмотра деталей, любой другой из реестра. */
   readonly station: CraftView
 
@@ -132,6 +134,7 @@ export class App {
 
     this.exposure = new ExposureAdapter(this.targetEv())
     this.hud = state.ui && !state.shot ? new Hud(this) : null
+    this.inspector = state.ui && !state.shot ? new Inspector(this) : null
 
     window.addEventListener('keydown', (e) => this.onKey(e))
     window.addEventListener('resize', () => this.resize())
@@ -185,7 +188,22 @@ export class App {
       case 'KeyH':
         this.hud?.toggle()
         break
+      case 'KeyL':
+        if (this.inspector) this.inspector.enabled = !this.inspector.enabled
+        break
+      case 'Escape':
+        this.inspector?.close()
+        break
     }
+  }
+
+  /** Деталь под точкой холста (пиксели CSS от левого верхнего угла) или null, если там пусто. */
+  async pickPart(x: number, y: number): Promise<Selection | null> {
+    const hit = await this.engine.pick(x, y)
+    if (!hit) return null
+    const view = hit.object.userData.craftView as CraftView | undefined
+    const part = view?.partAt(hit.partIndex)
+    return view && part ? { view, index: hit.partIndex, part } : null
   }
 
   /** Поворачивает солнечные батареи рабочей стороной к Солнцу. */

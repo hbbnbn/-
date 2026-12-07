@@ -40,7 +40,7 @@ export class Hud {
     const help = el('div', 'hud-panel hud-help', this.root)
     const helpTitle = el('div', 'hud-title', help)
     helpTitle.textContent = t('help.title')
-    for (const key of ['orbit', 'look', 'pan', 'zoom', 'fly', 'time', 'hide'] as const) {
+    for (const key of ['orbit', 'look', 'pan', 'zoom', 'fly', 'time', 'inspect', 'hide'] as const) {
       const row = el('div', 'hud-row', help)
       row.textContent = t(`help.${key}`)
     }

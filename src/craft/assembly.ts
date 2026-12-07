@@ -6,26 +6,39 @@
  */
 
 import {
+  AdditiveBlending,
   BufferAttribute,
+  BufferGeometry,
+  Color,
   Group,
   InstancedBufferAttribute,
   InstancedMesh,
   Matrix4,
   Mesh,
+  MeshBasicMaterial,
   Quaternion,
   Vector3,
-  type BufferGeometry,
   type Object3D,
 } from 'three'
 import { toBufferGeometry } from '../kit/toThree'
 import { getMaterial } from '../materials/library'
+import { makePickable, releasePickable } from '../render/picker'
 import type { BuiltCraft } from './build'
-import { LOD_FEATURE_SIZE, type CraftDef, type MountDef } from './part'
+import { LOD_FEATURE_SIZE, type CraftDef, type MountDef, type PartDef } from './part'
 import { getPrototype } from './prototypes'
 
 const _axis = new Vector3()
 const _q = new Quaternion()
 const _joint = new Matrix4()
+
+/** Подсветка выбранной детали: прибавляется к изображению, не зависит от освещения и экспозиции. */
+const highlightMaterial = new MeshBasicMaterial({
+  color: new Color(0.55, 0.3, 0.06),
+  blending: AdditiveBlending,
+  transparent: true,
+  depthWrite: false,
+  toneMapped: false,
+})
 
 export class CraftView {
   /** Корень аппарата; локальные оси — связанная система. */
@@ -39,9 +52,12 @@ export class CraftView {
   private readonly jointValues = new Map<string, number>()
   private readonly owned: Object3D[] = []
   private readonly prototypeGeometry = new Map<string, BufferGeometry>()
+  private readonly partDefs = new Map<string, PartDef>()
+  private readonly highlights: Mesh[] = []
 
   constructor(readonly craft: CraftDef) {
     this.root.name = craft.id
+    for (const part of craft.parts) this.partDefs.set(part.id, part)
     for (const mount of craft.mounts) {
       const group = new Group()
       group.name = mount.id
@@ -63,6 +79,12 @@ export class CraftView {
     const group = this.groups.get(id)
     if (!group) throw new Error(`Нет узла ${id}`)
     return group
+  }
+
+  /** Паспорт детали по её номеру в построенной геометрии (номер приходит из выбора указателем). */
+  partAt(index: number): PartDef | null {
+    const id = this.partIds[index]
+    return id === undefined ? null : (this.partDefs.get(id) ?? null)
   }
 
   /** Текущее значение шарнира: угол в радианах для петли, смещение в метрах для ползуна. */
@@ -100,8 +122,7 @@ export class CraftView {
       mesh.name = `${surface.mount}:${surface.material}`
       mesh.castShadow = true
       mesh.receiveShadow = true
-      this.mount(surface.mount).add(mesh)
-      this.owned.push(mesh)
+      this.adopt(mesh, surface.mount)
     }
 
     const minFeature = LOD_FEATURE_SIZE[built.lod]
@@ -125,14 +146,72 @@ export class CraftView {
       mesh.castShadow = prototype.size >= 0.01
       mesh.receiveShadow = true
       mesh.computeBoundingSphere()
-      this.mount(batch.mount).add(mesh)
-      this.owned.push(mesh)
+      this.adopt(mesh, batch.mount)
       this.triangles += ((geometry.index?.count ?? 0) / 3) * count
     }
   }
 
-  private clear(): void {
+  /**
+   * Подсвечивает деталь с данным номером (null — снять подсветку). Поверх детали рисуется её же
+   * геометрия полупрозрачным слоем: общие с оригиналом буферы вершин, свой список треугольников.
+   */
+  highlight(index: number | null): void {
+    for (const mesh of this.highlights) {
+      mesh.removeFromParent()
+      // Буферы вершин принадлежат оригиналу; освобождаем только собственную оболочку геометрии.
+      if (!(mesh instanceof InstancedMesh)) mesh.geometry.dispose()
+    }
+    this.highlights.length = 0
+    if (index === null) return
+
     for (const object of this.owned) {
+      const source = object as Mesh
+      const partIndex = source.geometry.getAttribute('partIndex')
+      let overlay: Mesh | null = null
+      if (source instanceof InstancedMesh) {
+        const picked: number[] = []
+        for (let i = 0; i < source.count; i++) if (partIndex.getX(i) === index) picked.push(i)
+        if (picked.length === 0) continue
+        const instanced = new InstancedMesh(source.geometry, highlightMaterial, picked.length)
+        picked.forEach((from, to) => {
+          source.getMatrixAt(from, _joint)
+          instanced.setMatrixAt(to, _joint)
+        })
+        instanced.instanceMatrix.needsUpdate = true
+        instanced.computeBoundingSphere()
+        overlay = instanced
+      } else {
+        const all = source.geometry.index
+        if (!all) continue
+        const kept: number[] = []
+        for (let i = 0; i < all.count; i += 3) {
+          const a = all.getX(i)
+          if (partIndex.getX(a) === index) kept.push(a, all.getX(i + 1), all.getX(i + 2))
+        }
+        if (kept.length === 0) continue
+        const geometry = new BufferGeometry()
+        geometry.setAttribute('position', source.geometry.getAttribute('position'))
+        geometry.setIndex(kept)
+        geometry.boundingSphere = source.geometry.boundingSphere
+        overlay = new Mesh(geometry, highlightMaterial)
+      }
+      overlay.renderOrder = 10
+      source.parent?.add(overlay)
+      this.highlights.push(overlay)
+    }
+  }
+
+  private adopt(mesh: Mesh, mount: string): void {
+    mesh.userData.craftView = this
+    makePickable(mesh)
+    this.mount(mount).add(mesh)
+    this.owned.push(mesh)
+  }
+
+  private clear(): void {
+    this.highlight(null)
+    for (const object of this.owned) {
+      releasePickable(object)
       object.removeFromParent()
       const mesh = object as Mesh
       mesh.geometry.dispose()

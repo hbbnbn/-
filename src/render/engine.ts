@@ -26,6 +26,7 @@ import type { CameraRig } from '../modes/cameraRig'
 import type { World } from '../sim/world'
 import { SkyPlaceholder } from '../space/skyPlaceholder'
 import { SUN_ILLUMINANCE, exposureFromEv100 } from './exposure'
+import { type PickHit, Picker } from './picker'
 import { FramePipeline } from './post'
 import type { QualityPreset } from './quality'
 
@@ -82,6 +83,7 @@ export class Engine {
   readonly stats: FrameStats = { triangles: 0, drawCalls: 0, frameMs: 0 }
 
   private readonly post: FramePipeline
+  private readonly picker: Picker
 
   /** Режим просмотра деталей: нейтральный фон, заполняющий свет не зависит от положения на орбите. */
   readonly studio: boolean
@@ -123,6 +125,7 @@ export class Engine {
       samples: options.quality.samples,
       bloom: options.quality.bloom && !options.studio,
     })
+    this.picker = new Picker(renderer, this.scene)
   }
 
   static async create(options: EngineOptions): Promise<Engine> {
@@ -223,6 +226,15 @@ export class Engine {
     const info = this.renderer.info.render as { triangles?: number; drawCalls?: number; calls?: number }
     this.stats.triangles = info.triangles ?? 0
     this.stats.drawCalls = info.drawCalls ?? info.calls ?? 0
+  }
+
+  /**
+   * Что находится под точкой холста (в пикселях CSS от левого верхнего угла). Вызывать между кадрами:
+   * сцена должна быть синхронизирована с миром (после `sync`).
+   */
+  pick(x: number, y: number): Promise<PickHit | null> {
+    const canvas = this.renderer.domElement
+    return this.picker.pick(this.camera, x, y, canvas.clientWidth || canvas.width, canvas.clientHeight || canvas.height)
   }
 
   /** Дожидается, пока видеокарта выполнит всё отправленное (нужно для съёмки кадров). */

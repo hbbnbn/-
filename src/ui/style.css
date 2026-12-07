@@ -115,3 +115,69 @@ body {
   color: var(--hud-dim);
   white-space: pre-wrap;
 }
+
+.inspect-tip {
+  position: fixed;
+  z-index: 5;
+  max-width: 320px;
+  padding: 4px 8px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--hud-text);
+  background: rgba(8, 10, 14, 0.82);
+  border: 1px solid var(--hud-line);
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.inspect-card {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  width: 320px;
+  max-height: calc(100vh - 48px);
+  overflow: auto;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.inspect-card .hud-title {
+  padding-right: 22px;
+}
+
+.inspect-id {
+  margin-bottom: 6px;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 11px;
+  color: var(--hud-dim);
+}
+
+.inspect-about {
+  margin: 6px 0 8px;
+}
+
+.inspect-heading {
+  margin-top: 8px;
+  color: var(--hud-dim);
+}
+
+.inspect-source {
+  padding-left: 10px;
+}
+
+.inspect-close {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  padding: 0 4px;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--hud-dim);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.inspect-close:hover {
+  color: var(--hud-text);
+}
